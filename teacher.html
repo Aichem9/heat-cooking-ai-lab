@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>교사용 · 발열 조리 설계자</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+  <style>body{font-family:'Pretendard','Noto Sans KR',sans-serif;background:#f4efe6;color:#1e2a3a}.mono{font-family:ui-monospace,'JetBrains Mono',Consolas,monospace}#qr img,#qr canvas{width:132px;height:132px}
+  .mchip{display:inline-flex;align-items:center;justify-content:center;min-width:1.3rem;height:1.3rem;border-radius:.3rem;color:#fff;font-weight:800;font-size:.7rem;padding:0 .25rem}
+  .cell{display:inline-block;width:1.6rem;height:1.2rem;border-radius:.3rem}
+  .sw{position:relative;display:inline-block;width:2.6rem;height:1.45rem}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;transition:.15s;cursor:pointer}.sw span:before{content:'';position:absolute;width:1.05rem;height:1.05rem;left:.2rem;top:.2rem;background:#fff;border-radius:999px;transition:.15s}.sw input:checked+span{background:#059669}.sw input:checked+span:before{transform:translateX(1.15rem)}
+  .card{background:#fff;border-radius:1rem;border:1px solid #e2ddd2}</style>
+</head>
+<body class="min-h-screen">
+  <header class="bg-[#13243d] text-white">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center gap-3">
+      <div>
+        <div class="text-xs text-amber-200 font-bold">교사용 · 공주대 연구 프로토타입 · 고 통합과학2 [10통과2-01-05]</div>
+        <h1 class="text-xl font-bold">발열 조리 설계자</h1>
+      </div>
+      <div class="ml-auto flex items-center gap-2 text-xs">
+        <a id="demo-top" href="./?demo=1" target="_blank" class="px-3 py-1.5 rounded-full bg-fuchsia-500/30 border border-fuchsia-300/50 font-bold">학생 화면 체험(저장 안 됨)</a>
+        <a href="privacy.html" target="_blank" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/20">개인정보 안내</a>
+        <span id="who" class="hidden px-3 py-1.5 rounded-full bg-white/10 border border-white/20"></span>
+        <button id="logout" class="hidden px-3 py-1.5 rounded-full bg-white/10 border border-white/20">나가기</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- ===== 시작: 교사 계정 ===== -->
+    <div id="start" class="grid md:grid-cols-2 gap-5">
+      <form id="f-login" class="card p-6 space-y-3 border-2 !border-[#1F2D4D]/30">
+        <h2 class="text-lg font-bold">교사 로그인</h2>
+        <p class="text-xs text-slate-500">한 계정으로 여러 반 수업을 만들고 관리한다. Claude API 키는 계정에 한 번만 등록한다.</p>
+        <input id="l-id" maxlength="30" autocomplete="username" placeholder="아이디" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mono">
+        <input id="l-pw" type="password" autocomplete="current-password" placeholder="비밀번호" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+        <button class="w-full py-2.5 rounded-xl bg-[#1F2D4D] text-white text-sm font-bold">들어가기</button>
+        <p id="l-msg" class="text-xs text-rose-700"></p>
+      </form>
+      <form id="f-reg" class="card p-6 space-y-3">
+        <h2 class="text-lg font-bold">교사 계정 만들기</h2>
+        <p class="text-xs text-slate-500 leading-relaxed">이메일·전화번호는 받지 않는다. 비밀번호를 잊으면 찾을 수 없으므로 꼭 적어 둔다.</p>
+        <input id="r-id" maxlength="30" autocomplete="username" placeholder="아이디 (영문 소문자·숫자 4~30자)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mono">
+        <input id="r-name" maxlength="40" placeholder="화면에 보일 이름 (선택, 예: 과학 노 선생님)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="r-pw1" type="password" autocomplete="new-password" placeholder="비밀번호 (8자 이상)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          <input id="r-pw2" type="password" autocomplete="new-password" placeholder="비밀번호 확인" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+        </div>
+        <details class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-700 leading-relaxed">
+          <summary class="font-bold cursor-pointer">교사용 이용 안내 (필수)</summary>
+          <ul class="list-disc pl-4 mt-1 space-y-0.5">
+            <li>수업에서 학생 기록을 모으는 주체는 학교(개인정보처리자)이고, 교사는 학교 지침에 따라 기록을 다룬다.</li>
+            <li>학교 절차(학습지원 소프트웨어 선정·학교운영위원회 심의, 학기 초 개인정보 동의서 등)를 먼저 확인한다.</li>
+            <li>만 14세 미만 학생이 있으면 보호자 동의를 받은 뒤 쓴다.</li>
+            <li>수업이 끝나면 기록을 내려받아 학교 기준대로 보관하고, 앱의 수업은 삭제한다. 마지막 활동 후 1년이 지나면 자동 파기된다.</li>
+            <li>API 키 사용료는 교사 계정으로 청구된다.</li>
+          </ul>
+        </details>
+        <label class="flex items-start gap-2 text-xs"><input id="r-agree" type="checkbox" class="mt-0.5 w-4 h-4"> 위 안내를 확인했다.</label>
+        <button class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold">계정 만들기</button>
+        <p id="r-msg" class="text-xs text-rose-700"></p>
+      </form>
+    </div>
+
+    <!-- ===== 계정 홈: API 키 1회 등록 + 수업 목록 ===== -->
+    <div id="home" class="hidden space-y-6">
+      <section class="card p-5 space-y-3 border-2 !border-[#1F2D4D]/30">
+        <div class="flex flex-wrap items-center gap-2"><h2 class="font-bold">내 계정 · Claude API 키 (한 번만 등록)</h2><span id="k-badge" class="px-2.5 py-1 rounded-full text-xs font-bold"></span></div>
+        <p class="text-xs text-slate-500 leading-relaxed">키는 계정에 한 번 등록하고, AI를 쓸지는 아래 수업마다 켜고 끈다. 키는 연결을 확인한 뒤 암호화해 저장하고 끝 4자리만 보인다. 사용료는 이 키의 계정으로 청구된다.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="k-key" type="password" autocomplete="off" placeholder="sk-ant-..." class="flex-1 min-w-[16rem] px-3 py-2 rounded-xl border border-slate-300 text-sm mono">
+          <button id="k-save" class="px-3 py-2 rounded-xl bg-[#1F2D4D] text-white text-xs font-bold">연결 확인 후 저장</button>
+          <button id="k-clear" class="px-3 py-2 rounded-xl border border-rose-300 text-rose-700 text-xs font-bold">키 지우기</button>
+          <span class="text-xs font-bold text-slate-600 ml-2">모델</span><select id="k-model" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs"></select>
+          <button id="k-test" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">시험 답 받아 보기</button>
+        </div>
+        <p id="k-msg" class="text-xs text-slate-700 whitespace-pre-line"></p>
+      </section>
+
+      <section class="space-y-3">
+        <div class="flex flex-wrap items-end gap-2">
+          <h2 class="font-bold text-lg">내 수업</h2>
+          <form id="f-new" class="ml-auto flex flex-wrap gap-2">
+            <input id="n-title" maxlength="60" placeholder="새 수업 이름 (예: 1학년 3반 통합과학)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm w-64">
+            <input id="n-school" maxlength="60" placeholder="학교 (선택)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm w-40">
+            <button class="px-4 py-2 rounded-xl bg-[#c2410c] text-white text-sm font-bold">수업 만들기</button>
+          </form>
+        </div>
+        <p id="n-msg" class="text-xs text-rose-700"></p>
+        <div id="cls-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+
+      <details class="card p-5 text-sm">
+        <summary class="cursor-pointer font-bold">계정 관리 (비밀번호 바꾸기 · 계정 삭제)</summary>
+        <div class="mt-3 flex flex-wrap gap-2 items-center">
+          <input id="p-old" type="password" placeholder="지금 비밀번호" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" autocomplete="current-password">
+          <input id="p-new" type="password" placeholder="새 비밀번호(8자 이상)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" autocomplete="new-password">
+          <button id="p-chg" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">비밀번호 바꾸기</button>
+          <button id="p-delacc" class="px-4 py-2 rounded-xl border border-rose-400 text-rose-700 text-sm font-bold">계정과 모든 수업 삭제</button>
+        </div>
+        <p id="p-msg" class="text-xs text-slate-600 mt-2"></p>
+      </details>
+    </div>
+
+    <!-- ===== 수업 화면 ===== -->
+    <div id="dash" class="hidden space-y-6">
+      <button id="back" class="text-sm font-bold text-[#1F2D4D]">← 내 수업 목록</button>
+      <div id="new-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-sm text-amber-900">수업이 만들어졌고 QR·수업 코드 이미지가 저장되었다. 수업 슬라이드나 게시판에 붙여 쓴다.</div>
+
+      <section class="card p-5 flex flex-wrap items-center gap-6 border-2 !border-[#1F2D4D]/30">
+        <div id="qr" class="shrink-0 bg-white p-1 rounded-lg border border-slate-200"></div>
+        <div class="space-y-2 min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2"><h2 id="d-title" class="text-lg font-bold"></h2><button id="d-rename" class="text-xs px-2 py-0.5 rounded-lg border border-slate-300">이름 바꾸기</button></div>
+          <div class="flex flex-wrap items-center gap-3"><span class="text-xs font-bold text-slate-500">수업 코드</span><span id="d-code" class="text-3xl font-bold mono tracking-[0.25em] text-[#c2410c]"></span></div>
+          <div class="flex flex-wrap items-center gap-2 text-xs"><span class="font-bold text-slate-500">학생 접속 주소</span><span id="d-link" class="mono bg-slate-100 px-2 py-1 rounded-lg break-all"></span><button id="d-copy" class="px-2 py-1 rounded-lg bg-slate-800 text-white font-bold">복사</button></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="d-img" class="px-3 py-1.5 rounded-lg bg-[#1F2D4D] text-white text-xs font-bold">QR·수업 코드 이미지 저장</button>
+            <a id="d-demo" target="_blank" class="px-3 py-1.5 rounded-lg bg-fuchsia-600 text-white text-xs font-bold">이 수업 설정으로 학생 화면 체험</a>
+            <span id="d-img-msg" class="text-[11px] text-slate-500"></span>
+          </div>
+        </div>
+        <div class="space-y-2 text-xs min-w-[15rem]">
+          <label class="flex items-center justify-between gap-3"><span class="font-bold">학생 입장</span><span class="sw"><input type="checkbox" id="s-open"><span></span></span></label>
+          <label class="flex items-center justify-between gap-3"><span class="font-bold">이 수업에서 AI 쓰기</span><span class="sw"><input type="checkbox" id="s-ai"><span></span></span></label>
+          <label class="flex items-center justify-between gap-3"><span class="font-bold">AI 질문은 내가 검토 후 공개</span><span class="sw"><input type="checkbox" id="s-review"><span></span></span></label>
+          <label class="flex items-center justify-between gap-3"><span class="font-bold">학생 1명 하루 AI 질문</span><span><input id="s-limit" type="number" min="1" max="100" class="w-14 px-1.5 py-1 rounded border border-slate-300 mono"> 번</span></label>
+          <p id="s-msg" class="text-[11px] text-slate-600 min-h-[1rem]"></p>
+        </div>
+      </section>
+
+      <!-- 모듈 조합 + 활동 방식 -->
+      <section class="card p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2"><h2 class="font-bold">모듈 조합과 조리 목표</h2><span class="text-[11px] text-slate-500">각 단계는 1차시 단위로 따로 운영할 수 있다. 고른 단계만 학생 화면에 나온다.</span></div>
+        <div id="m-steps" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="text-xs font-bold text-slate-600">조리 목표(수업용 예시 기준)</span>
+          <select id="m-goal" class="px-2 py-1.5 rounded-lg border border-slate-300 text-sm"></select>
+          <button id="m-all" class="px-2 py-1 rounded-lg border border-slate-300 text-xs">5차시 전체</button>
+          <button id="m-save" class="px-3 py-1.5 rounded-lg bg-[#1F2D4D] text-white text-xs font-bold">조합 저장</button>
+          <span id="m-msg" class="text-xs text-slate-600"></span>
+        </div>
+      </section>
+
+      <section class="card p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="font-bold">활동 방식</h2>
+          <label class="text-sm flex items-center gap-1"><input type="radio" name="w-mode" value="individual"> 개인</label>
+          <label class="text-sm flex items-center gap-1"><input type="radio" name="w-mode" value="group"> 모둠 (모둠 자료실 열림)</label>
+          <span id="w-msg" class="text-xs text-slate-600"></span>
+        </div>
+        <div id="w-group" class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-bold text-slate-600">모둠 만들기</span><input id="g-count" type="number" min="1" max="20" value="6" class="w-14 px-1.5 py-1 rounded border border-slate-300 mono"> 개
+            <button id="g-make" class="px-2.5 py-1 rounded-lg bg-[#1F2D4D] text-white font-bold">만들기</button>
+            <label class="flex items-center gap-1 ml-3"><input type="checkbox" id="g-lock"> 학생이 모둠을 바꾸지 못하게(교사 배정만)</label>
+          </div>
+          <div id="g-list" class="flex flex-wrap gap-1.5 text-xs"></div>
+          <p class="text-[11px] text-slate-500">학생 배정은 아래 진행 현황 표의 '모둠' 칸에서 한다. 잠그지 않으면 학생이 자료실에서 직접 모둠을 고를 수 있다. 개인 활동 학생은 모둠 없이 그대로 활동한다.</p>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-2 md:grid-cols-5 gap-3" id="stats"></section>
+
+      <!-- 진행 현황 -->
+      <section class="card p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="font-bold">모듈 단계별 진행 현황</h2>
+          <span class="text-[11px] text-slate-500 flex items-center gap-1"><span class="cell" style="background:#3D8B6E"></span>완료 <span class="cell ml-2" style="background:#3D8B6E55;outline:1px dashed #3D8B6E"></span>진행 중 <span class="cell ml-2 bg-slate-100"></span>시작 전 (칸 색은 모듈 색)</span>
+          <button id="refresh" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs">새로고침</button>
+          <label class="text-xs flex items-center gap-1"><input type="checkbox" id="auto"> 30초마다 자동</label>
+          <input id="filter" placeholder="학교·학번으로 찾기" class="ml-auto px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+          <button id="del-stu" class="px-3 py-1.5 rounded-xl border border-rose-300 text-rose-700 text-xs font-bold">고른 학생 삭제</button>
+        </div>
+        <div id="funnel" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600" id="mx-head"></thead><tbody id="mx" class="divide-y divide-slate-100"></tbody></table>
+        </div>
+      </section>
+
+      <!-- AI 질문 대기열 -->
+      <section class="card p-5 space-y-3 border-2 !border-[#1F2D4D]">
+        <div class="flex flex-wrap items-center gap-2"><span class="mchip" style="background:#1F2D4D">F</span><h2 class="font-bold">AI 질문 검토 대기열</h2><span id="q-count" class="px-2 py-0.5 rounded-full text-xs font-bold"></span>
+          <span class="text-[11px] text-slate-500">AI가 만든 반례 질문을 읽고 그대로 승인하거나, 고쳐서 승인하거나, 보내지 않는다. 승인한 질문만 학생에게 보인다.</span></div>
+        <div id="queue" class="space-y-2"></div>
+        <details class="text-xs"><summary class="cursor-pointer text-slate-600">처리한 질문 보기</summary><div id="queue-done" class="space-y-1 mt-2"></div></details>
+      </section>
+
+      <!-- 오개념 분류 리포트 -->
+      <section class="card p-5 space-y-3 border-2" style="border-color:#2E6DB4">
+        <div class="flex flex-wrap items-center gap-2"><span class="mchip" style="background:#2E6DB4">E</span><h2 class="font-bold">AI 오개념 분류 리포트</h2>
+          <select id="mr-src" class="ml-auto px-2 py-1.5 rounded-lg border border-slate-300 text-xs">
+            <option value="e">E 흡열·발열 진단 응답</option><option value="c">C 편향 AI 설명</option><option value="f">F 보고서 과학적 설명</option></select>
+          <button id="mr-go" class="px-3 py-1.5 rounded-xl text-white text-xs font-bold" style="background:#2E6DB4">분류 리포트 만들기</button></div>
+        <p class="text-[11px] text-slate-500">학생마다 가장 최근 응답 1건만, 학교·학번을 빼고 AI에 보낸다. 결과는 저장되어 수업 전후를 비교할 수 있다. 3명 이상 응답해야 만든다.</p>
+        <div id="diag-tally" class="text-xs"></div>
+        <div id="mr-out"></div>
+        <details class="text-xs"><summary class="cursor-pointer text-slate-600">지난 리포트</summary><div id="mr-hist" class="space-y-2 mt-2"></div></details>
+      </section>
+
+      <section class="card p-5 space-y-3">
+        <div class="flex items-center gap-2"><span class="mchip" style="background:#3D8B6E">A</span><h2 class="font-bold">학급 측정 데이터</h2>
+          <button id="csv-runs" class="ml-auto px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">CSV 내려받기(온도 기록 포함)</button></div>
+        <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-2 px-2 text-left">시각</th><th>학교</th><th>학번</th><th>모둠</th><th>종류</th><th>산화 칼슘(g)</th><th>물(g)</th><th>최고 온도</th><th>목표 온도 이상 유지</th></tr></thead><tbody id="runs" class="divide-y divide-slate-100 text-center"></tbody></table>
+        </div>
+      </section>
+
+      <section class="card p-5 space-y-3 border-2 !border-[#1F2D4D]">
+        <div class="flex items-center gap-2"><span class="mchip" style="background:#1F2D4D">F</span><h2 class="font-bold">설계 보고서 · 고친 기록 · 루브릭 확인</h2>
+          <button id="csv-rep" class="ml-auto px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">CSV 내려받기</button></div>
+        <div id="reps" class="space-y-2"></div>
+      </section>
+
+      <section id="posts-sec" class="card p-5 space-y-3">
+        <div class="flex items-center gap-2"><h2 class="font-bold">모둠 자료실 살펴보기</h2><select id="post-g" class="ml-auto px-2 py-1 rounded-lg border border-slate-300 text-xs"></select></div>
+        <div id="posts" class="grid md:grid-cols-2 gap-2"></div>
+      </section>
+
+      <section class="card p-5 space-y-3">
+        <div class="flex items-center gap-2"><h2 class="font-bold">단계별 활동 기록 전체</h2>
+          <button id="csv-ev" class="ml-auto px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">CSV 내려받기</button></div>
+        <div class="overflow-x-auto max-h-96 overflow-y-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-2 px-2 text-left">시각</th><th>학교</th><th>학번</th><th>단계</th><th class="text-left px-2">내용</th></tr></thead><tbody id="evs" class="divide-y divide-slate-100"></tbody></table>
+        </div>
+      </section>
+
+      <details class="card p-5 text-sm">
+        <summary class="cursor-pointer font-bold">수업 삭제 (학기·수업이 끝나면 기록을 내려받은 뒤 삭제한다)</summary>
+        <div class="mt-3 flex flex-wrap gap-2 items-center">
+          <input id="dc-pw" type="password" placeholder="계정 비밀번호" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" autocomplete="current-password">
+          <button id="dc-go" class="px-4 py-2 rounded-xl border border-rose-400 text-rose-700 text-sm font-bold">이 수업과 모든 학생 기록 삭제</button>
+        </div>
+        <p id="dc-msg" class="text-xs text-slate-600 mt-2"></p>
+      </details>
+    </div>
+  </main>
+<script src="hc-core.js"></script>
+<script>
+(function () {
+  const H = window.HC, $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (t) => (t ? new Date(t).toLocaleString('ko-KR') : '-');
+  const n1 = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? '-' : Number(v).toFixed(1));
+  const STEP = Object.fromEntries(H.STEPS.map(s => [s.id, s]));
+  const chips = (mods) => mods.map(m => `<span class="mchip" style="background:${H.MODULES[m].color}">${m}</span>`).join('<span class="text-slate-400">→</span>');
+  const RUB = { data: '배합비 근거(데이터)', verify: 'AI 결과 검증', science: '과학 개념(반응열·기화)', safety: '안전·AI 한계' };
+  const LV = ['', '노력 필요', '보통', '잘함'];
+  const SRC = { e: 'E 흡열·발열 진단', c: 'C 편향 AI 설명', f: 'F 보고서 과학적 설명' };
+  const KIND = { note: '메모', link: '링크', run: '측정 데이터', model: 'AI 모델 결과', design: '추천 배합·재현', report: '보고서 초안' };
+  const TK = 'hclab_teacher_token';
+  let token = sessionStorage.getItem(TK) || '', me = null, classes = [], classId = null, data = null, timer = null;
+  const goalOf = () => H.GOALS[data?.cls?.goal] || H.GOALS.ramen;
+  function describe(e) {
+    const d = e.data || {};
+    if (e.step === 'e') return `열의 출처: ${d.q1 || '-'} (${d.q1why || ''}) · 물을 늘리면: ${d.q2 || '-'} (${d.q2why || ''}) · 생활 예: ${d.q3 || ''}`;
+    if (e.step === 'b') return `${['', '평면', '곡면 2차', '곡면 3차'][d.deg] || ''} · 데이터 ${d.n}개(실측 ${d.n_real}) · 평균 오차 최고 온도 ${n1(d.mae_train?.tmax)}℃/유지 ${n1(d.mae_train?.hold)}분${d.mae_test ? ` · 평가용 ${n1(d.mae_test.tmax)}℃/${n1(d.mae_test.hold)}분` : ''}`;
+    if (e.step === 'bc') return `${d.pick?.why || ''} 산화 칼슘 ${d.pick?.m} g·물 ${d.pick?.w} g · 예측 ${n1(d.pred?.tmax)}℃/${n1(d.pred?.hold)}분 → 재현(${d.how === 'real' ? '실측' : '가상'}) ${n1(d.actual?.tmax)}℃/${n1(d.actual?.hold)}분 · ${d.success ? '목표 달성' : '목표 미달'}`;
+    if (e.step === 'c') return `산화 칼슘 ${d.m} g · 까닭 ${d.choice_ok ? '맞음' : '틀림'} · 설명: ${d.explanation || ''}`;
+    return JSON.stringify(d).slice(0, 200);
+  }
+
+  async function call(action, extra = {}) {
+    const res = await fetch('/api/teacher', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, token, classId, ...extra }) });
+    const d = await res.json().catch(() => ({}));
+    if (res.status === 401 && token && !['change_pw', 'delete_class', 'delete_account'].includes(action)) signOut(d.error);
+    if (!res.ok) throw new Error(d.error || `요청 실패 (${res.status})`);
+    return d;
+  }
+  function show(id) { ['start', 'home', 'dash'].forEach(x => $(x).classList.toggle('hidden', x !== id)); window.scrollTo(0, 0); }
+  function signOut(msg) {
+    token = ''; sessionStorage.removeItem(TK); me = null; data = null; classId = null; clearInterval(timer);
+    show('start'); $('logout').classList.add('hidden'); $('who').classList.add('hidden');
+    if (msg) $('l-msg').textContent = msg;
+  }
+  async function home() {
+    classId = null; data = null; clearInterval(timer); $('auto').checked = false;
+    sessionStorage.setItem(TK, token);
+    try {
+      const d = await call('me'); me = d.me; classes = d.classes;
+      show('home'); $('logout').classList.remove('hidden'); $('who').classList.remove('hidden');
+      $('who').textContent = `${me.name || me.loginId} 선생님`;
+      renderKey(); renderClasses();
+    } catch (e) { $('l-msg').textContent = e.message; }
+  }
+
+  // ---------- 계정: 키 ----------
+  function renderKey() {
+    const ai = me.ai, b = $('k-badge');
+    b.className = `px-2.5 py-1 rounded-full text-xs font-bold ${ai.hasKey ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`;
+    b.textContent = ai.hasKey ? `등록됨 ${ai.keyHint} · ${ai.model}` : '키 없음 · 모든 수업 AI 꺼짐';
+    $('k-model').innerHTML = ai.models.map(m => `<option ${m === ai.model ? 'selected' : ''}>${m}</option>`).join('');
+    $('k-clear').classList.toggle('hidden', !ai.hasKey);
+  }
+  $('k-save').onclick = async () => {
+    const k = $('k-key').value.trim(); if (!k) { $('k-msg').textContent = 'API 키를 붙여 넣어 주세요.'; return; }
+    $('k-msg').textContent = 'Claude에 연결해 키를 확인하는 중…';
+    try { me = (await call('set_key', { apiKey: k })).me; $('k-key').value = ''; renderKey(); $('k-msg').textContent = '저장했다. 이제 수업마다 "이 수업에서 AI 쓰기"를 켜면 된다.'; }
+    catch (e) { $('k-msg').textContent = e.message; }
+  };
+  $('k-clear').onclick = async () => { if (!confirm('저장된 키를 지울까요? 모든 수업의 AI가 멈춥니다.')) return; me = (await call('clear_key')).me; renderKey(); $('k-msg').textContent = '키를 지웠다.'; };
+  $('k-model').onchange = async () => { try { me = (await call('set_model', { model: $('k-model').value })).me; renderKey(); $('k-msg').textContent = '모델을 바꿨다.'; } catch (e) { $('k-msg').textContent = e.message; } };
+  $('k-test').onclick = async () => { $('k-msg').textContent = '시험 질문을 보내는 중…'; try { const d = await call('ai_test'); $('k-msg').textContent = `연결 정상 (${d.model})\n예시 답: ${d.sample}`; } catch (e) { $('k-msg').textContent = e.message; } };
+
+  // ---------- 수업 목록 ----------
+  function renderClasses() {
+    $('cls-list').innerHTML = classes.map(c => `<div class="card p-4 space-y-2">
+      <div class="flex items-start gap-2"><div class="min-w-0"><div class="font-bold truncate">${esc(c.title)}</div><div class="text-[11px] text-slate-500">${esc(c.teacher_school || '')} · 마지막 활동 ${fmt(c.last_activity)}</div></div>
+        <span class="ml-auto mono font-bold text-[#c2410c] tracking-widest">${esc(c.code)}</span></div>
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <span class="px-2 py-0.5 rounded-full bg-slate-100">학생 ${c.n_students}명</span>
+        <span class="px-2 py-0.5 rounded-full ${c.work_mode === 'group' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100'}">${c.work_mode === 'group' ? '모둠' : '개인'}</span>
+        <span class="px-2 py-0.5 rounded-full ${c.is_open ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200'}">${c.is_open ? '입장 열림' : '입장 닫힘'}</span>
+        ${c.n_pending ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">검토 대기 ${c.n_pending}</span>` : ''}
+      </div>
+      <div class="flex items-center gap-2 text-xs"><span class="font-bold">AI</span><label class="sw"><input type="checkbox" data-ai="${c.id}" ${c.ai_enabled ? 'checked' : ''}><span></span></label><span class="text-slate-500" data-aimsg="${c.id}">${c.ai_enabled ? '켜짐' : '꺼짐'}</span>
+        <button data-open="${c.id}" class="ml-auto px-3 py-1.5 rounded-lg bg-[#1F2D4D] text-white font-bold">관리</button></div></div>`).join('') || '<p class="text-sm text-slate-500">아직 수업이 없다. 위에서 반마다 수업을 만든다.</p>';
+    $('cls-list').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openClass(b.dataset.open));
+    $('cls-list').querySelectorAll('[data-ai]').forEach(b => b.onchange = async () => {
+      const id = b.dataset.ai, msg = $('cls-list').querySelector(`[data-aimsg="${id}"]`);
+      try { await call('settings', { classId: id, aiEnabled: b.checked }); msg.textContent = b.checked ? '켜짐' : '꺼짐'; const c = classes.find(x => x.id === id); if (c) c.ai_enabled = b.checked; }
+      catch (e) { b.checked = !b.checked; msg.textContent = e.message; }
+    });
+  }
+  $('f-new').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('n-msg').textContent = '';
+    try { const d = await call('create_class', { title: $('n-title').value, school: $('n-school').value }); $('n-title').value = ''; await openClass(d.id, true); }
+    catch (err) { $('n-msg').textContent = err.message; }
+  });
+
+  // ---------- 수업 화면 ----------
+  async function openClass(id, isNew) {
+    classId = id; data = null;
+    show('dash'); $('new-banner').classList.toggle('hidden', !isNew);
+    await load(true);
+    if (isNew) saveImage(true);
+  }
+  async function load(full) {
+    try { data = await call('data'); render(full); } catch (e) { $('s-msg').textContent = e.message; }
+  }
+  function studentLink() { return `${location.origin}/?code=${data.cls.code}`; }
+  function demoLink() { const c = data.cls; return `./?demo=1&steps=${c.steps.join(',')}&goal=${c.goal}&mode=${c.workMode}`; }
+
+  function renderHead() {
+    const c = data.cls;
+    $('d-title').textContent = c.title + (c.teacherSchool ? ` · ${c.teacherSchool}` : '');
+    $('d-code').textContent = c.code;
+    $('d-link').textContent = studentLink();
+    $('d-demo').href = demoLink();
+    if ($('qr').dataset.link !== studentLink()) {
+      $('qr').innerHTML = ''; $('qr').dataset.link = studentLink();
+      if (window.QRCode) new QRCode($('qr'), { text: studentLink(), width: 264, height: 264, correctLevel: QRCode.CorrectLevel.M });
+    }
+    $('s-open').checked = c.isOpen; $('s-ai').checked = c.ai.enabled; $('s-review').checked = c.ai.review; $('s-limit').value = c.ai.limit;
+    if (!me?.ai?.hasKey) $('s-msg').textContent = 'AI를 쓰려면 내 수업 목록 화면에서 API 키를 한 번 등록한다.';
+    document.querySelectorAll('input[name=w-mode]').forEach(r => { r.checked = r.value === c.workMode; });
+    $('w-group').classList.toggle('hidden', c.workMode !== 'group');
+    $('posts-sec').classList.toggle('hidden', c.workMode !== 'group');
+    $('g-lock').checked = c.groupLock;
+  }
+  function renderModules() {
+    const on = new Set(data.cls.steps);
+    $('m-steps').innerHTML = H.STEPS.map(s => { const c = H.MODULES[s.mods[0]]; return `<label class="flex items-start gap-2 rounded-xl border-2 p-2.5 cursor-pointer" style="border-color:${c.color}33;background:${c.light}">
+      <input type="checkbox" class="m-chk mt-1" value="${s.id}" ${on.has(s.id) ? 'checked' : ''}>
+      <span><span class="flex items-center gap-1">${chips(s.mods)} <span class="text-[11px] text-slate-500 ml-1">${s.period}</span></span><span class="block text-sm font-bold mt-0.5">${s.title}</span><span class="block text-[11px] text-slate-600">AI 개념: ${s.concept}</span></span></label>`; }).join('');
+    $('m-goal').innerHTML = Object.values(H.GOALS).map(g => `<option value="${g.id}" ${g.id === data.cls.goal ? 'selected' : ''}>${g.label} — ${g.text}</option>`).join('');
+  }
+  function renderMisc(r, src, when) {
+    if (!r) return '';
+    if (r.raw) return `<div class="rounded-xl bg-[#E3EDF8] p-3 text-sm whitespace-pre-line">${esc(r.raw)}</div>`;
+    const n = r.n || 1, types = Array.isArray(r.types) ? r.types : [];
+    const bar = (k, label, color) => `<div class="flex items-center gap-2"><span class="w-40 text-xs">${label}</span><div class="flex-1 h-4 bg-slate-100 rounded overflow-hidden"><div class="h-full" style="width:${Math.round((k || 0) / n * 100)}%;background:${color}"></div></div><span class="mono text-xs w-16 text-right">${k || 0}명 (${Math.round((k || 0) / n * 100)}%)</span></div>`;
+    return `<div class="rounded-xl bg-[#E3EDF8] p-4 space-y-2"><div class="text-xs text-slate-600">${SRC[src] || src} · 응답 ${n}명${when ? ` · ${fmt(when)}` : ''}</div>
+      ${bar(r.correct, '개념에 맞는 응답', '#059669')}
+      ${types.map(t => bar(t.count, esc(t.name), '#2E6DB4')).join('')}
+      ${r.unclear ? bar(r.unclear, '판단 어려움', '#94a3b8') : ''}
+      <table class="w-full text-xs mt-2 bg-white rounded-lg overflow-hidden"><thead class="bg-slate-50"><tr><th class="text-left p-1.5">오개념 유형</th><th class="text-left p-1.5">어떤 생각인가</th><th class="text-left p-1.5">대표 응답(바꿔 쓴 예)</th></tr></thead>
+      <tbody>${types.map(t => `<tr class="border-t"><td class="p-1.5 font-bold">${esc(t.name)}</td><td class="p-1.5">${esc(t.desc)}</td><td class="p-1.5 text-slate-600">${esc(t.example)}</td></tr>`).join('')}</tbody></table>
+      ${Array.isArray(r.teach) && r.teach.length ? `<div class="text-xs"><b>지도 제안</b><ul class="list-disc pl-5">${r.teach.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div>`;
+  }
+
+  function render(full) {
+    renderHead();
+    if (full || !$('m-steps').innerHTML) renderModules();
+    const { students = [], groups = [], progress = [], runs = [], events = [], reports = [], reviews = [], posts = [], misc = [] } = data;
+    const steps = data.cls.steps, g = goalOf(), grp = Object.fromEntries(groups.map(x => [x.id, x.name]));
+    const f = $('filter').value.trim();
+    const pass = (x) => !f || `${x.school} ${x.student_no}`.includes(f);
+    const P = {}; progress.forEach(p => { (P[p.student_id] ||= {})[p.step] = p; });
+    const pending = reports.filter(r => r.q_status === 'pending');
+    const stat = (label, v) => `<div class="card p-4"><div class="text-xs text-slate-500">${label}</div><div class="text-2xl font-bold mono">${v}</div></div>`;
+    $('stats').innerHTML = stat('들어온 학생(동의)', `${students.length}`) + stat('측정(실측/가상/재현)', `${runs.filter(r => r.source === 'real').length}/${runs.filter(r => r.source === 'sim').length}/${runs.filter(r => r.source === 'verify').length}`) + stat('보고서 제출', reports.length) + stat('AI 질문 검토 대기', pending.length) + stat('루브릭 확인', reviews.length);
+
+    // 모둠 목록
+    $('g-list').innerHTML = groups.map(x => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50">${esc(x.name)} <span class="text-slate-500">${students.filter(s => s.group_id === x.id).length}명</span>
+      <button data-gren="${x.id}" class="text-slate-500">✎</button><button data-gdel="${x.id}" class="text-rose-600">✕</button></span>`).join('') || '<span class="text-slate-400">모둠이 없다.</span>';
+    $('g-list').querySelectorAll('[data-gren]').forEach(b => b.onclick = async () => { const n = prompt('모둠 이름', grp[b.dataset.gren]); if (n) { await call('group_edit', { groupId: Number(b.dataset.gren), name: n }); load(); } });
+    $('g-list').querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (confirm(`${grp[b.dataset.gdel]}을(를) 지울까요? 모둠원은 개인 활동으로 바뀌고 모둠 자료실 글도 지워집니다.`)) { await call('group_edit', { groupId: Number(b.dataset.gdel), remove: true }); load(); } });
+
+    // 단계별 인원
+    $('funnel').innerHTML = steps.map(id => {
+      const s = STEP[id], c = H.MODULES[s.mods[0]];
+      const done = students.filter(st => P[st.id]?.[id]?.status === 'done').length, started = students.filter(st => P[st.id]?.[id]?.status === 'started').length;
+      const pct = students.length ? Math.round(done / students.length * 100) : 0;
+      return `<div class="rounded-xl border p-2.5" style="border-color:${c.color}55;background:${c.light}"><div class="flex items-center gap-1">${chips(s.mods)}<span class="text-[10px] text-slate-500 ml-auto">${s.period}</span></div><div class="text-xs font-bold mt-1 leading-snug">${s.title}</div>
+        <div class="mt-1.5 h-2 rounded-full bg-white overflow-hidden"><div class="h-full" style="width:${pct}%;background:${c.color}"></div></div><div class="text-[11px] mt-1">완료 <b>${done}</b> · 진행 중 <b>${started}</b> / ${students.length}명</div></div>`;
+    }).join('') || '<p class="text-xs text-slate-400">고른 모듈 단계가 없다.</p>';
+
+    const isGroup = data.cls.workMode === 'group';
+    $('mx-head').innerHTML = `<tr><th class="py-2 px-2"><input type="checkbox" id="chk-all"></th><th class="px-2 text-left">학교</th><th class="px-2 text-left">학번</th>${isGroup ? '<th class="px-2">모둠</th>' : ''}${steps.map(id => `<th class="px-1">${chips(STEP[id].mods)}<div class="text-[10px] font-normal">${STEP[id].period}</div></th>`).join('')}<th class="px-2">지금 단계</th><th class="px-2">마지막 활동</th></tr>`;
+    $('chk-all').onchange = (e) => document.querySelectorAll('.chk').forEach(c => { c.checked = e.target.checked; });
+    $('mx').innerHTML = students.filter(pass).map(s => {
+      const my = P[s.id] || {};
+      const cells = steps.map(id => {
+        const c = H.MODULES[STEP[id].mods[0]].color, st = my[id]?.status;
+        const style = st === 'done' ? `background:${c}` : st === 'started' ? `background:${c}55;outline:1px dashed ${c}` : '';
+        const tip = st === 'done' ? `완료 ${fmt(my[id].done_at)}` : st === 'started' ? `시작 ${fmt(my[id].started_at)}` : '시작 전';
+        return `<td class="text-center"><span class="cell ${st ? '' : 'bg-slate-100'}" style="${style}" title="${esc(tip)}"></span></td>`;
+      }).join('');
+      const latest = Object.values(my).sort((a, b) => new Date(b.started_at) - new Date(a.started_at))[0];
+      const now = latest ? `${chips(STEP[latest.step]?.mods || [])} ${STEP[latest.step]?.title || latest.step}${latest.status === 'done' ? ' ✓' : ''}` : '<span class="text-slate-400">-</span>';
+      const gsel = isGroup ? `<td class="px-1"><select data-asg="${s.id}" class="px-1 py-0.5 rounded border border-slate-300"><option value="">개인</option>${groups.map(x => `<option value="${x.id}" ${s.group_id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></td>` : '';
+      return `<tr><td class="py-1.5 px-2 text-center"><input type="checkbox" class="chk" value="${s.id}"></td><td class="px-2">${esc(s.school)}</td><td class="px-2 mono">${esc(s.student_no)}</td>${gsel}${cells}<td class="px-2 whitespace-nowrap">${now}</td><td class="px-2 text-center whitespace-nowrap">${fmt(s.last_seen)}</td></tr>`;
+    }).join('') || `<tr><td colspan="${steps.length + 6}" class="py-4 text-center text-slate-400">아직 들어온 학생이 없다. 학생에게 수업 코드나 접속 주소를 알려 준다.</td></tr>`;
+    $('mx').querySelectorAll('[data-asg]').forEach(sel => sel.onchange = async () => {
+      try { await call('group_assign', { studentId: Number(sel.dataset.asg), groupId: sel.value ? Number(sel.value) : null }); load(); } catch (e) { alert(e.message); }
+    });
+
+    // AI 질문 대기열
+    const who = (r) => `${esc(r.school)} <b class="mono">${esc(r.student_no)}</b>`;
+    $('q-count').className = `px-2 py-0.5 rounded-full text-xs font-bold ${pending.length ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}`;
+    $('q-count').textContent = `대기 ${pending.length}`;
+    const keep = {}; document.querySelectorAll('[data-qtext]').forEach(t => { keep[t.dataset.qtext] = t.value; });
+    $('queue').innerHTML = pending.slice().reverse().map(r => `<div class="rounded-xl border-2 border-amber-200 bg-amber-50/50 p-3 text-xs grid lg:grid-cols-2 gap-3">
+      <div><div>${who(r)} · ${fmt(r.created_at)} · ${esc(H.GOALS[r.body?.goal]?.label || '')} · 산화 칼슘 ${esc(r.body?.cao)} g, 물 ${esc(r.body?.water)} g</div>
+        <p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body?.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body?.science)}</p></div>
+      <div class="space-y-1.5"><div class="font-bold">AI가 만든 질문 <span class="font-normal text-slate-500">(고쳐서 승인할 수 있다)</span></div>
+        <textarea data-qtext="${r.id}" rows="4" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white">${esc(keep[r.id] ?? r.ai_draft ?? '')}</textarea>
+        <div class="flex gap-2"><button data-qok="${r.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">승인해 학생에게 보내기</button><button data-qno="${r.id}" class="px-3 py-1.5 rounded-lg border border-slate-300">보내지 않기</button><span data-qmsg="${r.id}" class="text-slate-600"></span></div></div></div>`).join('') || '<p class="text-xs text-slate-400">검토할 질문이 없다.</p>';
+    $('queue').querySelectorAll('[data-qok],[data-qno]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.qok || b.dataset.qno, ok = Boolean(b.dataset.qok);
+      try { await call('queue_decide', { reportId: Number(id), decision: ok ? 'approved' : 'rejected', text: document.querySelector(`[data-qtext="${id}"]`).value }); load(); }
+      catch (e) { document.querySelector(`[data-qmsg="${id}"]`).textContent = e.message; }
+    });
+    $('queue-done').innerHTML = reports.filter(r => ['approved', 'rejected'].includes(r.q_status)).slice(0, 50).map(r => `<div class="border border-slate-200 rounded-lg p-2">${who(r)} · ${r.q_status === 'approved' ? (r.q_edited ? '<b class="text-indigo-700">수정 후 승인</b>' : '<b class="text-emerald-700">승인</b>') : '<b class="text-slate-500">보내지 않음</b>'} · ${fmt(r.q_reviewed_at)}${r.ai_question ? `<p class="mt-1 whitespace-pre-line">${esc(r.ai_question)}</p>` : ''}${r.q_edited ? `<p class="mt-1 text-slate-400 whitespace-pre-line">AI 원문: ${esc(r.ai_draft)}</p>` : ''}</div>`).join('') || '<p class="text-slate-400">아직 없다.</p>';
+
+    // E 집계 + 오개념 리포트 기록
+    const lastE = {}; events.filter(e => e.step === 'e').forEach(e => { if (!lastE[e.student_id]) lastE[e.student_id] = e.data; });
+    const E = Object.values(lastE), cnt = (k) => { const m = {}; E.forEach(d => { m[d[k]] = (m[d[k]] || 0) + 1; }); return Object.entries(m).map(([a, n]) => `${esc(a)} <b>${n}</b>`).join(' · '); };
+    $('diag-tally').innerHTML = E.length ? `E 진단 응답 ${E.length}명 · 열의 출처: ${cnt('q1')} · 물을 늘리면 최고 온도: ${cnt('q2')}` : '<span class="text-slate-400">아직 E 진단 응답이 없다.</span>';
+    $('mr-hist').innerHTML = misc.map(m => `<details class="border border-slate-200 rounded-xl p-2"><summary class="cursor-pointer">${SRC[m.source] || m.source} · ${m.n}명 · ${fmt(m.created_at)}</summary>${renderMisc(m.result, m.source, m.created_at)}</details>`).join('') || '<p class="text-slate-400">아직 없다.</p>';
+
+    $('runs').innerHTML = runs.filter(pass).map(r => { const s = H.summarize(r.series || [], g.thr); return `<tr><td class="py-1 px-2 text-left whitespace-nowrap">${fmt(r.created_at)}</td><td>${esc(r.school)}</td><td class="mono">${esc(r.student_no)}</td><td>${esc(grp[r.group_id] || '-')}</td><td>${{ real: '실측', sim: '가상', verify: '재현 검증' }[r.source]}</td><td class="mono">${r.cao_g}</td><td class="mono">${r.water_g}</td><td class="mono">${n1(s.tmax)}</td><td class="mono">${n1(s.hold)}분</td></tr>`; }).join('') || '<tr><td colspan="9" class="py-3 text-slate-400">아직 측정 데이터가 없다.</td></tr>';
+
+    // 보고서 + 루브릭
+    const R = {}; reports.forEach(r => (R[r.student_id] ||= []).push(r));
+    const V = Object.fromEntries(reviews.map(v => [v.student_id, v]));
+    const open = new Set([...document.querySelectorAll('#reps details[open]')].map(d => d.dataset.sid));
+    const QS = { pending: '<span class="text-amber-700">검토 대기</span>', approved: '<span class="text-emerald-700">승인됨</span>', rejected: '<span class="text-slate-500">보내지 않음</span>', none: '' };
+    $('reps').innerHTML = students.filter(s => R[s.id] && pass(s)).map(s => {
+      const list = R[s.id], v = V[s.id] || {};
+      return `<details data-sid="${s.id}" class="border border-slate-200 rounded-xl p-3 text-xs" ${open.has(String(s.id)) ? 'open' : ''}><summary class="cursor-pointer">${esc(s.school)} <b class="mono">${esc(s.student_no)}</b> · 제출 ${list.length}회 · 최근 ${fmt(list[0].created_at)} ${V[s.id] ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">확인함</span>' : '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">확인 전</span>'}</summary>
+        <div class="grid lg:grid-cols-2 gap-3 mt-2"><div class="space-y-2">${list.map((r, i) => `<div class="rounded-lg border border-slate-200 p-2"><div class="font-bold">${list.length - i}번째 제출 · ${fmt(r.created_at)} · ${esc(H.GOALS[r.body?.goal]?.label || '')} · 산화 칼슘 ${esc(r.body?.cao)} g, 물 ${esc(r.body?.water)} g ${QS[r.q_status] || ''}</div>
+          <p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body?.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body?.science)}</p><p class="mt-1 whitespace-pre-line"><b>안전</b> ${esc(r.body?.safety)}</p><p class="mt-1 whitespace-pre-line"><b>AI 한계</b> ${esc(r.body?.limits)}</p>
+          ${r.ai_question ? `<p class="mt-1 p-1.5 rounded bg-[#E4E7EE] whitespace-pre-line"><b>학생에게 간 질문</b> ${esc(r.ai_question)}</p>` : ''}</div>`).join('')}</div>
+          <div class="space-y-2 rounded-xl bg-slate-50 p-3"><div class="font-bold">루브릭 (교사 확인)</div>${Object.entries(RUB).map(([k, lab]) => `<div class="flex items-center gap-2"><span class="w-36">${lab}</span>${[1, 2, 3].map(n => `<label class="flex items-center gap-0.5"><input type="radio" name="rb-${s.id}-${k}" value="${n}" ${v.rubric?.[k] === n ? 'checked' : ''}>${LV[n]}</label>`).join('')}</div>`).join('')}
+            <textarea data-cm="${s.id}" rows="3" class="w-full px-2 py-1.5 rounded-lg border border-slate-300" placeholder="학생에게 보일 한마디">${esc(v.comment || '')}</textarea>
+            <div class="flex items-center gap-2"><button data-rv="${s.id}" class="px-3 py-1.5 rounded-lg bg-[#1F2D4D] text-white font-bold">확인 저장</button><span data-rvmsg="${s.id}" class="text-slate-600">${v.reviewed_at ? `저장 ${fmt(v.reviewed_at)}` : ''}</span></div></div></div></details>`;
+    }).join('') || '<p class="text-xs text-slate-400">아직 제출한 보고서가 없다.</p>';
+    document.querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => {
+      const sid = b.dataset.rv, rubric = {};
+      Object.keys(RUB).forEach(k => { const r = document.querySelector(`input[name="rb-${sid}-${k}"]:checked`); if (r) rubric[k] = Number(r.value); });
+      const msg = document.querySelector(`[data-rvmsg="${sid}"]`);
+      try { await call('review', { studentId: Number(sid), rubric, comment: document.querySelector(`[data-cm="${sid}"]`).value }); msg.textContent = '저장했다. 학생 화면에 보인다.'; load(); }
+      catch (e) { msg.textContent = e.message; }
+    });
+
+    // 모둠 자료실
+    const pg = $('post-g').value;
+    $('post-g').innerHTML = `<option value="">모든 모둠</option>` + groups.map(x => `<option value="${x.id}" ${String(x.id) === pg ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+    $('posts').innerHTML = posts.filter(p => !$('post-g').value || String(p.group_id) === $('post-g').value).map(p => `<div class="rounded-xl border border-slate-200 p-2.5 text-xs"><div class="flex gap-2"><span class="px-1.5 rounded bg-slate-100 font-bold">${KIND[p.kind] || p.kind}</span><b>${esc(p.title)}</b><span class="ml-auto text-slate-400">${esc(grp[p.group_id] || '')} · ${esc(p.student_no || '')} · ${fmt(p.created_at)}</span></div><pre class="mt-1 whitespace-pre-wrap font-sans">${esc(postText(p))}</pre></div>`).join('') || '<p class="text-xs text-slate-400">아직 올린 자료가 없다.</p>';
+
+    $('evs').innerHTML = events.filter(pass).map(x => `<tr><td class="py-1.5 px-2 whitespace-nowrap">${fmt(x.created_at)}</td><td class="text-center">${esc(x.school)}</td><td class="mono text-center">${esc(x.student_no)}</td><td class="text-center whitespace-nowrap">${chips(STEP[x.step]?.mods || [])}</td><td class="px-2">${esc(describe(x))}</td></tr>`).join('') || '<tr><td colspan="5" class="py-3 text-center text-slate-400">아직 기록이 없다.</td></tr>';
+  }
+
+  function postText(p) {
+    const b = p.body || {};
+    if (p.kind === 'link') return `${b.url}\n${b.text || ''}`;
+    if (p.kind === 'run') return `산화 칼슘 ${b.cao} g · 물 ${b.water} g → 최고 ${b.tmax} ℃, 목표 온도 이상 ${b.hold}분 (${b.source === 'real' ? '실측' : '가상'})`;
+    if (p.kind === 'model') return `${b.deg} · 데이터 ${b.n}개(실측 ${b.n_real}) · 평균 오차 최고 온도 ${b.mae_tmax} ℃, 유지 ${b.mae_hold}분 · ${b.scope === 'group' ? '모둠 측정만' : '학급 전체'}`;
+    if (p.kind === 'design') return `산화 칼슘 ${b.m} g · 물 ${b.w} g · 예측 ${b.pred} → 재현 ${b.actual} · ${b.success ? '목표 달성' : '목표 미달'}`;
+    return b.text || '';
+  }
+  function csv(rows, name) {
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = name; a.click();
+  }
+  async function settings(extra, okMsg, out = 's-msg') {
+    $(out).textContent = '저장하는 중…';
+    try { const d = await call('settings', extra); data.cls = d.cls; render(true); $(out).textContent = okMsg; return true; }
+    catch (e) { $(out).textContent = e.message; renderHead(); return false; }
+  }
+
+  // ---------- 시작 화면 ----------
+  $('f-login').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('l-msg').textContent = '';
+    try { token = (await call('login', { loginId: $('l-id').value, password: $('l-pw').value })).token; $('l-pw').value = ''; await home(); }
+    catch (err) { $('l-msg').textContent = err.message; }
+  });
+  $('f-reg').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('r-msg').textContent = '';
+    if ($('r-pw1').value !== $('r-pw2').value) { $('r-msg').textContent = '두 비밀번호가 다릅니다.'; return; }
+    try { token = (await call('register', { loginId: $('r-id').value, name: $('r-name').value, password: $('r-pw1').value, agree: $('r-agree').checked })).token; await home(); }
+    catch (err) { $('r-msg').textContent = err.message; }
+  });
+  $('logout').onclick = () => signOut();
+  $('back').onclick = () => home();
+
+  // ---------- 수업 설정 ----------
+  $('s-open').onchange = () => settings({ isOpen: $('s-open').checked }, $('s-open').checked ? '학생 입장을 열었다.' : '학생 입장을 닫았다. 이미 들어온 학생은 계속 활동할 수 있다.');
+  $('s-ai').onchange = () => settings({ aiEnabled: $('s-ai').checked }, $('s-ai').checked ? '이 수업에서 AI를 켰다.' : '이 수업에서 AI를 껐다. 다른 수업에는 영향이 없다.');
+  $('s-review').onchange = () => settings({ review: $('s-review').checked }, $('s-review').checked ? 'AI 질문은 선생님이 승인해야 학생에게 보인다.' : 'AI 질문이 바로 학생에게 보인다.');
+  $('s-limit').onchange = () => settings({ limit: Number($('s-limit').value) }, '하루 횟수를 바꿨다.');
+  $('m-all').onclick = () => document.querySelectorAll('.m-chk').forEach(c => { c.checked = true; });
+  $('m-save').onclick = () => {
+    const steps = [...document.querySelectorAll('.m-chk:checked')].map(c => c.value);
+    if (!steps.length) { $('m-msg').textContent = '단계를 하나 이상 고른다.'; return; }
+    settings({ steps, goal: $('m-goal').value }, `저장했다. 학생 화면에 ${steps.length}개 단계가 나온다.`, 'm-msg');
+  };
+  document.querySelectorAll('input[name=w-mode]').forEach(r => r.onchange = () => settings({ workMode: r.value }, r.value === 'group' ? '모둠 활동으로 바꿨다. 모둠을 만들고 배정한다.' : '개인 활동으로 바꿨다.', 'w-msg'));
+  $('g-lock').onchange = () => settings({ groupLock: $('g-lock').checked }, $('g-lock').checked ? '학생은 모둠을 바꿀 수 없다.' : '학생이 직접 모둠을 고를 수 있다.', 'w-msg');
+  $('g-make').onclick = async () => { try { const d = await call('groups_make', { count: Number($('g-count').value) }); $('w-msg').textContent = `모둠 ${d.made}개를 만들었다.`; load(); } catch (e) { $('w-msg').textContent = e.message; } };
+  $('post-g').onchange = () => data && render();
+  $('mr-go').onclick = async () => {
+    const src = $('mr-src').value;
+    $('mr-out').innerHTML = '<p class="text-xs text-slate-600">AI가 이름 없는 응답을 분류하는 중…</p>';
+    try { const d = await call('misc_report', { source: src }); $('mr-out').innerHTML = renderMisc(d.result, src); load(); }
+    catch (e) { $('mr-out').innerHTML = `<p class="text-xs text-rose-700">${esc(e.message)}</p>`; }
+  };
+  $('auto').onchange = (e) => { clearInterval(timer); if (e.target.checked) timer = setInterval(() => data && load(), 30000); };
+  $('refresh').onclick = () => load();
+  $('filter').addEventListener('input', () => data && render());
+  $('d-copy').onclick = async () => { try { await navigator.clipboard.writeText(studentLink()); $('d-copy').textContent = '복사됨'; setTimeout(() => { $('d-copy').textContent = '복사'; }, 1500); } catch (_) {} };
+  $('d-rename').onclick = () => { const t = prompt('새 수업 이름', data.cls.title); if (t) settings({ title: t }, '수업 이름을 바꿨다.'); };
+  $('del-stu').onclick = async () => {
+    const ids = [...document.querySelectorAll('.chk:checked')].map(c => Number(c.value));
+    if (!ids.length) return;
+    if (!confirm(`학생 ${ids.length}명과 그 기록을 모두 삭제합니다. 계속할까요?`)) return;
+    try { await call('delete_students', { ids }); load(); } catch (e) { alert(e.message); }
+  };
+  $('csv-runs').onclick = () => data && csv([['시각', '학교', '학번', '종류', '산화 칼슘(g)', '물(g)', '최고 온도(℃)', `${goalOf().thr}℃ 이상 유지(분)`, '온도 기록(분:℃)'], ...data.runs.map(r => { const s = H.summarize(r.series || [], goalOf().thr); return [fmt(r.created_at), r.school, r.student_no, r.source, r.cao_g, r.water_g, n1(s.tmax), n1(s.hold), (r.series || []).map(p => `${p.t}:${p.T}`).join(' ')]; })], `heat_runs_${data.cls.code}.csv`);
+  $('csv-rep').onclick = () => data && csv([['시각', '학교', '학번', '목표', '산화 칼슘', '물', '근거', '과학적 설명', '안전', 'AI 한계', 'AI 원문 질문', '학생에게 간 질문', '검토 상태', '모델'], ...data.reports.map(r => [fmt(r.created_at), r.school, r.student_no, r.body?.goal, r.body?.cao, r.body?.water, r.body?.evidence, r.body?.science, r.body?.safety, r.body?.limits, r.ai_draft, r.ai_question, r.q_status, r.model])], `heat_reports_${data.cls.code}.csv`);
+  $('csv-ev').onclick = () => data && csv([['시각', '학교', '학번', '단계', '내용', '원자료(JSON)'], ...data.events.map(x => [fmt(x.created_at), x.school, x.student_no, x.step, describe(x), JSON.stringify(x.data)])], `heat_events_${data.cls.code}.csv`);
+  $('dc-go').onclick = async () => {
+    if (!confirm(`수업 ${data.cls.code}와 학생 기록을 모두 지웁니다. 되돌릴 수 없습니다. 계속할까요?`)) return;
+    try { await call('delete_class', { password: $('dc-pw').value }); $('dc-pw').value = ''; home(); }
+    catch (e) { $('dc-msg').textContent = e.message; }
+  };
+  $('p-chg').onclick = async () => {
+    try { await call('change_pw', { password: $('p-old').value, newPassword: $('p-new').value }); $('p-msg').textContent = '비밀번호를 바꿨다.'; $('p-old').value = $('p-new').value = ''; }
+    catch (e) { $('p-msg').textContent = e.message; }
+  };
+  $('p-delacc').onclick = async () => {
+    if (!confirm('계정과 모든 수업, 학생 기록을 지웁니다. 되돌릴 수 없습니다. 계속할까요?')) return;
+    try { await call('delete_account', { password: $('p-old').value }); signOut('계정을 삭제했다.'); }
+    catch (e) { $('p-msg').textContent = e.message + ' (위 칸에 지금 비밀번호를 입력한 뒤 누른다)'; }
+  };
+
+  // ---------- QR·수업 코드 이미지 ----------
+  // 화면의 QR(qrcodejs가 그린 canvas 또는 img)을 가져와 안내 카드 한 장(PNG)으로 합친다.
+  function qrSource() {
+    const box = $('qr');
+    const cv = box.querySelector('canvas');
+    if (cv && cv.width) return cv;
+    const img = box.querySelector('img');
+    return img && img.complete && img.naturalWidth ? img : null;
+  }
+  function wrapText(ctx, text, maxW) {
+    const out = []; let line = '';
+    for (const ch of String(text)) {
+      if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch;
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function buildCard() {
+    const c = data.cls, link = studentLink(), q = qrSource();
+    if (!q) throw new Error('QR을 아직 그리지 못했다. 잠시 뒤 버튼을 다시 눌러 주세요.');
+    const W = 1080, H = 1520, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const sans = "'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+    const mono = "'JetBrains Mono',Consolas,'Courier New',monospace";
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+    // 머리띠
+    const grad = g.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, '#13243d'); grad.addColorStop(0.5, '#1F2D4D'); grad.addColorStop(1, '#7c2d12');
+    g.fillStyle = grad; g.fillRect(0, 0, W, 210);
+    g.textAlign = 'center'; g.fillStyle = '#fde68a'; g.font = `bold 30px ${sans}`;
+    g.fillText('고등학교 통합과학2 [10통과2-01-05] · AI 과학탐구', W / 2, 72);
+    g.fillStyle = '#ffffff'; g.font = `bold 50px ${sans}`;
+    g.fillText('발열 조리 설계자', W / 2, 148);
+    // 수업 이름
+    g.fillStyle = '#0f172a'; g.font = `bold 44px ${sans}`;
+    let y = 290;
+    wrapText(g, c.title + (c.teacherSchool ? ` · ${c.teacherSchool}` : ''), W - 140).slice(0, 2).forEach(l => { g.fillText(l, W / 2, y); y += 56; });
+    // QR
+    const qs = 560, qx = (W - qs) / 2, qy = y + 10;
+    g.fillStyle = '#ffffff'; g.strokeStyle = '#cbd5e1'; g.lineWidth = 4;
+    g.fillRect(qx - 24, qy - 24, qs + 48, qs + 48); g.strokeRect(qx - 24, qy - 24, qs + 48, qs + 48);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(q, qx, qy, qs, qs);
+    // 수업 코드
+    y = qy + qs + 100;
+    g.fillStyle = '#64748b'; g.font = `bold 34px ${sans}`;
+    g.fillText('수업 코드', W / 2, y);
+    g.fillStyle = '#c2410c'; g.font = `bold 120px ${mono}`;
+    g.fillText(c.code.split('').join(' '), W / 2, y + 130);
+    // 주소
+    y += 210;
+    g.fillStyle = '#334155'; g.font = `30px ${mono}`;
+    wrapText(g, link, W - 120).forEach(l => { g.fillText(l, W / 2, y); y += 40; });
+    // 안내
+    y += 30;
+    g.fillStyle = '#f1f5f9'; g.fillRect(60, y, W - 120, 150);
+    g.fillStyle = '#0f172a'; g.font = `32px ${sans}`;
+    g.fillText('① QR을 찍거나 주소로 들어간다', W / 2, y + 60);
+    g.fillText('② 학교와 학번을 입력하고 안내에 동의한다 (이름은 쓰지 않는다)', W / 2, y + 112);
+    return cv;
+  }
+  async function saveImage(auto) {
+    const msg = $('d-img-msg');
+    try {
+      // QR이 그려질 때까지 잠깐 기다린다
+      for (let i = 0; i < 20 && !qrSource(); i++) await new Promise(r => setTimeout(r, 100));
+      const cv = buildCard();
+      const name = `수업코드_${data.cls.code}.png`;
+      const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      msg.textContent = auto ? `${name}을(를) 저장했다. 내려받기가 막혔다면 버튼을 눌러 다시 저장한다.` : `${name}을(를) 저장했다.`;
+    } catch (e) { msg.textContent = e.message; }
+  }
+  $('d-img').onclick = () => saveImage(false);
+
+
+  if (token) home();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "heat-cooking-ai-lab",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}

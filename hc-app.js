@@ -1,0 +1,420 @@
+// 발열 조리 설계자 — 학생 화면
+(function () {
+  const H = window.HC, $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const f1 = (v) => (v == null || !Number.isFinite(v) ? '-' : (Math.round(v * 10) / 10).toFixed(1));
+
+  // pc-online처럼 hc-online.js가 채우는 연결점
+  const App = window.HCApp = {
+    api: async () => { throw new Error('수업 코드로 들어와야 합니다.'); },
+    steps: H.STEP_IDS.slice(), goal: 'ramen', progress: {}, runs: [],
+    onStepChange: () => {}
+  };
+  const goal = () => H.GOALS[App.goal] || H.GOALS.ramen;
+
+  // ================= 공용 그래프 =================
+  function setupCanvas(cv) {
+    const dpr = window.devicePixelRatio || 1;
+    if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height') || '300';
+    const h = Number(cv.dataset.h), w = cv.clientWidth || cv.parentElement.clientWidth || 600;
+    if (cv._w !== w || cv._dpr !== dpr) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; cv._w = w; cv._dpr = dpr; }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+  function chart(cv, o) {
+    const { ctx, w, h } = setupCanvas(cv);
+    const L = 46, R = 12, T = 12, B = 32;
+    const X = (x) => L + (x - o.xMin) / (o.xMax - o.xMin) * (w - L - R);
+    const Y = (y) => T + (o.yMax - y) / (o.yMax - o.yMin) * (h - T - B);
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    (o.bands || []).forEach(b => { ctx.fillStyle = b.color; ctx.fillRect(L, Y(b.y1), w - L - R, Y(b.y0) - Y(b.y1)); if (b.label) { ctx.fillStyle = b.text || '#9a3412'; ctx.font = 'bold 10px Pretendard,sans-serif'; ctx.textAlign = 'right'; ctx.fillText(b.label, w - R - 4, Y(b.y1) + 12); } });
+    (o.xbands || []).forEach(b => { ctx.fillStyle = b.color; ctx.fillRect(X(b.x0), T, X(b.x1) - X(b.x0), h - T - B); if (b.label) { ctx.fillStyle = b.text || '#334155'; ctx.font = 'bold 10px Pretendard,sans-serif'; ctx.textAlign = 'left'; ctx.fillText(b.label, X(b.x0) + 4, T + 12); } });
+    ctx.strokeStyle = '#e5e7eb'; ctx.fillStyle = '#64748b'; ctx.font = '10px ui-monospace,monospace'; ctx.lineWidth = 1;
+    const step = (a, b, n) => { const raw = (b - a) / n, m = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 5, 10].map(k => k * m).find(k => k >= raw); };
+    const ys = step(o.yMin, o.yMax, 6), xs = step(o.xMin, o.xMax, 8);
+    for (let y = Math.ceil(o.yMin / ys) * ys; y <= o.yMax + 1e-9; y += ys) { ctx.beginPath(); ctx.moveTo(L, Y(y)); ctx.lineTo(w - R, Y(y)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(String(+y.toFixed(2)), L - 5, Y(y) + 3); }
+    for (let x = Math.ceil(o.xMin / xs) * xs; x <= o.xMax + 1e-9; x += xs) { ctx.beginPath(); ctx.moveTo(X(x), T); ctx.lineTo(X(x), h - B); ctx.stroke(); ctx.textAlign = 'center'; ctx.fillText(String(+x.toFixed(2)), X(x), h - B + 13); }
+    ctx.fillStyle = '#475569'; ctx.font = 'bold 10px Pretendard,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(o.xLabel || '', (L + w - R) / 2, h - 3);
+    ctx.save(); ctx.translate(11, (T + h - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(o.yLabel || '', 0, 0); ctx.restore();
+    (o.hlines || []).forEach(v => { ctx.strokeStyle = v.color; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(L, Y(v.y)); ctx.lineTo(w - R, Y(v.y)); ctx.stroke(); ctx.setLineDash([]); if (v.label) { ctx.fillStyle = v.color; ctx.textAlign = 'left'; ctx.fillText(v.label, L + 4, Y(v.y) - 4); } });
+    ctx.save(); ctx.beginPath(); ctx.rect(L, T, w - L - R, h - T - B); ctx.clip();
+    (o.series || []).forEach(s => {
+      if (s.type === 'line') { ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.setLineDash(s.dash || []); ctx.beginPath(); s.pts.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)))); ctx.stroke(); ctx.setLineDash([]); }
+      else { ctx.fillStyle = s.color; s.pts.forEach(p => { ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), s.r || 3, 0, 7); ctx.fill(); }); }
+    });
+    ctx.restore();
+    if (o.legend) { ctx.font = '11px Pretendard,sans-serif'; ctx.textAlign = 'left'; let lx = L + 6; o.legend.forEach(g => { ctx.fillStyle = g.color; ctx.fillRect(lx, T + 4, 12, 3); ctx.fillStyle = '#334155'; ctx.fillText(g.label, lx + 16, T + 9); lx += ctx.measureText(g.label).width + 34; }); }
+  }
+
+  // ================= 단계 이동 =================
+  const STEP = Object.fromEntries(H.STEPS.map(s => [s.id, s]));
+  let cur = null;
+  const chips = (mods) => mods.map(m => `<span class="mchip" style="background:${H.MODULES[m].color}">${m}</span>`).join('<span class="text-slate-400 text-xs">→</span>');
+  function legend() {
+    $('legend').innerHTML = Object.entries(H.MODULES).map(([k, m]) => {
+      const used = H.STEPS.some(s => s.mods.includes(k));
+      return `<span class="inline-flex items-center gap-1 bg-white border border-[#e2ddd2] rounded-lg px-2 py-1 ${used ? '' : 'opacity-40'}"><span class="mchip" style="background:${m.color}">${k}</span>${m.name}${used ? '' : '(이 패키지 미사용)'}</span>`;
+    }).join('');
+  }
+  function renderNav() {
+    const steps = App.steps;
+    $('steps-empty').classList.toggle('hidden', steps.length > 0);
+    $('steps-nav').innerHTML = steps.map(id => {
+      const s = STEP[id], st = App.progress[id];
+      const badge = st === 'done' ? '<span class="text-[10px] font-bold text-emerald-700">✓ 완료</span>' : st === 'started' ? '<span class="text-[10px] font-bold text-amber-700">진행 중</span>' : '<span class="text-[10px] text-slate-400">시작 전</span>';
+      return `<button data-go="${id}" class="step-btn ${cur === id ? 'on' : ''} text-left bg-white rounded-xl border border-[#e2ddd2] p-2.5" style="--c:${H.MODULES[s.mods[0]].color}">
+        <div class="flex items-center gap-1">${chips(s.mods)}<span class="ml-auto">${badge}</span></div>
+        <div class="text-[11px] text-slate-500 mt-1">${s.period}</div><div class="text-sm font-bold leading-snug">${s.title}</div></button>`;
+    }).join('');
+    $('steps-nav').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+    $('goal-label').textContent = goal().label;
+    $('goal-text').textContent = goal().text;
+  }
+  function go(id) {
+    if (!App.steps.includes(id)) return;
+    cur = id;
+    document.querySelectorAll('[data-step]').forEach(s => s.classList.toggle('hidden', s.dataset.step !== id));
+    const sec = document.querySelector(`[data-step="${id}"]`), s = STEP[id];
+    sec.querySelector('[data-head-meta]').innerHTML = `${s.period} · 모듈 ${s.mods.map(m => `${m} ${H.MODULES[m].name}`).join(' → ')} · AI 개념: ${s.concept}`;
+    renderNav();
+    App.onStepChange(id);
+    requestAnimationFrame(() => ({ a: drawA, b: drawB, bc: drawBC, c: drawC, f: fillF }[id] || (() => {}))());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  App.render = () => {
+    legend(); renderNav();
+    const first = App.steps.find(id => App.progress[id] !== 'done') || App.steps[0];
+    if (!cur || !App.steps.includes(cur)) { if (first) go(first); } else go(cur);
+  };
+  async function done(id) {
+    App.progress[id] = 'done';
+    try { await App.api('student', { action: 'progress', step: id, status: 'done' }); } catch (_) {}
+    renderNav();
+  }
+  App.done = done;
+
+  // ================= E 진단 =================
+  const EQ = {
+    q1: ['산화 칼슘과 물이 반응하면서 에너지를 내놓아서', '물이 원래 가지고 있던 열이 모여서', '주변 공기의 열을 빨아들여서', '잘 모르겠다'],
+    q2: ['더 높이 오른다', '덜 오른다', '변하지 않는다', '잘 모르겠다']
+  };
+  Object.entries(EQ).forEach(([q, opts]) => {
+    document.querySelector(`[data-q="${q}"]`).innerHTML = opts.map((o, i) => `<label class="flex items-start gap-2 rounded-lg border border-slate-200 px-3 py-2"><input type="radio" name="${q}" value="${i}" class="mt-1"><span>${o}</span></label>`).join('');
+  });
+  $('e-send').onclick = async () => {
+    const pick = (q) => { const r = document.querySelector(`input[name=${q}]:checked`); return r ? EQ[q][Number(r.value)] : null; };
+    const data = { q1: pick('q1'), q1why: $('e-q1why').value.trim(), q2: pick('q2'), q2why: $('e-q2why').value.trim(), q3: $('e-q3').value.trim() };
+    if (!data.q1 || !data.q2 || !data.q3) { $('e-msg').textContent = '세 문항 모두 답해 주세요.'; return; }
+    try { const d = await App.api('student', { action: 'event', step: 'e', data }); await done('e'); $('e-msg').textContent = '제출했다. 정답은 수업에서 함께 확인한다.' + (d.masked ? ' (개인정보로 보이는 글은 가렸다.)' : ''); }
+    catch (e) { $('e-msg').textContent = e.message; }
+  };
+
+  // ================= A 발열 측정 =================
+  const SUGGEST = [[10, 20], [10, 40], [15, 30], [15, 60], [20, 40], [20, 80]];
+  $('a-suggest').innerHTML = SUGGEST.map((s, i) => `${i + 1}조 ${s[0]} g / ${s[1]} g`).join(', ');
+  let aTab = 'real', aSeries = null;
+  document.querySelectorAll('[data-atab]').forEach(b => b.onclick = () => {
+    aTab = b.dataset.atab; aSeries = null; $('a-save').disabled = true; $('a-share').disabled = true; $('a-sum').innerHTML = '';
+    document.querySelectorAll('[data-atab]').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('[data-apane]').forEach(p => p.classList.toggle('hidden', p.dataset.apane !== aTab));
+    drawA();
+  });
+  const runRow = (r) => { const s = H.summarize(r.series, goal().thr); return { m: Number(r.cao_g), w: Number(r.water_g), ...s, source: r.source, mine: r.mine, mygroup: r.mygroup }; };
+  App.classRows = () => App.runs.filter(r => r.source !== 'verify').map(runRow);
+  function showA(series) {
+    aSeries = series;
+    const s = H.summarize(series, goal().thr);
+    $('a-sum').innerHTML = `최고 온도 <b class="mono">${f1(s.tmax)} ℃</b> · ${goal().thr} ℃ 이상 유지 <b class="mono">${f1(s.hold)}분</b>`;
+    $('a-save').disabled = false; $('a-share').disabled = true; drawA();
+  }
+  $('a-plot').onclick = () => {
+    const s = H.parseSeries($('a-temps').value);
+    if (s.length < 4) { $('a-msg').textContent = '온도를 4개 이상 입력해 주세요.'; return; }
+    $('a-msg').textContent = ''; showA(s);
+  };
+  $('a-sim').onclick = () => {
+    const m = Number($('a-cao').value), w = Number($('a-water').value);
+    if (!(m >= 1 && m <= 80 && w >= 1 && w <= 400)) { $('a-msg').textContent = '질량을 확인해 주세요.'; return; }
+    $('a-msg').textContent = ''; showA(H.simulate(m, w, { seed: Math.floor(Math.random() * 1e9) }));
+  };
+  $('a-save').onclick = async () => {
+    try {
+      await App.api('student', { action: 'run', source: aTab === 'real' ? 'real' : 'sim', cao: Number($('a-cao').value), water: Number($('a-water').value), series: aSeries });
+      $('a-msg').textContent = '💾 학급 데이터로 저장했다.'; $('a-save').disabled = true; $('a-share').disabled = false;
+      await App.loadRuns(); await done('a');
+    } catch (e) { $('a-msg').textContent = e.message; }
+  };
+  $('a-reload').onclick = () => App.loadRuns();
+  $('a-share').onclick = async () => {
+    if (!aSeries) return;
+    const s = H.summarize(aSeries, goal().thr), m = Number($('a-cao').value), w = Number($('a-water').value);
+    try { await App.share('run', `측정: 산화 칼슘 ${m} g, 물 ${w} g`, { cao: m, water: w, tmax: f1(s.tmax), hold: f1(s.hold), source: aTab === 'real' ? 'real' : 'sim' }); $('a-msg').textContent = '모둠 자료실에 올렸다.'; $('a-share').disabled = true; }
+    catch (e) { $('a-msg').textContent = e.message; }
+  };
+  function drawA() {
+    if (cur !== 'a') return;
+    const g = goal(), series = [];
+    App.runs.filter(r => r.mine).slice(-4).forEach(r => series.push({ type: 'line', pts: r.series.map(p => ({ x: p.t, y: p.T })), color: '#94a3b8', width: 1.2 }));
+    if (aSeries) series.push({ type: 'line', pts: aSeries.map(p => ({ x: p.t, y: p.T })), color: '#3D8B6E', width: 2.5 });
+    chart($('a-chart'), { xMin: 0, xMax: 30, yMin: 0, yMax: 110, xLabel: '시간(분)', yLabel: '온도(℃)', series, hlines: [{ y: g.thr, color: '#c2410c', label: `목표 ${g.thr} ℃` }], legend: [{ color: '#3D8B6E', label: '지금 측정' }, { color: '#94a3b8', label: '내가 저장한 측정' }] });
+    const rows = App.runs.filter(r => r.source !== 'verify');
+    $('a-count').textContent = `실측 ${rows.filter(r => r.source === 'real').length}개 · 가상 ${rows.filter(r => r.source === 'sim').length}개`;
+    $('a-runs').innerHTML = rows.slice().reverse().map(r => { const s = H.summarize(r.series, g.thr); return `<tr class="${r.mine ? 'bg-emerald-50' : r.mygroup ? 'bg-indigo-50' : ''}"><td class="py-1">${r.source === 'real' ? '실측' : '가상'}${r.mine ? ' (나)' : r.mygroup ? ' (모둠)' : ''}</td><td class="mono">${r.cao_g}</td><td class="mono">${r.water_g}</td><td class="mono">${f1(s.tmax)}</td><td class="mono">${f1(s.hold)}분</td></tr>`; }).join('') || '<tr><td colspan="5" class="py-3 text-slate-400">아직 데이터가 없다.</td></tr>';
+  }
+  App.redrawRuns = () => { drawA(); if (cur === 'b') drawB(); };
+
+  // ================= B 회귀 학습 =================
+  let aug = [], augSeed = 101;
+  App.model = null; App.modelRows = null;
+  const bScope = () => (App.workMode === 'group' && App.group && document.querySelector('input[name=b-scope]:checked')?.value === 'group') ? 'group' : 'class';
+  function bData() { const rows = App.classRows(); return (bScope() === 'group' ? rows.filter(r => r.mygroup) : rows).concat(aug); }
+  document.querySelectorAll('input[name=b-scope]').forEach(r => r.onchange = () => { App.model = null; drawB(); });
+  $('b-aug').onclick = () => { if (aug.length >= 80) return; aug = aug.concat(H.simRows(20, goal(), augSeed++)); drawB(); };
+  function trainModel(deg, holdOut) {
+    const rows = bData();
+    if (rows.length < 8) throw new Error('학습 데이터가 8개 이상 필요하다. 가상 실험 데이터를 보태자.');
+    let train = rows, test = [];
+    if (holdOut) {                           // 측정값 일부를 평가용으로 남김(같은 결과가 나오도록 순서대로 5개마다 1개)
+      train = rows.filter((_, i) => i % 5 !== 2); test = rows.filter((_, i) => i % 5 === 2);
+    }
+    const model = H.fit(train, deg);
+    return { model, train, test, rows, mTrain: H.mae(model, train), mTest: H.mae(model, test) };
+  }
+  $('b-train').onclick = async () => {
+    const deg = Number(document.querySelector('input[name=b-deg]:checked').value);
+    try {
+      const r = trainModel(deg, $('b-hold').checked);
+      App.model = r.model; App.modelRows = r.rows; App.modelInfo = { deg, auto: false };
+      const nReal = r.rows.filter(x => x.source === 'real').length;
+      App.lastModel = { deg: ['', '평면(1차)', '곡면(2차)', '곡면(3차)'][deg], n: r.rows.length, n_real: nReal, mae_tmax: f1((r.test.length ? r.mTest : r.mTrain).tmax), mae_hold: f1((r.test.length ? r.mTest : r.mTrain).hold), scope: bScope() };
+      $('b-share').disabled = false;
+      $('b-res').innerHTML = `<b style="color:#4F3D8F">학습 완료</b> · 데이터 ${r.rows.length}개(실측 ${nReal}, 가상 ${r.rows.length - nReal}) · 모델 ${['', '평면(1차)', '곡면(2차)', '곡면(3차)'][deg]}<br>
+        평균 오차 — 학습 데이터: 최고 온도 <b class="mono">${f1(r.mTrain.tmax)} ℃</b>, 유지 시간 <b class="mono">${f1(r.mTrain.hold)}분</b>${r.test.length ? ` · 평가용 데이터: 최고 온도 <b class="mono">${f1(r.mTest.tmax)} ℃</b>, 유지 시간 <b class="mono">${f1(r.mTest.hold)}분</b>` : ''}`;
+      drawB(r);
+      await App.api('student', { action: 'event', step: 'b', data: { goal: App.goal, deg, n: r.rows.length, n_real: nReal, mae_train: r.mTrain, mae_test: r.test.length ? r.mTest : null } }).catch(() => {});
+      await done('b');
+    } catch (e) { $('b-res').textContent = e.message; }
+  };
+  $('b-share').onclick = async () => {
+    if (!App.lastModel) return;
+    try { await App.share('model', `AI 모델: ${App.lastModel.deg}`, App.lastModel); $('b-share').disabled = true; $('b-share').textContent = '👥 공유했다'; }
+    catch (e) { $('b-res').insertAdjacentHTML('beforeend', `<div class="text-rose-700 text-xs">${esc(e.message)}</div>`); }
+  };
+  $('b-pred').onclick = () => {
+    if (!App.model) { $('b-pout').textContent = '먼저 AI를 학습시킨다.'; return; }
+    const m = Number($('b-pm').value), w = Number($('b-pw').value), p = H.predict(App.model, m, w);
+    const inRange = H.nearData(App.modelRows, m, w);
+    $('b-pout').innerHTML = `최고 온도 <b class="mono">${f1(p.tmax)} ℃</b>, ${goal().thr} ℃ 이상 <b class="mono">${f1(p.hold)}분</b> ${inRange ? '' : '<span class="text-rose-700 font-bold">· 학습 자료가 없는 조건이라 믿기 어렵다</span>'}`;
+  };
+  function drawB(r) {
+    if (cur !== 'b') return;
+    const rows = bData(), nReal = rows.filter(x => x.source === 'real').length;
+    $('b-data').innerHTML = (bScope() === 'group' ? `<div class="text-[11px] font-bold text-indigo-700">${esc(App.group.name)} 측정만 쓰는 중</div>` : '') + `학급 실측 <b>${nReal}</b>개 · 학급 가상 <b>${rows.filter(x => x.source === 'sim' && !aug.includes(x)).length}</b>개 · 보탠 가상 <b>${aug.length}</b>개<div class="text-[11px] text-slate-500">출력은 최고 온도와 '${goal().thr} ℃ 이상 유지 시간'이다.</div>`;
+    $('b-warn').textContent = nReal ? '' : '학생이 직접 측정한 데이터가 아직 없다. 제안서 원칙에 따라 실측값을 최소 1회 학습에 넣는다(A 모듈).';
+    const sc = (key, max) => {
+      const pts = (r?.train || []).map(x => ({ x: x[key], y: H.predict(r.model, x.m, x.w)[key] }));
+      const tp = (r?.test || []).map(x => ({ x: x[key], y: H.predict(r.model, x.m, x.w)[key] }));
+      return { xMin: 0, xMax: max, yMin: 0, yMax: max, xLabel: '실제', yLabel: '예측', series: [{ type: 'line', pts: [{ x: 0, y: 0 }, { x: max, y: max }], color: '#cbd5e1', width: 1 }, { pts, color: '#4F3D8F', r: 3 }, { pts: tp, color: '#E39B2E', r: 4 }], legend: [{ color: '#4F3D8F', label: '학습' }, { color: '#E39B2E', label: '평가용' }] };
+    };
+    chart($('b-c1'), sc('tmax', 110)); chart($('b-c2'), sc('hold', 30));
+  }
+
+  // ================= B→C 역설계·재현 =================
+  let pick = null, vTab = 'sim', lastVerify = null;
+  function ensureModel() {
+    if (App.model) return true;
+    try {
+      if (bData().length < 15) aug = aug.concat(H.simRows(30, goal(), augSeed++));
+      const r = trainModel(3, false);
+      App.model = r.model; App.modelRows = r.rows; App.modelInfo = { deg: 3, auto: true };
+      return true;
+    } catch (_) { return false; }
+  }
+  function drawBC() {
+    if (cur !== 'bc') return;
+    const ok = ensureModel();
+    $('bc-model').innerHTML = !ok ? 'AI를 학습시킬 데이터가 없다.' : App.modelInfo.auto
+      ? '이번 차시만 운영하는 경우를 위해 학급 데이터와 가상 실험 데이터로 곡면(3차) 모델을 자동으로 학습시켰다. B 모듈에서 학습시키면 그 모델을 쓴다.'
+      : `B 모듈에서 학습시킨 모델(${['', '평면', '곡면 2차', '곡면 3차'][App.modelInfo.deg]}, 데이터 ${App.modelRows.length}개)을 쓴다.`;
+    if (!ok) return;
+    const cv = $('bc-map'), { ctx, w, h } = setupCanvas(cv), g = goal(), G = H.GRID;
+    const L = 46, R = 70, T = 10, B = 32, pw = w - L - R, ph = h - T - B;
+    const X = (m) => L + (m - G.m0) / (G.m1 - G.m0) * pw, Y = (wt) => T + (G.w1 - wt) / (G.w1 - G.w0) * ph;
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    const cw = pw / ((G.m1 - G.m0) / G.dm + 1) + 0.6, chh = ph / ((G.w1 - G.w0) / G.dw + 1) + 0.6;
+    const maxHold = 25;
+    for (let m = G.m0; m <= G.m1; m += G.dm) for (let wt = G.w0; wt <= G.w1; wt += G.dw) {
+      const near = H.nearData(App.modelRows, m, wt), p = H.predict(App.model, m, wt);
+      let col;
+      if (!near) col = '#e5e7eb';
+      else { const t = Math.min(1, p.hold / maxHold); col = `rgba(79,61,143,${0.08 + 0.85 * t})`; }
+      ctx.fillStyle = col; ctx.fillRect(X(m) - cw / 2, Y(wt) - chh / 2, cw, chh);
+      if (near && p.hold >= g.minHold && (g.maxT == null || p.tmax <= g.maxT)) { ctx.strokeStyle = '#E39B2E'; ctx.lineWidth = 1; ctx.strokeRect(X(m) - cw / 2 + 0.5, Y(wt) - chh / 2 + 0.5, cw - 1, chh - 1); }
+    }
+    App.modelRows.forEach(r => { ctx.fillStyle = r.source === 'real' ? '#3D8B6E' : '#fff'; ctx.strokeStyle = '#1e2a3a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(X(r.m), Y(r.w), 3, 0, 7); ctx.fill(); ctx.stroke(); });
+    (App.cands || []).forEach((c, i) => { ctx.fillStyle = '#E39B2E'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(c.m), Y(c.w), 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Pretendard'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), X(c.m), Y(c.w) + 4); });
+    if (pick) { ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(pick.m), Y(pick.w), 13, 0, 7); ctx.stroke(); }
+    ctx.fillStyle = '#475569'; ctx.font = '10px ui-monospace'; ctx.textAlign = 'center';
+    for (let m = 5; m <= 40; m += 5) ctx.fillText(String(m), X(m), h - B + 13);
+    ctx.textAlign = 'right'; for (let wt = 20; wt <= 200; wt += 20) ctx.fillText(String(wt), L - 5, Y(wt) + 3);
+    ctx.font = 'bold 10px Pretendard'; ctx.textAlign = 'center'; ctx.fillText('산화 칼슘(g)', L + pw / 2, h - 3);
+    ctx.save(); ctx.translate(11, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('물(g)', 0, 0); ctx.restore();
+    // 범례
+    const lx = w - R + 10; ctx.textAlign = 'left'; ctx.font = '10px Pretendard';
+    for (let i = 0; i <= 5; i++) { ctx.fillStyle = `rgba(79,61,143,${0.08 + 0.85 * i / 5})`; ctx.fillRect(lx, T + 10 + i * 16, 14, 14); ctx.fillStyle = '#334155'; ctx.fillText(`${Math.round(maxHold * i / 5)}분`, lx + 18, T + 21 + i * 16); }
+    ctx.strokeStyle = '#E39B2E'; ctx.strokeRect(lx, T + 120, 14, 14); ctx.fillStyle = '#334155'; ctx.fillText('목표 충족', lx + 18, T + 131);
+    ctx.fillStyle = '#e5e7eb'; ctx.fillRect(lx, T + 142, 14, 14); ctx.fillStyle = '#334155'; ctx.fillText('자료 없음', lx + 18, T + 153);
+    ctx.fillStyle = '#3D8B6E'; ctx.beginPath(); ctx.arc(lx + 7, T + 171, 4, 0, 7); ctx.fill(); ctx.fillStyle = '#334155'; ctx.fillText('실측', lx + 18, T + 175);
+    cv._inv = (px, py) => ({ m: Math.round(G.m0 + (px - L) / pw * (G.m1 - G.m0)), w: Math.round((G.w1 - (py - T) / ph * (G.w1 - G.w0)) / 2) * 2 });
+    drawVerify();
+  }
+  function setPick(p, why) {
+    pick = { m: Math.max(H.GRID.m0, Math.min(H.GRID.m1, p.m)), w: Math.max(H.GRID.w0, Math.min(H.GRID.w1, p.w)) };
+    const pr = H.predict(App.model, pick.m, pick.w), near = H.nearData(App.modelRows, pick.m, pick.w);
+    pick.pred = pr; pick.why = why;
+    $('bc-pick').innerHTML = `고른 배합: 산화 칼슘 <b class="mono">${pick.m} g</b>, 물 <b class="mono">${pick.w} g</b><br>AI 예측: 최고 <b class="mono">${f1(pr.tmax)} ℃</b>, ${goal().thr} ℃ 이상 <b class="mono">${f1(pr.hold)}분</b> ${near ? '' : '<span class="text-rose-700 font-bold">(학습 자료가 없는 조건)</span>'}`;
+    $('bc-verify').disabled = false; lastVerify = null; $('bc-vres').innerHTML = '';
+    drawBC();
+  }
+  $('bc-map').addEventListener('click', (e) => {
+    if (!App.model) return;
+    const r = e.currentTarget.getBoundingClientRect(), p = e.currentTarget._inv(e.clientX - r.left, e.clientY - r.top);
+    if (p.m < H.GRID.m0 - 1 || p.m > H.GRID.m1 + 1) return;
+    setPick(p, '지도에서 직접 고름');
+  });
+  $('bc-find').onclick = () => {
+    if (!ensureModel()) return;
+    App.cands = H.inverse(App.model, goal(), App.modelRows);
+    $('bc-cands').innerHTML = App.cands.length ? App.cands.map((c, i) => `<button data-cand="${i}" class="w-full text-left rounded-lg border border-slate-200 hover:border-[#E39B2E] px-3 py-2"><span class="mchip" style="background:#E39B2E">${i + 1}</span> 산화 칼슘 <b class="mono">${c.m} g</b> · 물 <b class="mono">${c.w} g</b> → 최고 ${f1(c.tmax)} ℃, ${goal().thr} ℃ 이상 ${f1(c.hold)}분 <span class="text-[11px] text-slate-500">(${c.why})</span></button>`).join('')
+      : '<p class="text-sm text-rose-700">학습 자료 범위 안에서는 목표를 만족하는 배합을 찾지 못했다. 데이터를 보태거나 모델 모양을 바꿔 다시 학습시킨다.</p>';
+    $('bc-cands').querySelectorAll('[data-cand]').forEach(b => b.onclick = () => setPick(App.cands[Number(b.dataset.cand)], `AI 추천 ${Number(b.dataset.cand) + 1}번`));
+    if (App.cands[0]) setPick(App.cands[0], 'AI 추천 1번'); else drawBC();
+  };
+  document.querySelectorAll('[data-vtab]').forEach(b => b.onclick = () => {
+    vTab = b.dataset.vtab;
+    document.querySelectorAll('[data-vtab]').forEach(x => x.classList.toggle('on', x === b));
+    $('bc-temps').classList.toggle('hidden', vTab !== 'real');
+  });
+  $('bc-verify').onclick = async () => {
+    if (!pick) return;
+    const g = goal();
+    const series = vTab === 'sim' ? H.simulate(pick.m, pick.w, { seed: Math.floor(Math.random() * 1e9) }) : H.parseSeries($('bc-temps').value);
+    if (series.length < 4) { $('bc-vres').textContent = '온도를 4개 이상 입력해 주세요.'; return; }
+    const s = H.summarize(series, g.thr), success = H.ok(g, s);
+    lastVerify = { series, s, success };
+    const why = success ? '' : s.hold < g.minHold ? `목표 온도 이상 유지 시간이 ${f1(g.minHold - s.hold)}분 모자라다.` : `최고 온도가 ${g.maxT} ℃를 넘었다.`;
+    $('bc-vres').innerHTML = `재현 결과: 최고 <b class="mono">${f1(s.tmax)} ℃</b>, ${g.thr} ℃ 이상 <b class="mono">${f1(s.hold)}분</b> → <b class="${success ? 'text-emerald-700' : 'text-rose-700'}">${success ? '목표 달성' : '목표 미달'}</b> ${why}<div class="text-[11px] text-slate-500 mt-1">AI 예측과의 차이: 최고 온도 ${f1(s.tmax - pick.pred.tmax)} ℃, 유지 시간 ${f1(s.hold - pick.pred.hold)}분${success ? '' : ' · 실패했다면 다른 후보를 고르거나, 이 측정값을 학습 데이터에 보태 다시 학습시킨다.'}</div>`;
+    drawVerify();
+    try {
+      await App.api('student', { action: 'run', source: 'verify', cao: pick.m, water: pick.w, series });
+      await App.api('student', { action: 'event', step: 'bc', data: { goal: App.goal, how: vTab, pick: { m: pick.m, w: pick.w, why: pick.why }, pred: pick.pred, actual: s, success } });
+      App.lastDesign = { m: pick.m, w: pick.w, pred: pick.pred, actual: s, success };
+      $('bc-share').disabled = false;
+      await App.loadRuns(); await done('bc');
+    } catch (e) { $('bc-vres').innerHTML += `<div class="text-rose-700 text-xs">${esc(e.message)}</div>`; }
+  };
+  $('bc-share').onclick = async () => {
+    const d = App.lastDesign; if (!d) return;
+    try { await App.share('design', `${goal().label} 배합: 산화 칼슘 ${d.m} g, 물 ${d.w} g`, { m: d.m, w: d.w, pred: `${f1(d.pred.tmax)} ℃/${f1(d.pred.hold)}분`, actual: `${f1(d.actual.tmax)} ℃/${f1(d.actual.hold)}분`, success: d.success }); $('bc-share').disabled = true; }
+    catch (e) { $('bc-vres').insertAdjacentHTML('beforeend', `<div class="text-rose-700 text-xs">${esc(e.message)}</div>`); }
+  };
+  function drawVerify() {
+    const g = goal(), series = [];
+    if (lastVerify) series.push({ type: 'line', pts: lastVerify.series.map(p => ({ x: p.t, y: p.T })), color: '#E39B2E', width: 2.5 });
+    const bands = [{ y0: g.thr, y1: g.maxT ?? 105, color: 'rgba(227,155,46,.12)', label: `목표 구간: ${g.text}` }];
+    chart($('bc-chart'), { xMin: 0, xMax: 30, yMin: 0, yMax: 110, xLabel: '시간(분)', yLabel: '온도(℃)', series, bands, hlines: [{ y: g.thr, color: '#c2410c' }] });
+  }
+
+  // ================= C 데이터 편향 =================
+  const C_OPTS = [
+    { t: '학습한 조건에서는 모두 100 ℃ 가까이 올랐기 때문에, 물이 많아 열용량이 커지는 경우를 배운 적이 없어서', ok: true },
+    { t: 'AI의 계산이 틀려서', ok: false },
+    { t: '물이 많을수록 반응열이 더 커져서', ok: false }
+  ];
+  $('c-opts').innerHTML = C_OPTS.map((o, i) => `<label class="flex items-start gap-2"><input type="radio" name="c-opt" value="${i}" class="mt-1"><span>${o.t}</span></label>`).join('');
+  $('c-m').oninput = () => { $('c-mv').textContent = $('c-m').value; drawC(); };
+  let cModels = null;
+  $('c-run').onclick = () => {
+    const g = goal();
+    const pool = H.simRows(60, g, 303).concat(App.classRows());
+    const low = pool.filter(r => r.w / r.m < 2);
+    if (low.length < 8) { $('c-err').textContent = '물이 적은 조건의 데이터가 부족하다.'; return; }
+    cModels = { biased: H.fit(low, 2), full: H.fit(pool, 3), nLow: low.length, nAll: pool.length };
+    drawC();
+  };
+  function drawC() {
+    if (cur !== 'c') return;
+    const m = Number($('c-m').value), actual = [], b1 = [], b2 = [];
+    for (let w = 16; w <= 200; w += 6) {
+      actual.push({ x: w, y: H.summarize(H.simulate(m, w), goal().thr).tmax });
+      if (cModels) { b1.push({ x: w, y: H.predict(cModels.biased, m, w).tmax }); b2.push({ x: w, y: H.predict(cModels.full, m, w).tmax }); }
+    }
+    const series = [{ type: 'line', pts: actual, color: '#1e2a3a', width: 2.5 }];
+    if (cModels) series.push({ type: 'line', pts: b1, color: '#dc2626', dash: [7, 4], width: 2.5 }, { type: 'line', pts: b2, color: '#4F3D8F', dash: [3, 3], width: 2 });
+    chart($('c-chart'), { xMin: 16, xMax: 200, yMin: 20, yMax: 130, xLabel: `물(g) — 산화 칼슘 ${m} g`, yLabel: '최고 온도(℃)', series, xbands: [{ x0: 16, x1: Math.min(200, 2 * m), color: 'rgba(220,38,38,.08)', label: 'AI-1이 배운 범위', text: '#b91c1c' }], hlines: [{ y: 100, color: '#64748b', label: '100 ℃' }], legend: [{ color: '#1e2a3a', label: '실제(가상 실험)' }, { color: '#dc2626', label: `AI-1 물 적은 조건만(${cModels?.nLow ?? '-'}개)` }, { color: '#4F3D8F', label: `AI-2 전체(${cModels?.nAll ?? '-'}개)` }] });
+    if (cModels) {
+      const w = 160, a = H.summarize(H.simulate(m, w), goal().thr).tmax;
+      $('c-err').innerHTML = `물 ${w} g일 때 실제 <b class="mono">${f1(a)} ℃</b> · AI-1 <b class="mono text-rose-700">${f1(H.predict(cModels.biased, m, w).tmax)} ℃</b> · AI-2 <b class="mono" style="color:#4F3D8F">${f1(H.predict(cModels.full, m, w).tmax)} ℃</b>`;
+    }
+  }
+  $('c-save').onclick = async () => {
+    const r = document.querySelector('input[name=c-opt]:checked'), exp = $('c-exp').value.trim();
+    if (!cModels) { $('c-msg').textContent = '먼저 두 AI를 학습·비교한다.'; return; }
+    if (!r) { $('c-msg').textContent = '까닭을 골라 주세요.'; return; }
+    if (exp.length < 20) { $('c-msg').textContent = '설명을 20자 이상 써 주세요.'; return; }
+    const ok = C_OPTS[Number(r.value)].ok;
+    $('c-msg').innerHTML = ok ? '<b class="text-emerald-700">맞다.</b> 물이 적으면 반응열이 물을 100 ℃까지 데운 뒤 물을 끓여 날리는 데(기화열) 쓰여 온도가 더 오르지 않는다. 물이 많으면 같은 반응열이 더 큰 열용량에 나뉘어 최고 온도가 낮다. AI-1은 이 경우를 배운 적이 없다.' : '<b class="text-rose-700">다시 생각해 보자.</b> AI-1이 배운 데이터의 범위를 그래프에서 확인한다.';
+    try { await App.api('student', { action: 'event', step: 'c', data: { goal: App.goal, m: Number($('c-m').value), choice: C_OPTS[Number(r.value)].t, choice_ok: ok, explanation: exp } }); if (ok) await done('c'); }
+    catch (e) { $('c-msg').innerHTML += ` <span class="text-rose-700">${esc(e.message)}</span>`; }
+  };
+
+  // ================= F 설계 보고서 =================
+  $('f-goal').innerHTML = Object.values(H.GOALS).map(g => `<option value="${g.id}">${g.label}</option>`).join('');
+  function fillF() {
+    if (!$('f-goal').dataset.touched) $('f-goal').value = App.goal;
+    if (App.lastDesign && !$('f-cao').value) { $('f-cao').value = App.lastDesign.m; $('f-water').value = App.lastDesign.w; }
+  }
+  $('f-goal').onchange = () => { $('f-goal').dataset.touched = '1'; };
+  async function sendF(ask) {
+    const report = { goal: $('f-goal').value, cao: Number($('f-cao').value), water: Number($('f-water').value), evidence: $('f-evidence').value, science: $('f-science').value, safety: $('f-safety').value, limits: $('f-limits').value };
+    $('f-msg').textContent = ask ? 'AI가 보고서를 읽고 있다…' : '저장하는 중…';
+    try {
+      const d = await App.api('student', { action: 'report', report, ask });
+      await done('f'); await App.loadState();
+      if (d.question) { $('f-q').classList.remove('hidden'); $('f-q').textContent = `AI의 질문\n${d.question}`; }
+      else if (d.status === 'pending') { $('f-q').classList.remove('hidden'); $('f-q').textContent = 'AI 질문이 만들어졌다. 선생님이 확인한 뒤 보인다. 잠시 뒤 새로고침한다.'; }
+      $('f-msg').textContent = (d.status === 'pending' ? '제출했다. AI 질문은 선생님 검토 후 공개된다.' : ask ? '질문을 읽고 보고서를 고쳐 다시 낸다.' : '저장했다.') + (d.masked ? ' (개인정보로 보이는 글은 가려서 저장했다.)' : '');
+    } catch (e) { $('f-msg').textContent = e.message; }
+  }
+  $('f-ask').onclick = () => sendF(true);
+  $('f-save').onclick = () => sendF(false);
+  $('f-share').onclick = async () => {
+    const text = `[조리 목표] ${H.GOALS[$('f-goal').value]?.label}\n[배합] 산화 칼슘 ${$('f-cao').value} g, 물 ${$('f-water').value} g\n[근거] ${$('f-evidence').value}\n[과학적 설명] ${$('f-science').value}`;
+    try { await App.share('report', '보고서 초안', { text: text.slice(0, 3000) }); $('f-msg').textContent = '모둠 자료실에 초안을 올렸다.'; }
+    catch (e) { $('f-msg').textContent = e.message; }
+  };
+  const RUB = { data: '배합비 근거(데이터)', verify: 'AI 결과 검증', science: '과학 개념(반응열·기화)', safety: '안전·AI 한계' };
+  App.renderReports = (reports, review, ai) => {
+    $('f-ask').disabled = !ai?.ready;
+    if (ai && !ai.ready) $('f-msg').textContent = ai.enabled === false ? '선생님이 이 수업의 AI 질문을 꺼 두었다. 저장만 할 수 있다.' : '선생님이 AI를 켜면 질문을 받을 수 있다.';
+    else if (ai) $('f-msg').textContent = `오늘 남은 AI 질문 ${ai.remaining}번${ai.review ? ' · 선생님 검토 후 공개' : ''}`;
+    const QS = { pending: '<p class="mt-2 p-2 rounded bg-amber-50 text-amber-800">AI 질문을 선생님이 확인하는 중이다.</p>', rejected: '<p class="mt-2 p-2 rounded bg-slate-100 text-slate-600">선생님이 이번 AI 질문은 보내지 않았다. 수업에서 직접 이야기한다.</p>' };
+    $('f-hist').innerHTML = (reports || []).map((r, i) => `<details class="border border-slate-200 rounded-xl p-3 text-xs" ${i === 0 ? 'open' : ''}><summary class="cursor-pointer font-bold">${reports.length - i}번째 제출 · ${new Date(r.created_at).toLocaleString('ko-KR')}</summary>
+      <p class="mt-1">배합: 산화 칼슘 ${esc(r.body.cao)} g, 물 ${esc(r.body.water)} g</p><p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body.science)}</p>
+      ${r.ai_question ? `<p class="mt-2 p-2 rounded bg-[#E4E7EE] whitespace-pre-line"><b>AI 질문</b> ${esc(r.ai_question)}</p>` : (QS[r.q_status] || '')}</details>`).join('') || '<p class="text-xs text-slate-400">아직 제출하지 않았다.</p>';
+    if (reports?.[0] && !$('f-evidence').value) {
+      const b = reports[0].body;
+      $('f-cao').value = b.cao ?? ''; $('f-water').value = b.water ?? ''; $('f-evidence').value = b.evidence || ''; $('f-science').value = b.science || ''; $('f-safety').value = b.safety || ''; $('f-limits').value = b.limits || '';
+      if (reports[0].ai_question) { $('f-q').classList.remove('hidden'); $('f-q').textContent = `AI의 질문\n${reports[0].ai_question}`; }
+      else if (reports[0].q_status === 'pending') { $('f-q').classList.remove('hidden'); $('f-q').textContent = 'AI 질문을 선생님이 확인하는 중이다. 잠시 뒤 새로고침한다.'; }
+    }
+    if (review) {
+      $('f-review').classList.remove('hidden');
+      $('f-review').innerHTML = `<b class="text-emerald-800">선생님 확인</b> <span class="text-[11px] text-slate-500">${new Date(review.reviewed_at).toLocaleString('ko-KR')}</span><ul class="mt-1 text-xs">${Object.entries(RUB).map(([k, v]) => `<li>${v}: <b>${['', '노력 필요', '보통', '잘함'][review.rubric?.[k]] || '-'}</b></li>`).join('')}</ul>${review.comment ? `<p class="mt-1 whitespace-pre-line">${esc(review.comment)}</p>` : ''}`;
+    }
+  };
+
+  window.addEventListener('resize', () => cur && go(cur));
+  legend(); renderNav();
+})();
