@@ -118,7 +118,8 @@
     aTab = b.dataset.atab; aSeries = null; $('a-save').disabled = true; $('a-share').disabled = true; $('a-sum').innerHTML = '';
     document.querySelectorAll('[data-atab]').forEach(x => x.classList.toggle('on', x === b));
     document.querySelectorAll('[data-apane]').forEach(p => p.classList.toggle('hidden', p.dataset.apane !== aTab));
-    drawA();
+    $('a-guide').classList.toggle('hidden', aTab !== 'real');
+    if (aTab === 'real' && csv?.res?.series.length >= 4) showA(csv.res.series); else drawA();
   });
   const runRow = (r) => { const s = H.summarize(r.series, goal().thr); return { m: Number(r.cao_g), w: Number(r.water_g), ...s, source: r.source, mine: r.mine, mygroup: r.mygroup }; };
   App.classRows = () => App.runs.filter(r => r.source !== 'verify').map(runRow);
@@ -128,7 +129,60 @@
     $('a-sum').innerHTML = `최고 온도 <b class="mono">${f1(s.tmax)} ℃</b> · ${goal().thr} ℃ 이상 유지 <b class="mono">${f1(s.hold)}분</b>`;
     $('a-save').disabled = false; $('a-share').disabled = true; drawA();
   }
+  // ---------- 센서 CSV ----------
+  if (window.HC_GUIDE) $('a-guide-body').innerHTML = window.HC_GUIDE.html();
+  async function readText(file) {
+    if (/\.xlsx?$/i.test(file.name)) throw new Error('엑셀 파일(.xlsx)은 엑셀에서 "다른 이름으로 저장 → CSV(쉼표로 분리)"로 저장한 뒤 올린다.');
+    if (file.size > 5e6) throw new Error('파일이 너무 크다(5 MB 이하만 올린다).');
+    const buf = await file.arrayBuffer();
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }    // 한글 엑셀 CSV(EUC-KR)도 읽는다
+    catch (_) { return new TextDecoder('euc-kr').decode(buf); }
+  }
+  async function readCsv(file) {
+    const tab = H.parseTable(await readText(file));
+    if (tab.rows.length < 4 || tab.nCols < 2) throw new Error('파일에서 시간과 온도 숫자 표를 찾지 못했다. 센서 프로그램에서 CSV로 내보냈는지 확인한다.');
+    return tab;
+  }
+  let csv = null;
+  const UNIT_NAME = { s: '초', min: '분', ms: '밀리초', h: '시간' };
+  function csvApply(auto) {
+    if (!csv) return;
+    const opt = { cols: { t: Number($('a-tcol').value), T: Number($('a-Tcol').value) }, unit: $('a-unit').value };
+    if (!auto && $('a-start').value !== '') opt.start = Number($('a-start').value) * (H.TIME_UNITS.s);   // 입력은 초
+    const r = H.tableToSeries(csv.tab, opt);
+    csv.res = r; csv.opt = opt;
+    $('a-start').value = Math.round(r.start / H.TIME_UNITS.s);
+    $('a-csv-info').innerHTML = r.series.length
+      ? `원자료 ${csv.tab.rows.length}줄 · 물 부은 뒤 <b>${r.duration.toFixed(1)}분</b> 기록 → 30초 간격 ${r.series.length}개 값으로 바꿨다${r.duration > 30 ? ' (30분까지만 쓴다)' : ''}.`
+      : '물 부은 시각 뒤의 기록이 없다. 시간 열과 물 부은 시각을 확인한다.';
+    $('a-csv-warn').innerHTML = r.warn.map(w => `<li>${esc(w)}</li>`).join('');
+    if (r.series.length >= 4) { $('a-msg').textContent = ''; showA(r.series); }
+    else { aSeries = null; $('a-save').disabled = true; $('a-sum').innerHTML = ''; drawA(); }
+  }
+  async function loadCsv(file) {
+    if (!file) return;
+    try {
+      const tab = await readCsv(file), g = H.guessColumns(tab);
+      csv = { name: file.name, tab };
+      const opts = tab.headers.map((h, i) => `<option value="${i}">${esc(h)}</option>`).join('');
+      $('a-tcol').innerHTML = opts; $('a-Tcol').innerHTML = opts;
+      $('a-tcol').value = g.t; $('a-Tcol').value = g.T; $('a-unit').value = g.unit; $('a-start').value = '';
+      $('a-csv-name').textContent = `📄 ${file.name} — 시간: ${tab.headers[g.t]} (${UNIT_NAME[g.unit]}), 온도: ${tab.headers[g.T]}`;
+      $('a-csv').classList.remove('hidden');
+      csvApply(true);
+    } catch (e) { $('a-msg').textContent = e.message; }
+  }
+  $('a-file').onchange = (e) => { loadCsv(e.target.files[0]); e.target.value = ''; };
+  const drop = $('a-drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('bg-[#E6F2EC]'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('bg-[#E6F2EC]'); }));
+  drop.addEventListener('drop', (e) => loadCsv(e.dataTransfer.files[0]));
+  ['a-tcol', 'a-Tcol', 'a-unit'].forEach(id => $(id).onchange = () => csvApply(true));
+  $('a-start').onchange = () => csvApply(false);
+  $('a-auto').onclick = () => csvApply(true);
+
   $('a-plot').onclick = () => {
+    csv = null; $('a-csv').classList.add('hidden');
     const s = H.parseSeries($('a-temps').value);
     if (s.length < 4) { $('a-msg').textContent = '온도를 4개 이상 입력해 주세요.'; return; }
     $('a-msg').textContent = ''; showA(s);
@@ -156,8 +210,17 @@
     if (cur !== 'a') return;
     const g = goal(), series = [];
     App.runs.filter(r => r.mine).slice(-4).forEach(r => series.push({ type: 'line', pts: r.series.map(p => ({ x: p.t, y: p.T })), color: '#94a3b8', width: 1.2 }));
+    let xMin = 0, xb = [];
+    if (aTab === 'real' && csv?.res) {                     // CSV 원자료(점)와 물 부은 시각(세로선)
+      const { t, T } = csv.opt.cols, f = H.TIME_UNITS[csv.opt.unit];
+      const raw = csv.tab.rows.map(r => ({ x: r[t] * f - csv.res.start, y: r[T] })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y) && p.x <= 30);
+      const step = Math.max(1, Math.ceil(raw.length / 400));
+      series.push({ pts: raw.filter((_, i) => i % step === 0), color: 'rgba(61,139,110,.35)', r: 1.6 });
+      xMin = Math.max(-3, Math.floor(Math.min(0, ...raw.map(p => p.x))));
+      if (xMin < 0) xb = [{ x0: xMin, x1: 0, color: 'rgba(148,163,184,.12)' }, { x0: -0.06, x1: 0.06, color: '#c2410c' }];
+    }
     if (aSeries) series.push({ type: 'line', pts: aSeries.map(p => ({ x: p.t, y: p.T })), color: '#3D8B6E', width: 2.5 });
-    chart($('a-chart'), { xMin: 0, xMax: 30, yMin: 0, yMax: 110, xLabel: '시간(분)', yLabel: '온도(℃)', series, hlines: [{ y: g.thr, color: '#c2410c', label: `목표 ${g.thr} ℃` }], legend: [{ color: '#3D8B6E', label: '지금 측정' }, { color: '#94a3b8', label: '내가 저장한 측정' }] });
+    chart($('a-chart'), { xMin, xMax: 30, xbands: xb, yMin: 0, yMax: 110, xLabel: '시간(분)', yLabel: '온도(℃)', series, hlines: [{ y: g.thr, color: '#c2410c', label: `목표 ${g.thr} ℃` }], legend: [{ color: '#3D8B6E', label: '지금 측정' }, ...(aTab === 'real' && csv?.res ? [{ color: 'rgba(61,139,110,.45)', label: '센서 원자료(점)' }] : []), { color: '#94a3b8', label: '내가 저장한 측정' }] });
     const rows = App.runs.filter(r => r.source !== 'verify');
     $('a-count').textContent = `실측 ${rows.filter(r => r.source === 'real').length}개 · 가상 ${rows.filter(r => r.source === 'sim').length}개`;
     $('a-runs').innerHTML = rows.slice().reverse().map(r => { const s = H.summarize(r.series, g.thr); return `<tr class="${r.mine ? 'bg-emerald-50' : r.mygroup ? 'bg-indigo-50' : ''}"><td class="py-1">${r.source === 'real' ? '실측' : '가상'}${r.mine ? ' (나)' : r.mygroup ? ' (모둠)' : ''}</td><td class="mono">${r.cao_g}</td><td class="mono">${r.water_g}</td><td class="mono">${f1(s.tmax)}</td><td class="mono">${f1(s.hold)}분</td></tr>`; }).join('') || '<tr><td colspan="5" class="py-3 text-slate-400">아직 데이터가 없다.</td></tr>';
@@ -294,12 +357,24 @@
   document.querySelectorAll('[data-vtab]').forEach(b => b.onclick = () => {
     vTab = b.dataset.vtab;
     document.querySelectorAll('[data-vtab]').forEach(x => x.classList.toggle('on', x === b));
-    $('bc-temps').classList.toggle('hidden', vTab !== 'real');
+    $('bc-real').classList.toggle('hidden', vTab !== 'real');
   });
+  let bcCsv = null;
+  $('bc-file').onchange = async (e) => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    try {
+      const tab = await readCsv(file), g = H.guessColumns(tab), r = H.tableToSeries(tab, { cols: g, unit: g.unit });
+      if (r.series.length < 4) throw new Error('물 부은 뒤의 기록을 찾지 못했다.');
+      bcCsv = r.series;
+      $('bc-csv-info').innerHTML = `📄 ${esc(file.name)} — 시간: ${esc(tab.headers[g.t])}(${UNIT_NAME[g.unit]}), 온도: ${esc(tab.headers[g.T])}, 물 부은 시각 ${Math.round(r.start / H.TIME_UNITS.s)}초, ${r.duration.toFixed(1)}분 기록${r.warn.length ? `<br><span class="text-amber-800">${r.warn.map(esc).join('<br>')}</span>` : ''}`;
+    } catch (err) { bcCsv = null; $('bc-csv-info').textContent = err.message; }
+  };
+  $('bc-temps').oninput = () => { bcCsv = null; $('bc-csv-info').textContent = ''; };
   $('bc-verify').onclick = async () => {
     if (!pick) return;
     const g = goal();
-    const series = vTab === 'sim' ? H.simulate(pick.m, pick.w, { seed: Math.floor(Math.random() * 1e9) }) : H.parseSeries($('bc-temps').value);
+    const series = vTab === 'sim' ? H.simulate(pick.m, pick.w, { seed: Math.floor(Math.random() * 1e9) }) : (bcCsv || H.parseSeries($('bc-temps').value));
     if (series.length < 4) { $('bc-vres').textContent = '온도를 4개 이상 입력해 주세요.'; return; }
     const s = H.summarize(series, g.thr), success = H.ok(g, s);
     lastVerify = { series, s, success };

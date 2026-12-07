@@ -74,6 +74,108 @@
     return nums.slice(0, 120).map((T, i) => ({ t: +(i * interval).toFixed(2), T }));
   }
 
+  // ---------- 센서 CSV 읽기 ----------
+  // PASCO SPARKvue, Vernier Graphical Analysis, 학교 MBL 프로그램, 엑셀에서 내보낸 CSV를 받아
+  // [시간, 온도] 열을 찾고 0.5분 간격 기록으로 바꾼다.
+  function splitLine(line, d) {
+    const out = []; let cur = '', q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+      else if (c === d && !q) { out.push(cur); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out.map(s => s.trim());
+  }
+  function cellNum(s, decComma) {
+    s = String(s ?? '').trim();
+    if (!s) return NaN;
+    const hms = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}(?:[.,]\d+)?))?$/);   // 00:01:30, 01:30 → 초
+    if (hms) return hms[3] !== undefined ? (+hms[1]) * 3600 + (+hms[2]) * 60 + parseFloat(hms[3].replace(',', '.')) : (+hms[1]) * 60 + (+hms[2]);
+    if (decComma) s = s.replace(',', '.');
+    s = s.replace(/[^\d.eE+\-]/g, m => (m === ' ' ? '' : m));
+    return /^[+\-]?(\d+\.?\d*|\.\d+)([eE][+\-]?\d+)?$/.test(s) ? Number(s) : NaN;
+  }
+  function parseTable(text) {
+    const lines = String(text).replace(/^﻿/, '').split(/\r\n|\r|\n/).filter(l => l.trim());
+    if (!lines.length) return { headers: [], rows: [], nCols: 0 };
+    const sample = lines.slice(0, 40);
+    let best = ',', bestScore = -1;
+    for (const d of [',', ';', '\t']) {                     // 줄마다 칸 수가 가장 고르게 나오는 구분자
+      const counts = sample.map(l => splitLine(l, d).length).filter(n => n > 1);
+      if (!counts.length) continue;
+      const mode = counts.sort((a, b) => counts.filter(x => x === a).length - counts.filter(x => x === b).length).pop();
+      const score = counts.filter(n => n === mode).length * Math.min(mode, 6);
+      if (score > bestScore) { best = d; bestScore = score; }
+    }
+    const decComma = best === ';' || best === '\t';
+    const cells = lines.map(l => splitLine(l, best));
+    const isData = (r) => r.filter(c => Number.isFinite(cellNum(c, decComma))).length >= 2;
+    const first = cells.findIndex(isData);
+    if (first < 0) return { headers: [], rows: [], nCols: 0, delimiter: best };
+    const nCols = Math.max(...cells.slice(first, first + 30).map(r => r.length));
+    let headers = [];
+    for (let i = first - 1; i >= 0; i--) { if (!isData(cells[i]) && cells[i].length >= 2) { headers = cells[i]; break; } }
+    headers = Array.from({ length: nCols }, (_, i) => headers[i] || `${i + 1}열`);
+    const rows = cells.slice(first).filter(isData).map(r => Array.from({ length: nCols }, (_, i) => cellNum(r[i], decComma)));
+    return { headers, rows, nCols, delimiter: best };
+  }
+  // 시간 단위 → 분으로 바꾸는 배수
+  const TIME_UNITS = { s: 1 / 60, min: 1, ms: 1 / 60000, h: 60 };
+  function guessColumns(tab) {
+    const { headers, rows, nCols } = tab;
+    const col = (i) => rows.map(r => r[i]).filter(Number.isFinite);
+    const rising = (v) => v.length > 3 && v.every((x, k) => k === 0 || x >= v[k - 1]);
+    const idx = (h) => /^(no\.?|번호|순번|index|#|row|data ?point|점)$/i.test(String(h).trim());
+    let t = headers.findIndex((h, i) => /시간|시각|time|^t\b|\(s\)|초|elapsed|경과/i.test(h) && rising(col(i)));
+    if (t < 0) t = [...Array(nCols).keys()].find(i => !idx(headers[i]) && rising(col(i)) && new Set(col(i)).size > 3) ?? 0;
+    let T = headers.findIndex((h, i) => i !== t && /온도|temp|℃|°c|°\s*c|\(c\)|deg/i.test(h));
+    if (T < 0) T = [...Array(nCols).keys()].find(i => i !== t && col(i).length > 3 && col(i).every(x => x > -20 && x < 150)) ?? (t === 0 ? 1 : 0);
+    const h = String(headers[t] || '');
+    let unit = /\bms\b|밀리/i.test(h) ? 'ms' : /min|분/i.test(h) ? 'min' : /\bh\b|hour/i.test(h) ? 'h' : /\bs\b|\(s\)|sec|초/i.test(h) ? 's' : null;
+    if (!unit) {                                            // 단위 표시가 없으면 간격과 길이로 짐작
+      const v = col(t), span = v[v.length - 1] - v[0], step = span / Math.max(1, v.length - 1);
+      unit = span <= 120 && step <= 1.01 ? 'min' : 's';
+    }
+    return { t, T, unit };
+  }
+  // 물을 부은 시각 찾기: 처음 온도보다 1.5 ℃ 넘게 오르기 직전
+  function detectStart(pts) {
+    if (pts.length < 3) return 0;
+    const base = Math.min(...pts.slice(0, Math.max(2, Math.min(5, pts.length))).map(p => p.T));
+    const k = pts.findIndex(p => p.T > base + 1.5);
+    return k > 0 ? pts[k - 1].t : pts[0].t;
+  }
+  // 표 → 0.5분 간격 [{t(분), T(℃)}] (0~maxMin분, 기록이 있는 구간만, 사이는 직선 보간)
+  function tableToSeries(tab, opt = {}) {
+    const { t: tc, T: Tc } = opt.cols || guessColumns(tab);
+    const unit = opt.unit || (opt.cols && opt.cols.unit) || guessColumns(tab).unit;
+    const f = TIME_UNITS[unit] || 1 / 60, maxMin = opt.maxMin ?? 30, step = opt.step ?? 0.5;
+    let pts = tab.rows.map(r => ({ t: r[tc] * f, T: r[Tc] })).filter(p => Number.isFinite(p.t) && Number.isFinite(p.T)).sort((a, b) => a.t - b.t);
+    const warn = [];
+    if (pts.length < 4) return { series: [], start: 0, warn: ['시간과 온도가 함께 있는 줄이 4줄보다 적다.'], raw: pts.length };
+    const start = opt.start ?? (opt.autoStart === false ? pts[0].t : detectStart(pts));
+    pts = pts.map(p => ({ t: p.t - start, T: p.T })).filter(p => p.t >= -1e-9);
+    const series = [];
+    for (let x = 0, j = 0; x <= maxMin + 1e-9 && pts.length > 1; x = +(x + step).toFixed(4)) {
+      while (j < pts.length - 2 && pts[j + 1].t < x) j++;
+      const a = pts[j], b = pts[j + 1];
+      if (x < a.t - 1e-9 || x > pts[pts.length - 1].t + 1e-9) { if (x > pts[pts.length - 1].t) break; continue; }
+      const T = b.t === a.t ? a.T : a.T + (b.T - a.T) * (x - a.t) / (b.t - a.t);
+      series.push({ t: +x.toFixed(2), T: +T.toFixed(1) });
+    }
+    const dur = pts.length ? pts[pts.length - 1].t : 0, Ts = series.map(p => p.T);
+    const rise = Ts.length ? Math.max(...Ts) - Ts[0] : 0;
+    if (dur > 120) warn.push(`기록 길이가 ${Math.round(dur)}분으로 계산되었다. 시간 단위(초·분)를 잘못 고르지 않았는지 확인한다.`);
+    if (dur < 10) warn.push(`물을 부은 뒤 기록이 ${dur.toFixed(1)}분뿐이다. 유지 시간을 재려면 15분 이상, 되도록 30분을 기록한다.`);
+    if (Ts.length && rise < 10) warn.push('온도가 10 ℃도 오르지 않았다. 산화 칼슘이 공기 중 수분을 먹어 오래되었는지, 센서 끝이 혼합물에 잠겼는지 확인한다.');
+    if (Ts.some(T => T > 105)) warn.push('105 ℃를 넘는 값이 있다. 센서 끝이 반응 중인 덩어리 속이나 컵 바닥에 박혔을 수 있다.');
+    const gaps = pts.slice(1).map((p, i) => p.t - pts[i].t);
+    if (gaps.some(g => g > 3)) warn.push('3분 넘게 기록이 끊긴 구간이 있다. 그 구간은 앞뒤 값을 이어서 채웠다.');
+    return { series, start, warn, raw: pts.length, duration: dur };
+  }
+
   // ---------- 다중 출력 회귀 ----------
   // 입력: 산화 칼슘 질량 m, 물 질량 w → 출력 2개: 최고 온도, 목표 온도 이상 유지 시간
   function feats(m, w, deg) {
@@ -153,5 +255,5 @@
     return rows;
   }
 
-  root.HC = { MODULES, STEPS, STEP_IDS, GOALS, P, simulate, summarize, parseSeries, fit, predict, mae, inverse, nearData, ok, simRows, GRID };
+  root.HC = { MODULES, STEPS, STEP_IDS, GOALS, P, simulate, summarize, parseSeries, parseTable, guessColumns, tableToSeries, detectStart, TIME_UNITS, fit, predict, mae, inverse, nearData, ok, simRows, GRID };
 })(typeof window !== 'undefined' ? window : globalThis);

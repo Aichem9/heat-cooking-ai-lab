@@ -70,7 +70,11 @@
     <section data-step="a" class="hidden card overflow-hidden">
       <div class="sec-head px-5 py-3" style="--c:#3D8B6E"><div class="text-[11px] opacity-90" data-head-meta></div><h2 class="text-lg font-bold">산화 칼슘과 물의 발열 측정</h2></div>
       <div class="p-5 space-y-4">
-        <div class="rounded-xl border-2 border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 leading-relaxed"><b>안전</b> 산화 칼슘은 물과 격렬히 발열하고 강염기성이다. 소량만 쓰고 보안경·장갑을 낀다. 교사 시연을 권장하며, 직접 실험이 어려우면 '가상 실험'으로 같은 데이터를 만든다. 스타이로폼 컵에 산화 칼슘을 넣고 물을 부은 뒤 온도 센서로 30초마다 잰다.</div>
+        <div class="rounded-xl border-2 border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 leading-relaxed"><b>안전</b> 산화 칼슘은 물과 격렬히 발열하고 강염기성이다. 보안경·장갑·실험복을 착용하고, 산화 칼슘 25 g이 넘는 실험은 선생님이 시연한다. 직접 실험이 어려우면 '가상 실험'으로 같은 데이터를 만든다.</div>
+        <details id="a-guide" class="rounded-xl border-2 border-[#3D8B6E]/40 bg-[#E6F2EC]/60 p-4" open>
+          <summary class="cursor-pointer font-bold text-[#2f6e57]">🌡️ 온도 센서 실험 안내 — 처음이면 끝까지 읽고 순서대로 체크한다 <a href="guide.html" target="_blank" class="ml-2 text-xs font-normal underline">인쇄용 보기</a> <a href="samples/sample_sparkvue.csv" download class="ml-2 text-xs font-normal underline">연습용 CSV 받기</a></summary>
+          <div id="a-guide-body" class="mt-3"></div>
+        </details>
         <div class="text-xs text-slate-600">조마다 산화 칼슘과 물의 질량을 다르게 정한다. 예: <span id="a-suggest" class="font-bold"></span></div>
         <div class="flex gap-2 text-sm"><button class="tab on px-3 py-1.5 rounded-lg border border-slate-300 font-bold" data-atab="real">실제 측정값 입력</button><button class="tab px-3 py-1.5 rounded-lg border border-slate-300 font-bold" data-atab="sim">가상 실험</button></div>
         <div class="grid lg:grid-cols-5 gap-5">
@@ -80,9 +84,27 @@
               <label>물(g)<input id="a-water" type="number" min="1" max="400" step="1" value="30" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-base mono"></label>
             </div>
             <div data-apane="real" class="space-y-2">
-              <label class="block text-xs font-bold text-slate-600">30초마다 잰 온도(℃) — 센서 자료를 그대로 붙여 넣는다
-                <textarea id="a-temps" rows="6" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 mono text-sm" placeholder="20.1 35.4 52.8 68.0 79.5 …"></textarea></label>
-              <button id="a-plot" class="w-full py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">그래프로 확인</button>
+              <p class="text-[11px] text-slate-500">위 질량 칸에는 계획값이 아니라 저울로 실제로 잰 값을 넣는다.</p>
+              <label id="a-drop" class="block rounded-xl border-2 border-dashed border-[#3D8B6E]/60 bg-white p-4 text-center cursor-pointer hover:bg-[#E6F2EC]">
+                <input id="a-file" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden">
+                <div class="text-sm font-bold text-[#2f6e57]">📄 센서 결과 CSV 올리기</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">눌러서 고르거나 파일을 여기로 끌어다 놓는다 (SPARKvue, Graphical Analysis, MBL, 엑셀 CSV)</div>
+              </label>
+              <div id="a-csv" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs">
+                <div class="font-bold text-slate-700" id="a-csv-name"></div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="font-bold text-slate-600">시간 열<select id="a-tcol" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 font-normal"></select></label>
+                  <label class="font-bold text-slate-600">온도 열<select id="a-Tcol" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 font-normal"></select></label>
+                  <label class="font-bold text-slate-600">시간 단위<select id="a-unit" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 font-normal"><option value="s">초</option><option value="min">분</option><option value="ms">밀리초</option></select></label>
+                  <label class="font-bold text-slate-600">물 부은 시각(초)<input id="a-start" type="number" step="1" min="0" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 mono font-normal"></label>
+                </div>
+                <div class="flex items-center gap-2"><button id="a-auto" class="px-2 py-1 rounded border border-slate-300 bg-white">물 부은 시각 자동으로 찾기</button><span class="text-slate-500">그래프의 세로 점선이 물 부은 시각이다.</span></div>
+                <div id="a-csv-info" class="text-slate-600"></div>
+                <ul id="a-csv-warn" class="list-disc pl-4 text-amber-800 space-y-0.5"></ul>
+              </div>
+              <details class="text-xs"><summary class="cursor-pointer text-slate-600">CSV가 없으면: 30초마다 잰 온도를 직접 붙여 넣기</summary>
+                <textarea id="a-temps" rows="5" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 mono text-sm" placeholder="물을 부은 순간부터 30초마다: 20.1 35.4 52.8 68.0 79.5 …"></textarea>
+                <button id="a-plot" class="mt-1 w-full py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">그래프로 확인</button></details>
             </div>
             <div data-apane="sim" class="hidden space-y-2">
               <p class="text-xs text-slate-500">가상 실험은 반응열(산화 칼슘 1 g당 약 1,160 J), 물의 열용량과 기화열, 컵 밖으로 빠져나가는 열을 계산하고 센서 잡음을 넣는다.</p>
@@ -159,7 +181,11 @@
             <div class="rounded-xl border-2 p-3 space-y-2" style="border-color:#E39B2E">
               <div class="text-xs font-bold" style="color:#b45309">재현 검증: 고른 배합으로 실제로 해 본다</div>
               <div class="flex gap-2 text-xs"><button class="tab on px-2 py-1 rounded border border-slate-300 font-bold" data-vtab="sim">가상 실험으로 재현</button><button class="tab px-2 py-1 rounded border border-slate-300 font-bold" data-vtab="real">실제 측정값 입력</button></div>
-              <textarea id="bc-temps" rows="3" class="hidden w-full px-2 py-1.5 rounded-lg border border-slate-300 mono text-xs" placeholder="30초마다 잰 온도"></textarea>
+              <div id="bc-real" class="hidden space-y-1.5">
+                <label class="block rounded-lg border-2 border-dashed border-[#E39B2E]/60 bg-white p-2 text-center text-xs cursor-pointer"><input id="bc-file" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden"><b>📄 재현 실험 CSV 올리기</b></label>
+                <div id="bc-csv-info" class="text-[11px] text-slate-600"></div>
+                <textarea id="bc-temps" rows="3" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 mono text-xs" placeholder="또는 물을 부은 순간부터 30초마다 잰 온도"></textarea>
+              </div>
               <button id="bc-verify" class="w-full py-2 rounded-xl text-white font-bold disabled:opacity-40" style="background:#E39B2E" disabled>재현하고 목표와 비교</button>
               <div id="bc-vres" class="text-sm"></div>
               <button id="bc-share" data-share class="hidden w-full py-1.5 rounded-xl border border-[#1F2D4D] text-[#1F2D4D] text-xs font-bold disabled:opacity-40" disabled>👥 고른 배합과 재현 결과를 모둠에 공유</button>
@@ -225,6 +251,7 @@
   <footer class="max-w-7xl mx-auto px-4 pb-8 text-[11px] text-slate-500">AI-과학탐구 모듈 연구 시뮬레이션 프로토타입 · 2022 개정 통합과학2 [10통과2-01-05] (중학교 연계 [9과16-06]) · 가상 실험 수치는 스타이로폼 컵 조건을 본뜬 모델 값이다.</footer>
 
   <script src="hc-core.js"></script>
+  <script src="hc-guide.js"></script>
   <script src="hc-app.js"></script>
   <script src="hc-online.js"></script>
 </body>
