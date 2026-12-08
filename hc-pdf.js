@@ -29,7 +29,7 @@
       bar.setAttribute('data-pdf-bar', '');
       bar.setAttribute('data-pdf-skip', '');
       bar.className = 'hidden border-t border-emerald-200 bg-emerald-50 px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs';
-      bar.innerHTML = `<span class="font-bold text-emerald-800">✓ 이 활동을 마쳤다.</span><span class="text-emerald-700">내 활동 기록을 PDF로 받아 둘 수 있다.</span>
+      bar.innerHTML = `<span class="font-bold text-emerald-800">✓ 이 활동을 마쳤다.</span>
         <button type="button" data-pdf-go class="ml-auto px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-800 bg-white font-bold">📄 활동 기록 PDF 다시 받기</button>
         <button type="button" data-next class="hidden px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold"></button>
         <span data-pdf-msg class="w-full text-emerald-800"></span>`;
@@ -113,7 +113,7 @@
       const tag = w.no || w.label;
       const name = `발열조리설계자_${safeName(s.period)}_${safeName(s.title)}${tag ? '_' + safeName(tag) : ''}.pdf`;
       pdf.save(name);
-      msg.textContent = `${auto ? '활동을 마쳐 PDF를 자동으로 내려받았다' : '내려받았다'}: ${name}`;
+      msg.textContent = `PDF 저장: ${name}`;
     } catch (e) {
       console.error(e);
       msg.textContent = e.message || 'PDF를 만들지 못했다.';

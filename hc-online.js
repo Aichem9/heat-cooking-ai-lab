@@ -86,25 +86,20 @@
     const bar = document.createElement('div');
     bar.id = 'pv-bar';
     bar.className = 'bg-amber-50 border-b border-amber-200 text-amber-900 text-[12px]';
-    if (ANON) {
-      bar.className = 'bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-[12px]';
-      bar.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <b>🔒 익명 모드</b><span>학교·학번을 받지 않는다. 활동 기록은 이 기기 브라우저에만 남고, 서버나 AI로 보내지 않는다. 각 활동을 마치면 PDF가 저장되니 선생님께 제출한다.</span>
-        <span class="text-emerald-700">여럿이 쓰는 기기면 마친 뒤 위쪽 '이 기기 기록 지우기'를 누른다.</span>
-        <a href="privacy.html#anon" target="_blank" class="ml-auto underline font-bold">개인정보 처리 안내</a></div>`;
-      document.querySelector('header').after(bar);
+    if (ANON) {   // 익명 모드: 위쪽 '🔒 익명 모드' 표시로 충분하다. 서버로 모으지 않으므로 '선생님이 모은다' 류 문장은 숨긴다
+      document.querySelectorAll('[data-online]').forEach(el => el.classList.add('hidden'));
       return;
     }
     bar.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-      <b>🔒 개인정보는 입력하지 않는다.</b><span>이름, 전화번호, 주소, 사진, 친구 이야기는 쓰지 않는다. 전화번호·이메일처럼 보이는 글은 자동으로 가려진다.</span>
-      <span id="pv-ai" class="text-amber-700">AI에는 학교·학번 없이 글만 전달된다.</span>
-      <a href="privacy.html" target="_blank" class="ml-auto underline font-bold">개인정보 처리 안내</a></div>`;
+      <b>🔒 이름·연락처 등 개인정보는 쓰지 않는다.</b>
+      <span id="pv-ai" class="text-amber-700">AI에는 학번 없이 글만 간다.</span>
+      <a href="privacy.html" target="_blank" class="ml-auto underline">개인정보 안내</a></div>`;
     document.querySelector('header').after(bar);
   }
 
   App.setAiMode = (on) => {
     const el = document.getElementById('pv-ai');
-    if (el) el.textContent = on ? 'AI에는 학교·학번 없이 글만 전달된다.' : '이 수업은 AI를 쓰지 않는다. 내 글은 어떤 AI(LLM)에도 보내지지 않는다.';
+    if (el) el.textContent = on ? 'AI에는 학번 없이 글만 간다.' : 'AI는 쓰지 않는다.';
   };
 
   // ================= 입장 화면 =================
@@ -276,8 +271,8 @@
       u.id = 'pl-user';
       u.className = 'mt-2 flex flex-wrap items-center gap-2 text-xs';
       u.innerHTML = ANON
-        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/50 text-emerald-50 font-bold">🔒 익명 모드 · 이 기기에만 저장</span>
-           <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20">PDF 이름표<input id="an-label" maxlength="30" placeholder="선생님이 정한 대로(선택)" class="w-40 bg-transparent border-b border-white/40 text-white placeholder:text-white/50 outline-none"></label>
+        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/50 text-emerald-50 font-bold" title="기록은 이 기기에만 남고 서버·AI로 보내지 않는다">🔒 익명 모드</span>
+           <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20">PDF 이름표<input id="an-label" maxlength="30" placeholder="예: 3반 5번(선택)" class="w-40 bg-transparent border-b border-white/40 text-white placeholder:text-white/50 outline-none"></label>
            <button id="an-clear" class="ml-auto px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20">이 기기 기록 지우기</button>`
         : DEMO
         ? `<span class="px-2.5 py-1 rounded-full bg-fuchsia-400/25 border border-fuchsia-300/50 text-fuchsia-100 font-bold">교사 체험 모드 · 아무것도 저장되지 않는다</span>

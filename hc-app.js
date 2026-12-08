@@ -478,7 +478,7 @@
       await done('f'); await App.loadState();
       if (d.question) { $('f-q').classList.remove('hidden'); $('f-q').textContent = `AI의 질문\n${d.question}`; }
       else if (d.status === 'pending') { $('f-q').classList.remove('hidden'); $('f-q').textContent = 'AI 질문이 만들어졌다. 선생님이 확인한 뒤 보인다. 잠시 뒤 새로고침한다.'; }
-      if (d.noAi) { $('f-msg').textContent = '저장했다. 이 수업은 AI를 쓰지 않아 보고서를 어떤 AI에도 보내지 않았다.' + (d.masked ? ' (개인정보로 보이는 글은 가려서 저장했다.)' : ''); return; }
+      if (d.noAi) { $('f-msg').textContent = '저장했다.' + (d.masked ? ' (개인정보로 보이는 글은 가렸다.)' : ''); return; }
       $('f-msg').textContent = (d.status === 'pending' ? '제출했다. AI 질문은 선생님 검토 후 공개된다.' : ask ? '질문을 읽고 보고서를 고쳐 다시 낸다.' : '저장했다.') + (d.masked ? ' (개인정보로 보이는 글은 가려서 저장했다.)' : '');
     } catch (e) { $('f-msg').textContent = e.message; }
   }
@@ -497,7 +497,8 @@
     $('f-ask').classList.toggle('hidden', noAi);
     $('f-save').textContent = noAi ? '보고서 제출(저장)' : '저장만 하기';
     $('f-noai').classList.toggle('hidden', !noAi);
-    if (App.anon) $('f-noai').textContent = '🔒 익명 모드: 보고서는 이 기기에만 저장되고 서버나 AI로 보내지 않는다. 제출하면 저장되는 PDF를 선생님께 낸다.';
+    if (App.anon) $('f-noai').classList.add('hidden');
+    document.querySelectorAll('[data-ai]').forEach(el => el.classList.toggle('hidden', noAi));
     if (noAi) $('f-msg').textContent = '';
     else if (ai) $('f-msg').textContent = `오늘 남은 AI 질문 ${ai.remaining}번${ai.review ? ' · 선생님 검토 후 공개' : ''}`;
     const QS = { pending: '<p class="mt-2 p-2 rounded bg-amber-50 text-amber-800">AI 질문을 선생님이 확인하는 중이다.</p>', rejected: '<p class="mt-2 p-2 rounded bg-slate-100 text-slate-600">선생님이 이번 AI 질문은 보내지 않았다. 수업에서 직접 이야기한다.</p>' };

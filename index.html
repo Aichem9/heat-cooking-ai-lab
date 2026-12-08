@@ -47,7 +47,7 @@
     <section data-step="e" class="hidden card overflow-hidden">
       <div class="sec-head px-5 py-3" style="--c:#2E6DB4"><div class="text-[11px] opacity-90" data-head-meta></div><h2 class="text-lg font-bold">흡열·발열 오개념 진단</h2></div>
       <div class="p-5 space-y-4 text-sm">
-        <p class="text-xs text-slate-500">정답을 맞히는 시험이 아니다. 지금 생각을 그대로 쓴다. 이름 없이 모아 선생님이 수업 도입에 쓴다.</p>
+        <p class="text-xs text-slate-500">정답을 맞히는 시험이 아니다. 지금 생각을 그대로 쓴다.<span data-online> 이름 없이 모아 선생님이 수업 도입에 쓴다.</span></p>
         <div class="space-y-2">
           <div class="font-bold">1. 산화 칼슘에 물을 부으면 뜨거워진다. 이 열은 어디에서 왔을까?</div>
           <div class="grid sm:grid-cols-2 gap-1.5" data-q="q1"></div>
@@ -229,7 +229,7 @@
       <div class="sec-head px-5 py-3" style="--c:#1F2D4D"><div class="text-[11px] opacity-90" data-head-meta></div><h2 class="text-lg font-bold">발열 도시락 설계 보고서</h2></div>
       <div class="p-5 grid lg:grid-cols-2 gap-5">
         <div class="space-y-3 text-sm">
-          <p class="text-xs text-slate-500">AI는 정답을 알려 주지 않고, 근거가 약한 곳을 되묻는 질문(반례 질문)을 한다. 선생님이 검토 모드를 켠 수업에서는 선생님이 질문을 확인·수정한 뒤에 보인다. 질문을 읽고 보고서를 고쳐 다시 낸다. 고친 기록은 모두 남고, 선생님이 루브릭으로 확인한다. <b>보고서에 이름·연락처를 쓰지 않는다.</b></p>
+          <p class="text-xs text-slate-500"><span data-ai>AI는 정답 대신 근거가 약한 곳을 되묻는 질문을 한다. 질문을 읽고 보고서를 고쳐 다시 낸다. </span><span data-online>고친 기록은 모두 남고 선생님이 루브릭으로 확인한다. <b>이름·연락처는 쓰지 않는다.</b></span></p>
           <div class="grid grid-cols-3 gap-2 text-xs font-bold text-slate-600">
             <label>조리 목표<select id="f-goal" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 font-normal"></select></label>
             <label>산화 칼슘(g)<input id="f-cao" type="number" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 mono font-normal"></label>
@@ -240,7 +240,7 @@
           <label class="block text-xs font-bold text-slate-600">안전 수칙<textarea id="f-safety" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
           <label class="block text-xs font-bold text-slate-600">AI 결과의 한계<textarea id="f-limits" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
           <div class="flex flex-wrap items-center gap-2">
-            <p id="f-noai" class="hidden w-full rounded-lg bg-slate-100 text-slate-700 text-xs p-2">🔒 이 수업은 AI(LLM)를 쓰지 않는다. 보고서는 선생님에게만 저장되고 어떤 AI에도 보내지지 않는다. 선생님이 직접 읽고 피드백한다.</p>
+            <p id="f-noai" class="hidden w-full rounded-lg bg-slate-100 text-slate-700 text-xs p-2">🔒 이 수업은 AI를 쓰지 않는다. 보고서는 선생님만 본다.</p>
             <button id="f-ask" class="px-4 py-2 rounded-xl text-white font-bold disabled:opacity-40" style="background:#1F2D4D">제출하고 AI 질문 받기</button>
             <button id="f-save" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">저장만 하기</button>
             <button id="f-share" data-share class="hidden px-3 py-2 rounded-xl border border-[#1F2D4D] text-[#1F2D4D] text-xs font-bold">👥 초안을 모둠에 공유</button>
