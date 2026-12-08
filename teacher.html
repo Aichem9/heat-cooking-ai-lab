@@ -35,7 +35,7 @@
     <div id="start" class="grid md:grid-cols-2 gap-5">
       <form id="f-login" class="card p-6 space-y-3 border-2 !border-[#1F2D4D]/30">
         <h2 class="text-lg font-bold">교사 로그인</h2>
-        <p class="text-xs text-slate-500">한 계정으로 여러 반 수업을 만들고 관리한다. Claude API 키는 계정에 한 번만 등록한다.</p>
+        <p class="text-xs text-slate-500">한 계정으로 여러 반 수업을 만들고 관리합니다. Claude API 키는 계정에 한 번만 등록합니다.</p>
         <input id="l-id" maxlength="30" autocomplete="username" placeholder="아이디" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mono">
         <input id="l-pw" type="password" autocomplete="current-password" placeholder="비밀번호" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
         <button class="w-full py-2.5 rounded-xl bg-[#1F2D4D] text-white text-sm font-bold">들어가기</button>
@@ -43,7 +43,7 @@
       </form>
       <form id="f-reg" class="card p-6 space-y-3">
         <h2 class="text-lg font-bold">교사 계정 만들기</h2>
-        <p class="text-xs text-slate-500 leading-relaxed">이메일·전화번호는 받지 않는다. 비밀번호를 잊으면 찾을 수 없으므로 꼭 적어 둔다.</p>
+        <p class="text-xs text-slate-500 leading-relaxed">이메일·전화번호는 받지 않습니다. 비밀번호를 잊으면 찾을 수 없으므로 꼭 적어 둡니다.</p>
         <input id="r-id" maxlength="30" autocomplete="username" placeholder="아이디 (영문 소문자·숫자 4~30자)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm mono">
         <input id="r-name" maxlength="40" placeholder="화면에 보일 이름 (선택, 예: 과학 노 선생님)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
         <div class="grid grid-cols-2 gap-2">
@@ -53,14 +53,14 @@
         <details class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-[11px] text-slate-700 leading-relaxed">
           <summary class="font-bold cursor-pointer">교사용 이용 안내 (필수)</summary>
           <ul class="list-disc pl-4 mt-1 space-y-0.5">
-            <li>수업에서 학생 기록을 모으는 주체는 학교(개인정보처리자)이고, 교사는 학교 지침에 따라 기록을 다룬다.</li>
-            <li>학교 절차(학습지원 소프트웨어 선정·학교운영위원회 심의, 학기 초 개인정보 동의서 등)를 먼저 확인한다.</li>
-            <li>만 14세 미만 학생이 있으면 보호자 동의를 받은 뒤 쓴다.</li>
-            <li>수업이 끝나면 기록을 내려받아 학교 기준대로 보관하고, 앱의 수업은 삭제한다. 마지막 활동 후 1년이 지나면 자동 파기된다.</li>
-            <li>API 키 사용료는 교사 계정으로 청구된다.</li>
+            <li>수업에서 학생 기록을 모으는 주체는 학교(개인정보처리자)이고, 교사는 학교 지침에 따라 기록을 다룹니다.</li>
+            <li>학교 절차(학습지원 소프트웨어 선정·학교운영위원회 심의, 학기 초 개인정보 동의서 등)를 먼저 확인합니다.</li>
+            <li>만 14세 미만 학생이 있으면 보호자 동의를 받은 뒤 씁니다.</li>
+            <li>수업이 끝나면 기록을 내려받아 학교 기준대로 보관하고, 앱의 수업은 삭제합니다. 마지막 활동 후 1년이 지나면 자동 파기됩니다.</li>
+            <li>API 키 사용료는 교사 계정으로 청구됩니다.</li>
           </ul>
         </details>
-        <label class="flex items-start gap-2 text-xs"><input id="r-agree" type="checkbox" class="mt-0.5 w-4 h-4"> 위 안내를 확인했다.</label>
+        <label class="flex items-start gap-2 text-xs"><input id="r-agree" type="checkbox" class="mt-0.5 w-4 h-4"> 위 안내를 확인했습니다.</label>
         <button class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold">계정 만들기</button>
         <p id="r-msg" class="text-xs text-rose-700"></p>
       </form>
@@ -68,7 +68,7 @@
       <!-- 계정 없이: 익명 모드 수업 링크 -->
       <section id="anon-card" class="card p-6 space-y-3 md:col-span-2 border-2 !border-emerald-600/40">
         <div class="flex flex-wrap items-center gap-2"><h2 class="text-lg font-bold">계정 없이 익명 모드로 수업하기</h2><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">학번·서버 저장·AI 없음</span></div>
-        <p class="text-xs text-slate-600 leading-relaxed">학생은 학교·학번 없이 링크(QR)로 바로 들어온다. 활동 기록은 학생 기기 브라우저에만 남고 서버나 AI로 보내지 않는다. 각 활동을 마치면 PDF가 자동으로 저장되므로, 그 PDF를 클래스룸 등으로 제출받아 평가에 쓴다. 교사 화면(진도표·대기열·모둠)은 쓸 수 없다. 교과 학습 자료이므로 학교운영위원회 심의는 학교 절차에 따라 받는다.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">학생은 학교·학번 없이 링크(QR)로 바로 들어옵니다. 활동 기록은 학생 기기 브라우저에만 남고 서버나 AI로 보내지 않습니다. 각 활동을 마치면 PDF가 자동으로 저장되므로, 그 PDF를 클래스룸 등으로 제출받아 평가에 씁니다. 교사 화면(진도표·대기열·모둠)은 쓸 수 없습니다. 교과 학습 자료이므로 학교운영위원회 심의는 학교 절차에 따라 받습니다.</p>
         <div id="an-steps" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
         <div class="flex flex-wrap items-center gap-2 text-sm">
           <span class="text-xs font-bold text-slate-600">조리 목표</span>
@@ -83,7 +83,7 @@
               <button id="an-copy" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">주소 복사</button>
               <a id="an-open" target="_blank" class="px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-800 font-bold">학생 화면 열어 보기</a>
             </div>
-            <p class="text-slate-500">공용 기기라면 학생에게 마친 뒤 화면 위 '이 기기 기록 지우기'를 누르게 한다. PDF 이름표 칸은 비워도 되고, 학교에서 정한 방식(예: 반·번호)을 써도 된다. 이 값도 기기 밖으로 나가지 않는다.</p>
+            <p class="text-slate-500">공용 기기라면 학생에게 마친 뒤 화면 위 '이 기기 기록 지우기'를 누르게 합니다. PDF 이름표 칸은 비워도 되고, 학교에서 정한 방식(예: 반·번호)을 써도 됩니다. 이 값도 기기 밖으로 나가지 않습니다.</p>
           </div>
         </div>
       </section>
@@ -98,7 +98,7 @@
           <a href="https://docs.google.com/document/d/1SJqreN31E17lkdAoDxvA2riOrD3UCC_z_XwAtsbvZns/export?format=docx" class="px-3 py-1.5 rounded-lg border border-[#2E6DB4] text-[#2E6DB4] font-bold">Word로 받기</a>
           <a href="https://docs.google.com/document/d/1SJqreN31E17lkdAoDxvA2riOrD3UCC_z_XwAtsbvZns/export?format=pdf" class="px-3 py-1.5 rounded-lg border border-[#2E6DB4] text-[#2E6DB4] font-bold">PDF로 받기</a>
         </div>
-        <p class="w-full text-[11px] text-slate-500">학교 구글 계정에서 외부 문서 복사가 막혀 있으면 사본이 만들어지지 않는다. 그때는 Word로 받아 고쳐 쓴다. 이 자료는 자체 점검 결과이며 최종 판단은 학교와 교육청 지침을 따른다.</p>
+        <p class="w-full text-[11px] text-slate-500">학교 구글 계정에서 외부 문서 복사가 막혀 있으면 사본이 만들어지지 않습니다. 그때는 Word로 받아 고쳐 씁니다. 이 자료는 자체 점검 결과이며 최종 판단은 학교와 교육청 지침을 따릅니다.</p>
       </section>
     </div>
 
@@ -106,7 +106,7 @@
     <div id="home" class="hidden space-y-6">
       <section class="card p-5 space-y-3 border-2 !border-[#1F2D4D]/30">
         <div class="flex flex-wrap items-center gap-2"><h2 class="font-bold">내 계정 · Claude API 키 (한 번만 등록)</h2><span id="k-badge" class="px-2.5 py-1 rounded-full text-xs font-bold"></span></div>
-        <p class="text-xs text-slate-500 leading-relaxed">키는 계정에 한 번 등록하고, AI를 쓸지는 아래 수업마다 켜고 끈다. 키는 연결을 확인한 뒤 암호화해 저장하고 끝 4자리만 보인다. 사용료는 이 키의 계정으로 청구된다.</p>
+        <p class="text-xs text-slate-500 leading-relaxed">키는 계정에 한 번 등록하고, AI를 쓸지는 아래 수업마다 켜고 끕니다. 키는 연결을 확인한 뒤 암호화해 저장하고 끝 4자리만 보입니다. 사용료는 이 키의 계정으로 청구됩니다.</p>
         <div class="flex flex-wrap items-center gap-2">
           <input id="k-key" type="password" autocomplete="off" placeholder="sk-ant-..." class="flex-1 min-w-[16rem] px-3 py-2 rounded-xl border border-slate-300 text-sm mono">
           <button id="k-save" class="px-3 py-2 rounded-xl bg-[#1F2D4D] text-white text-xs font-bold">연결 확인 후 저장</button>
@@ -145,7 +145,7 @@
     <!-- ===== 수업 화면 ===== -->
     <div id="dash" class="hidden space-y-6">
       <button id="back" class="text-sm font-bold text-[#1F2D4D]">← 내 수업 목록</button>
-      <div id="new-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-sm text-amber-900">수업이 만들어졌고 QR·수업 코드 이미지가 저장되었다. 수업 슬라이드나 게시판에 붙여 쓴다.</div>
+      <div id="new-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 text-sm text-amber-900">수업이 만들어졌고 QR·수업 코드 이미지가 저장되었습니다. 수업 슬라이드나 게시판에 붙여 씁니다.</div>
 
       <section class="card p-5 flex flex-wrap items-center gap-6 border-2 !border-[#1F2D4D]/30">
         <div id="qr" class="shrink-0 bg-white p-1 rounded-lg border border-slate-200"></div>
@@ -172,7 +172,7 @@
 
       <!-- 모듈 조합 + 활동 방식 -->
       <section class="card p-5 space-y-3">
-        <div class="flex flex-wrap items-center gap-2"><h2 class="font-bold">모듈 조합과 조리 목표</h2><span class="text-[11px] text-slate-500">각 단계는 1차시 단위로 따로 운영할 수 있다. 고른 단계만 학생 화면에 나온다.</span></div>
+        <div class="flex flex-wrap items-center gap-2"><h2 class="font-bold">모듈 조합과 조리 목표</h2><span class="text-[11px] text-slate-500">각 단계는 1차시 단위로 따로 운영할 수 있습니다. 고른 단계만 학생 화면에 나옵니다.</span></div>
         <div id="m-steps" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
         <div class="flex flex-wrap items-center gap-2 text-sm">
           <span class="text-xs font-bold text-slate-600">조리 목표(수업용 예시 기준)</span>
@@ -197,7 +197,7 @@
             <label class="flex items-center gap-1 ml-3"><input type="checkbox" id="g-lock"> 학생이 모둠을 바꾸지 못하게(교사 배정만)</label>
           </div>
           <div id="g-list" class="flex flex-wrap gap-1.5 text-xs"></div>
-          <p class="text-[11px] text-slate-500">학생 배정은 아래 진행 현황 표의 '모둠' 칸에서 한다. 잠그지 않으면 학생이 자료실에서 직접 모둠을 고를 수 있다. 개인 활동 학생은 모둠 없이 그대로 활동한다.</p>
+          <p class="text-[11px] text-slate-500">학생 배정은 아래 진행 현황 표의 '모둠' 칸에서 합니다. 잠그지 않으면 학생이 자료실에서 직접 모둠을 고를 수 있습니다. 개인 활동 학생은 모둠 없이 그대로 활동합니다.</p>
         </div>
       </section>
 
@@ -222,7 +222,7 @@
       <!-- AI 질문 대기열 -->
       <section class="card p-5 space-y-3 border-2 !border-[#1F2D4D]">
         <div class="flex flex-wrap items-center gap-2"><span class="mchip" style="background:#1F2D4D">F</span><h2 class="font-bold">AI 질문 검토 대기열</h2><span id="q-count" class="px-2 py-0.5 rounded-full text-xs font-bold"></span>
-          <span class="text-[11px] text-slate-500">AI가 만든 반례 질문을 읽고 그대로 승인하거나, 고쳐서 승인하거나, 보내지 않는다. 승인한 질문만 학생에게 보인다.</span></div>
+          <span class="text-[11px] text-slate-500">AI가 만든 반례 질문을 읽고 그대로 승인하거나, 고쳐서 승인하거나, 보내지 않습니다. 승인한 질문만 학생에게 보입니다.</span></div>
         <div id="queue" class="space-y-2"></div>
         <details class="text-xs"><summary class="cursor-pointer text-slate-600">처리한 질문 보기</summary><div id="queue-done" class="space-y-1 mt-2"></div></details>
       </section>
@@ -233,7 +233,7 @@
           <select id="mr-src" class="ml-auto px-2 py-1.5 rounded-lg border border-slate-300 text-xs">
             <option value="e">E 흡열·발열 진단 응답</option><option value="c">C 편향 AI 설명</option><option value="f">F 보고서 과학적 설명</option></select>
           <button id="mr-go" class="px-3 py-1.5 rounded-xl text-white text-xs font-bold" style="background:#2E6DB4">분류 리포트 만들기</button></div>
-        <p class="text-[11px] text-slate-500">학생마다 가장 최근 응답 1건만, 학교·학번을 빼고 AI에 보낸다. 결과는 저장되어 수업 전후를 비교할 수 있다. 3명 이상 응답해야 만든다.</p>
+        <p class="text-[11px] text-slate-500">학생마다 가장 최근 응답 1건만, 학교·학번을 빼고 AI에 보냅니다. 결과는 저장되어 수업 전후를 비교할 수 있습니다. 3명 이상 응답해야 만듭니다.</p>
         <div id="diag-tally" class="text-xs"></div>
         <div id="mr-out"></div>
         <details class="text-xs"><summary class="cursor-pointer text-slate-600">지난 리포트</summary><div id="mr-hist" class="space-y-2 mt-2"></div></details>
@@ -268,7 +268,7 @@
       </section>
 
       <details class="card p-5 text-sm">
-        <summary class="cursor-pointer font-bold">수업 삭제 (학기·수업이 끝나면 기록을 내려받은 뒤 삭제한다)</summary>
+        <summary class="cursor-pointer font-bold">수업 삭제 (학기·수업이 끝나면 기록을 내려받은 뒤 삭제합니다)</summary>
         <div class="mt-3 flex flex-wrap gap-2 items-center">
           <input id="dc-pw" type="password" placeholder="계정 비밀번호" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" autocomplete="current-password">
           <button id="dc-go" class="px-4 py-2 rounded-xl border border-rose-400 text-rose-700 text-sm font-bold">이 수업과 모든 학생 기록 삭제</button>
@@ -337,11 +337,11 @@
   $('k-save').onclick = async () => {
     const k = $('k-key').value.trim(); if (!k) { $('k-msg').textContent = 'API 키를 붙여 넣어 주세요.'; return; }
     $('k-msg').textContent = 'Claude에 연결해 키를 확인하는 중…';
-    try { me = (await call('set_key', { apiKey: k })).me; $('k-key').value = ''; renderKey(); $('k-msg').textContent = '저장했다. 이제 수업마다 "이 수업에서 AI 쓰기"를 켜면 된다.'; }
+    try { me = (await call('set_key', { apiKey: k })).me; $('k-key').value = ''; renderKey(); $('k-msg').textContent = '저장했습니다. 이제 수업마다 "이 수업에서 AI 쓰기"를 켜면 됩니다.'; }
     catch (e) { $('k-msg').textContent = e.message; }
   };
-  $('k-clear').onclick = async () => { if (!confirm('저장된 키를 지울까요? 모든 수업의 AI가 멈춥니다.')) return; me = (await call('clear_key')).me; renderKey(); $('k-msg').textContent = '키를 지웠다.'; };
-  $('k-model').onchange = async () => { try { me = (await call('set_model', { model: $('k-model').value })).me; renderKey(); $('k-msg').textContent = '모델을 바꿨다.'; } catch (e) { $('k-msg').textContent = e.message; } };
+  $('k-clear').onclick = async () => { if (!confirm('저장된 키를 지울까요? 모든 수업의 AI가 멈춥니다.')) return; me = (await call('clear_key')).me; renderKey(); $('k-msg').textContent = '키를 지웠습니다.'; };
+  $('k-model').onchange = async () => { try { me = (await call('set_model', { model: $('k-model').value })).me; renderKey(); $('k-msg').textContent = '모델을 바꿨습니다.'; } catch (e) { $('k-msg').textContent = e.message; } };
   $('k-test').onclick = async () => { $('k-msg').textContent = '시험 질문을 보내는 중…'; try { const d = await call('ai_test'); $('k-msg').textContent = `연결 정상 (${d.model})\n예시 답: ${d.sample}`; } catch (e) { $('k-msg').textContent = e.message; } };
 
   // ---------- 수업 목록 ----------
@@ -356,7 +356,7 @@
         ${c.n_pending ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">검토 대기 ${c.n_pending}</span>` : ''}
       </div>
       <div class="flex items-center gap-2 text-xs"><span class="font-bold">AI</span><label class="sw"><input type="checkbox" data-ai="${c.id}" ${c.ai_enabled ? 'checked' : ''}><span></span></label><span class="text-slate-500" data-aimsg="${c.id}">${c.ai_enabled ? '켜짐' : '꺼짐'}</span>
-        <button data-open="${c.id}" class="ml-auto px-3 py-1.5 rounded-lg bg-[#1F2D4D] text-white font-bold">관리</button></div></div>`).join('') || '<p class="text-sm text-slate-500">아직 수업이 없다. 위에서 반마다 수업을 만든다.</p>';
+        <button data-open="${c.id}" class="ml-auto px-3 py-1.5 rounded-lg bg-[#1F2D4D] text-white font-bold">관리</button></div></div>`).join('') || '<p class="text-sm text-slate-500">아직 수업이 없습니다. 위에서 반마다 수업을 만듭니다.</p>';
     $('cls-list').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openClass(b.dataset.open));
     $('cls-list').querySelectorAll('[data-ai]').forEach(b => b.onchange = async () => {
       const id = b.dataset.ai, msg = $('cls-list').querySelector(`[data-aimsg="${id}"]`);
@@ -394,7 +394,7 @@
       if (window.QRCode) new QRCode($('qr'), { text: studentLink(), width: 264, height: 264, correctLevel: QRCode.CorrectLevel.M });
     }
     $('s-open').checked = c.isOpen; $('s-ai').checked = c.ai.enabled; $('s-review').checked = c.ai.review; $('s-limit').value = c.ai.limit;
-    if (!me?.ai?.hasKey) $('s-msg').textContent = 'AI를 쓰려면 내 수업 목록 화면에서 API 키를 한 번 등록한다.';
+    if (!me?.ai?.hasKey) $('s-msg').textContent = 'AI를 쓰려면 내 수업 목록 화면에서 API 키를 한 번 등록합니다.';
     document.querySelectorAll('input[name=w-mode]').forEach(r => { r.checked = r.value === c.workMode; });
     $('w-group').classList.toggle('hidden', c.workMode !== 'group');
     $('posts-sec').classList.toggle('hidden', c.workMode !== 'group');
@@ -435,7 +435,7 @@
 
     // 모둠 목록
     $('g-list').innerHTML = groups.map(x => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50">${esc(x.name)} <span class="text-slate-500">${students.filter(s => s.group_id === x.id).length}명</span>
-      <button data-gren="${x.id}" class="text-slate-500">✎</button><button data-gdel="${x.id}" class="text-rose-600">✕</button></span>`).join('') || '<span class="text-slate-400">모둠이 없다.</span>';
+      <button data-gren="${x.id}" class="text-slate-500">✎</button><button data-gdel="${x.id}" class="text-rose-600">✕</button></span>`).join('') || '<span class="text-slate-400">모둠이 없습니다.</span>';
     $('g-list').querySelectorAll('[data-gren]').forEach(b => b.onclick = async () => { const n = prompt('모둠 이름', grp[b.dataset.gren]); if (n) { await call('group_edit', { groupId: Number(b.dataset.gren), name: n }); load(); } });
     $('g-list').querySelectorAll('[data-gdel]').forEach(b => b.onclick = async () => { if (confirm(`${grp[b.dataset.gdel]}을(를) 지울까요? 모둠원은 개인 활동으로 바뀌고 모둠 자료실 글도 지워집니다.`)) { await call('group_edit', { groupId: Number(b.dataset.gdel), remove: true }); load(); } });
 
@@ -446,7 +446,7 @@
       const pct = students.length ? Math.round(done / students.length * 100) : 0;
       return `<div class="rounded-xl border p-2.5" style="border-color:${c.color}55;background:${c.light}"><div class="flex items-center gap-1">${chips(s.mods)}<span class="text-[10px] text-slate-500 ml-auto">${s.period}</span></div><div class="text-xs font-bold mt-1 leading-snug">${s.title}</div>
         <div class="mt-1.5 h-2 rounded-full bg-white overflow-hidden"><div class="h-full" style="width:${pct}%;background:${c.color}"></div></div><div class="text-[11px] mt-1">완료 <b>${done}</b> · 진행 중 <b>${started}</b> / ${students.length}명</div></div>`;
-    }).join('') || '<p class="text-xs text-slate-400">고른 모듈 단계가 없다.</p>';
+    }).join('') || '<p class="text-xs text-slate-400">고른 모듈 단계가 없습니다.</p>';
 
     const isGroup = data.cls.workMode === 'group';
     $('mx-head').innerHTML = `<tr><th class="py-2 px-2"><input type="checkbox" id="chk-all"></th><th class="px-2 text-left">학교</th><th class="px-2 text-left">학번</th>${isGroup ? '<th class="px-2">모둠</th>' : ''}${steps.map(id => `<th class="px-1">${chips(STEP[id].mods)}<div class="text-[10px] font-normal">${STEP[id].period}</div></th>`).join('')}<th class="px-2">지금 단계</th><th class="px-2">마지막 활동</th></tr>`;
@@ -463,7 +463,7 @@
       const now = latest ? `${chips(STEP[latest.step]?.mods || [])} ${STEP[latest.step]?.title || latest.step}${latest.status === 'done' ? ' ✓' : ''}` : '<span class="text-slate-400">-</span>';
       const gsel = isGroup ? `<td class="px-1"><select data-asg="${s.id}" class="px-1 py-0.5 rounded border border-slate-300"><option value="">개인</option>${groups.map(x => `<option value="${x.id}" ${s.group_id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></td>` : '';
       return `<tr><td class="py-1.5 px-2 text-center"><input type="checkbox" class="chk" value="${s.id}"></td><td class="px-2">${esc(s.school)}</td><td class="px-2 mono">${esc(s.student_no)}</td>${gsel}${cells}<td class="px-2 whitespace-nowrap">${now}</td><td class="px-2 text-center whitespace-nowrap">${fmt(s.last_seen)}</td></tr>`;
-    }).join('') || `<tr><td colspan="${steps.length + 6}" class="py-4 text-center text-slate-400">아직 들어온 학생이 없다. 학생에게 수업 코드나 접속 주소를 알려 준다.</td></tr>`;
+    }).join('') || `<tr><td colspan="${steps.length + 6}" class="py-4 text-center text-slate-400">아직 들어온 학생이 없습니다. 학생에게 수업 코드나 접속 주소를 알려 줍니다.</td></tr>`;
     $('mx').querySelectorAll('[data-asg]').forEach(sel => sel.onchange = async () => {
       try { await call('group_assign', { studentId: Number(sel.dataset.asg), groupId: sel.value ? Number(sel.value) : null }); load(); } catch (e) { alert(e.message); }
     });
@@ -476,23 +476,23 @@
     $('queue').innerHTML = pending.slice().reverse().map(r => `<div class="rounded-xl border-2 border-amber-200 bg-amber-50/50 p-3 text-xs grid lg:grid-cols-2 gap-3">
       <div><div>${who(r)} · ${fmt(r.created_at)} · ${esc(H.GOALS[r.body?.goal]?.label || '')} · 산화 칼슘 ${esc(r.body?.cao)} g, 물 ${esc(r.body?.water)} g</div>
         <p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body?.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body?.science)}</p></div>
-      <div class="space-y-1.5"><div class="font-bold">AI가 만든 질문 <span class="font-normal text-slate-500">(고쳐서 승인할 수 있다)</span></div>
+      <div class="space-y-1.5"><div class="font-bold">AI가 만든 질문 <span class="font-normal text-slate-500">(고쳐서 승인할 수 있습니다)</span></div>
         <textarea data-qtext="${r.id}" rows="4" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white">${esc(keep[r.id] ?? r.ai_draft ?? '')}</textarea>
-        <div class="flex gap-2"><button data-qok="${r.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">승인해 학생에게 보내기</button><button data-qno="${r.id}" class="px-3 py-1.5 rounded-lg border border-slate-300">보내지 않기</button><span data-qmsg="${r.id}" class="text-slate-600"></span></div></div></div>`).join('') || '<p class="text-xs text-slate-400">검토할 질문이 없다.</p>';
+        <div class="flex gap-2"><button data-qok="${r.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">승인해 학생에게 보내기</button><button data-qno="${r.id}" class="px-3 py-1.5 rounded-lg border border-slate-300">보내지 않기</button><span data-qmsg="${r.id}" class="text-slate-600"></span></div></div></div>`).join('') || '<p class="text-xs text-slate-400">검토할 질문이 없습니다.</p>';
     $('queue').querySelectorAll('[data-qok],[data-qno]').forEach(b => b.onclick = async () => {
       const id = b.dataset.qok || b.dataset.qno, ok = Boolean(b.dataset.qok);
       try { await call('queue_decide', { reportId: Number(id), decision: ok ? 'approved' : 'rejected', text: document.querySelector(`[data-qtext="${id}"]`).value }); load(); }
       catch (e) { document.querySelector(`[data-qmsg="${id}"]`).textContent = e.message; }
     });
-    $('queue-done').innerHTML = reports.filter(r => ['approved', 'rejected'].includes(r.q_status)).slice(0, 50).map(r => `<div class="border border-slate-200 rounded-lg p-2">${who(r)} · ${r.q_status === 'approved' ? (r.q_edited ? '<b class="text-indigo-700">수정 후 승인</b>' : '<b class="text-emerald-700">승인</b>') : '<b class="text-slate-500">보내지 않음</b>'} · ${fmt(r.q_reviewed_at)}${r.ai_question ? `<p class="mt-1 whitespace-pre-line">${esc(r.ai_question)}</p>` : ''}${r.q_edited ? `<p class="mt-1 text-slate-400 whitespace-pre-line">AI 원문: ${esc(r.ai_draft)}</p>` : ''}</div>`).join('') || '<p class="text-slate-400">아직 없다.</p>';
+    $('queue-done').innerHTML = reports.filter(r => ['approved', 'rejected'].includes(r.q_status)).slice(0, 50).map(r => `<div class="border border-slate-200 rounded-lg p-2">${who(r)} · ${r.q_status === 'approved' ? (r.q_edited ? '<b class="text-indigo-700">수정 후 승인</b>' : '<b class="text-emerald-700">승인</b>') : '<b class="text-slate-500">보내지 않음</b>'} · ${fmt(r.q_reviewed_at)}${r.ai_question ? `<p class="mt-1 whitespace-pre-line">${esc(r.ai_question)}</p>` : ''}${r.q_edited ? `<p class="mt-1 text-slate-400 whitespace-pre-line">AI 원문: ${esc(r.ai_draft)}</p>` : ''}</div>`).join('') || '<p class="text-slate-400">아직 없습니다.</p>';
 
     // E 집계 + 오개념 리포트 기록
     const lastE = {}; events.filter(e => e.step === 'e').forEach(e => { if (!lastE[e.student_id]) lastE[e.student_id] = e.data; });
     const E = Object.values(lastE), cnt = (k) => { const m = {}; E.forEach(d => { m[d[k]] = (m[d[k]] || 0) + 1; }); return Object.entries(m).map(([a, n]) => `${esc(a)} <b>${n}</b>`).join(' · '); };
-    $('diag-tally').innerHTML = E.length ? `E 진단 응답 ${E.length}명 · 열의 출처: ${cnt('q1')} · 물을 늘리면 최고 온도: ${cnt('q2')}` : '<span class="text-slate-400">아직 E 진단 응답이 없다.</span>';
-    $('mr-hist').innerHTML = misc.map(m => `<details class="border border-slate-200 rounded-xl p-2"><summary class="cursor-pointer">${SRC[m.source] || m.source} · ${m.n}명 · ${fmt(m.created_at)}</summary>${renderMisc(m.result, m.source, m.created_at)}</details>`).join('') || '<p class="text-slate-400">아직 없다.</p>';
+    $('diag-tally').innerHTML = E.length ? `E 진단 응답 ${E.length}명 · 열의 출처: ${cnt('q1')} · 물을 늘리면 최고 온도: ${cnt('q2')}` : '<span class="text-slate-400">아직 E 진단 응답이 없습니다.</span>';
+    $('mr-hist').innerHTML = misc.map(m => `<details class="border border-slate-200 rounded-xl p-2"><summary class="cursor-pointer">${SRC[m.source] || m.source} · ${m.n}명 · ${fmt(m.created_at)}</summary>${renderMisc(m.result, m.source, m.created_at)}</details>`).join('') || '<p class="text-slate-400">아직 없습니다.</p>';
 
-    $('runs').innerHTML = runs.filter(pass).map(r => { const s = H.summarize(r.series || [], g.thr); return `<tr><td class="py-1 px-2 text-left whitespace-nowrap">${fmt(r.created_at)}</td><td>${esc(r.school)}</td><td class="mono">${esc(r.student_no)}</td><td>${esc(grp[r.group_id] || '-')}</td><td>${{ real: '실측', sim: '가상', verify: '재현 검증' }[r.source]}</td><td class="mono">${r.cao_g}</td><td class="mono">${r.water_g}</td><td class="mono">${n1(s.tmax)}</td><td class="mono">${n1(s.hold)}분</td></tr>`; }).join('') || '<tr><td colspan="9" class="py-3 text-slate-400">아직 측정 데이터가 없다.</td></tr>';
+    $('runs').innerHTML = runs.filter(pass).map(r => { const s = H.summarize(r.series || [], g.thr); return `<tr><td class="py-1 px-2 text-left whitespace-nowrap">${fmt(r.created_at)}</td><td>${esc(r.school)}</td><td class="mono">${esc(r.student_no)}</td><td>${esc(grp[r.group_id] || '-')}</td><td>${{ real: '실측', sim: '가상', verify: '재현 검증' }[r.source]}</td><td class="mono">${r.cao_g}</td><td class="mono">${r.water_g}</td><td class="mono">${n1(s.tmax)}</td><td class="mono">${n1(s.hold)}분</td></tr>`; }).join('') || '<tr><td colspan="9" class="py-3 text-slate-400">아직 측정 데이터가 없습니다.</td></tr>';
 
     // 보고서 + 루브릭
     const R = {}; reports.forEach(r => (R[r.student_id] ||= []).push(r));
@@ -508,21 +508,21 @@
           <div class="space-y-2 rounded-xl bg-slate-50 p-3"><div class="font-bold">루브릭 (교사 확인)</div>${Object.entries(RUB).map(([k, lab]) => `<div class="flex items-center gap-2"><span class="w-36">${lab}</span>${[1, 2, 3].map(n => `<label class="flex items-center gap-0.5"><input type="radio" name="rb-${s.id}-${k}" value="${n}" ${v.rubric?.[k] === n ? 'checked' : ''}>${LV[n]}</label>`).join('')}</div>`).join('')}
             <textarea data-cm="${s.id}" rows="3" class="w-full px-2 py-1.5 rounded-lg border border-slate-300" placeholder="학생에게 보일 한마디">${esc(v.comment || '')}</textarea>
             <div class="flex items-center gap-2"><button data-rv="${s.id}" class="px-3 py-1.5 rounded-lg bg-[#1F2D4D] text-white font-bold">확인 저장</button><span data-rvmsg="${s.id}" class="text-slate-600">${v.reviewed_at ? `저장 ${fmt(v.reviewed_at)}` : ''}</span></div></div></div></details>`;
-    }).join('') || '<p class="text-xs text-slate-400">아직 제출한 보고서가 없다.</p>';
+    }).join('') || '<p class="text-xs text-slate-400">아직 제출한 보고서가 없습니다.</p>';
     document.querySelectorAll('[data-rv]').forEach(b => b.onclick = async () => {
       const sid = b.dataset.rv, rubric = {};
       Object.keys(RUB).forEach(k => { const r = document.querySelector(`input[name="rb-${sid}-${k}"]:checked`); if (r) rubric[k] = Number(r.value); });
       const msg = document.querySelector(`[data-rvmsg="${sid}"]`);
-      try { await call('review', { studentId: Number(sid), rubric, comment: document.querySelector(`[data-cm="${sid}"]`).value }); msg.textContent = '저장했다. 학생 화면에 보인다.'; load(); }
+      try { await call('review', { studentId: Number(sid), rubric, comment: document.querySelector(`[data-cm="${sid}"]`).value }); msg.textContent = '저장했습니다. 학생 화면에 보입니다.'; load(); }
       catch (e) { msg.textContent = e.message; }
     });
 
     // 모둠 자료실
     const pg = $('post-g').value;
     $('post-g').innerHTML = `<option value="">모든 모둠</option>` + groups.map(x => `<option value="${x.id}" ${String(x.id) === pg ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
-    $('posts').innerHTML = posts.filter(p => !$('post-g').value || String(p.group_id) === $('post-g').value).map(p => `<div class="rounded-xl border border-slate-200 p-2.5 text-xs"><div class="flex gap-2"><span class="px-1.5 rounded bg-slate-100 font-bold">${KIND[p.kind] || p.kind}</span><b>${esc(p.title)}</b><span class="ml-auto text-slate-400">${esc(grp[p.group_id] || '')} · ${esc(p.student_no || '')} · ${fmt(p.created_at)}</span></div><pre class="mt-1 whitespace-pre-wrap font-sans">${esc(postText(p))}</pre></div>`).join('') || '<p class="text-xs text-slate-400">아직 올린 자료가 없다.</p>';
+    $('posts').innerHTML = posts.filter(p => !$('post-g').value || String(p.group_id) === $('post-g').value).map(p => `<div class="rounded-xl border border-slate-200 p-2.5 text-xs"><div class="flex gap-2"><span class="px-1.5 rounded bg-slate-100 font-bold">${KIND[p.kind] || p.kind}</span><b>${esc(p.title)}</b><span class="ml-auto text-slate-400">${esc(grp[p.group_id] || '')} · ${esc(p.student_no || '')} · ${fmt(p.created_at)}</span></div><pre class="mt-1 whitespace-pre-wrap font-sans">${esc(postText(p))}</pre></div>`).join('') || '<p class="text-xs text-slate-400">아직 올린 자료가 없습니다.</p>';
 
-    $('evs').innerHTML = events.filter(pass).map(x => `<tr><td class="py-1.5 px-2 whitespace-nowrap">${fmt(x.created_at)}</td><td class="text-center">${esc(x.school)}</td><td class="mono text-center">${esc(x.student_no)}</td><td class="text-center whitespace-nowrap">${chips(STEP[x.step]?.mods || [])}</td><td class="px-2">${esc(describe(x))}</td></tr>`).join('') || '<tr><td colspan="5" class="py-3 text-center text-slate-400">아직 기록이 없다.</td></tr>';
+    $('evs').innerHTML = events.filter(pass).map(x => `<tr><td class="py-1.5 px-2 whitespace-nowrap">${fmt(x.created_at)}</td><td class="text-center">${esc(x.school)}</td><td class="mono text-center">${esc(x.student_no)}</td><td class="text-center whitespace-nowrap">${chips(STEP[x.step]?.mods || [])}</td><td class="px-2">${esc(describe(x))}</td></tr>`).join('') || '<tr><td colspan="5" class="py-3 text-center text-slate-400">아직 기록이 없습니다.</td></tr>';
   }
 
   function postText(p) {
@@ -561,19 +561,19 @@
   $('back').onclick = () => home();
 
   // ---------- 수업 설정 ----------
-  $('s-open').onchange = () => settings({ isOpen: $('s-open').checked }, $('s-open').checked ? '학생 입장을 열었다.' : '학생 입장을 닫았다. 이미 들어온 학생은 계속 활동할 수 있다.');
-  $('s-ai').onchange = () => settings({ aiEnabled: $('s-ai').checked }, $('s-ai').checked ? '이 수업에서 AI를 켰다.' : '이 수업에서 AI를 껐다. 다른 수업에는 영향이 없다.');
-  $('s-review').onchange = () => settings({ review: $('s-review').checked }, $('s-review').checked ? 'AI 질문은 선생님이 승인해야 학생에게 보인다.' : 'AI 질문이 바로 학생에게 보인다.');
-  $('s-limit').onchange = () => settings({ limit: Number($('s-limit').value) }, '하루 횟수를 바꿨다.');
+  $('s-open').onchange = () => settings({ isOpen: $('s-open').checked }, $('s-open').checked ? '학생 입장을 열었습니다.' : '학생 입장을 닫았습니다. 이미 들어온 학생은 계속 활동할 수 있습니다.');
+  $('s-ai').onchange = () => settings({ aiEnabled: $('s-ai').checked }, $('s-ai').checked ? '이 수업에서 AI를 켰습니다.' : '이 수업에서 AI를 껐습니다. 다른 수업에는 영향이 없습니다.');
+  $('s-review').onchange = () => settings({ review: $('s-review').checked }, $('s-review').checked ? 'AI 질문은 선생님이 승인해야 학생에게 보입니다.' : 'AI 질문이 바로 학생에게 보입니다.');
+  $('s-limit').onchange = () => settings({ limit: Number($('s-limit').value) }, '하루 횟수를 바꿨습니다.');
   $('m-all').onclick = () => document.querySelectorAll('.m-chk').forEach(c => { c.checked = true; });
   $('m-save').onclick = () => {
     const steps = [...document.querySelectorAll('.m-chk:checked')].map(c => c.value);
-    if (!steps.length) { $('m-msg').textContent = '단계를 하나 이상 고른다.'; return; }
-    settings({ steps, goal: $('m-goal').value }, `저장했다. 학생 화면에 ${steps.length}개 단계가 나온다.`, 'm-msg');
+    if (!steps.length) { $('m-msg').textContent = '단계를 하나 이상 고릅니다.'; return; }
+    settings({ steps, goal: $('m-goal').value }, `저장했습니다. 학생 화면에 ${steps.length}개 단계가 나옵니다.`, 'm-msg');
   };
-  document.querySelectorAll('input[name=w-mode]').forEach(r => r.onchange = () => settings({ workMode: r.value }, r.value === 'group' ? '모둠 활동으로 바꿨다. 모둠을 만들고 배정한다.' : '개인 활동으로 바꿨다.', 'w-msg'));
-  $('g-lock').onchange = () => settings({ groupLock: $('g-lock').checked }, $('g-lock').checked ? '학생은 모둠을 바꿀 수 없다.' : '학생이 직접 모둠을 고를 수 있다.', 'w-msg');
-  $('g-make').onclick = async () => { try { const d = await call('groups_make', { count: Number($('g-count').value) }); $('w-msg').textContent = `모둠 ${d.made}개를 만들었다.`; load(); } catch (e) { $('w-msg').textContent = e.message; } };
+  document.querySelectorAll('input[name=w-mode]').forEach(r => r.onchange = () => settings({ workMode: r.value }, r.value === 'group' ? '모둠 활동으로 바꿨습니다. 모둠을 만들고 배정합니다.' : '개인 활동으로 바꿨습니다.', 'w-msg'));
+  $('g-lock').onchange = () => settings({ groupLock: $('g-lock').checked }, $('g-lock').checked ? '학생은 모둠을 바꿀 수 없습니다.' : '학생이 직접 모둠을 고를 수 있습니다.', 'w-msg');
+  $('g-make').onclick = async () => { try { const d = await call('groups_make', { count: Number($('g-count').value) }); $('w-msg').textContent = `모둠 ${d.made}개를 만들었습니다.`; load(); } catch (e) { $('w-msg').textContent = e.message; } };
   $('post-g').onchange = () => data && render();
   $('mr-go').onclick = async () => {
     const src = $('mr-src').value;
@@ -592,7 +592,7 @@
     const upd = () => {
       const steps = [...document.querySelectorAll('[data-an]:checked')].map(x => x.dataset.an);
       const link = steps.length ? anonLink(steps, $('an-goal').value) : '';
-      $('an-link').textContent = link || '단계를 하나 이상 고른다.';
+      $('an-link').textContent = link || '단계를 하나 이상 고릅니다.';
       $('an-open').href = link || '#';
       $('an-qr').innerHTML = '';
       if (link && window.QRCode) new QRCode($('an-qr'), { text: link, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
@@ -605,7 +605,7 @@
   renderAnon();
   $('d-anon').onclick = async () => { try { await navigator.clipboard.writeText(anonLink(data.cls.steps, data.cls.goal)); $('d-anon').textContent = '복사됨 — 학번·저장 없는 주소'; setTimeout(() => { $('d-anon').textContent = '익명 모드 주소 복사'; }, 2000); } catch (_) {} };
   $('d-copy').onclick = async () => { try { await navigator.clipboard.writeText(studentLink()); $('d-copy').textContent = '복사됨'; setTimeout(() => { $('d-copy').textContent = '복사'; }, 1500); } catch (_) {} };
-  $('d-rename').onclick = () => { const t = prompt('새 수업 이름', data.cls.title); if (t) settings({ title: t }, '수업 이름을 바꿨다.'); };
+  $('d-rename').onclick = () => { const t = prompt('새 수업 이름', data.cls.title); if (t) settings({ title: t }, '수업 이름을 바꿨습니다.'); };
   $('del-stu').onclick = async () => {
     const ids = [...document.querySelectorAll('.chk:checked')].map(c => Number(c.value));
     if (!ids.length) return;
@@ -621,13 +621,13 @@
     catch (e) { $('dc-msg').textContent = e.message; }
   };
   $('p-chg').onclick = async () => {
-    try { await call('change_pw', { password: $('p-old').value, newPassword: $('p-new').value }); $('p-msg').textContent = '비밀번호를 바꿨다.'; $('p-old').value = $('p-new').value = ''; }
+    try { await call('change_pw', { password: $('p-old').value, newPassword: $('p-new').value }); $('p-msg').textContent = '비밀번호를 바꿨습니다.'; $('p-old').value = $('p-new').value = ''; }
     catch (e) { $('p-msg').textContent = e.message; }
   };
   $('p-delacc').onclick = async () => {
     if (!confirm('계정과 모든 수업, 학생 기록을 지웁니다. 되돌릴 수 없습니다. 계속할까요?')) return;
-    try { await call('delete_account', { password: $('p-old').value }); signOut('계정을 삭제했다.'); }
-    catch (e) { $('p-msg').textContent = e.message + ' (위 칸에 지금 비밀번호를 입력한 뒤 누른다)'; }
+    try { await call('delete_account', { password: $('p-old').value }); signOut('계정을 삭제했습니다.'); }
+    catch (e) { $('p-msg').textContent = e.message + ' (위 칸에 지금 비밀번호를 입력한 뒤 누릅니다)'; }
   };
 
   // ---------- QR·수업 코드 이미지 ----------
@@ -649,7 +649,7 @@
   }
   function buildCard() {
     const c = data.cls, link = studentLink(), q = qrSource();
-    if (!q) throw new Error('QR을 아직 그리지 못했다. 잠시 뒤 버튼을 다시 눌러 주세요.');
+    if (!q) throw new Error('QR을 아직 그리지 못했습니다. 잠시 뒤 버튼을 다시 눌러 주세요.');
     const W = 1080, H = 1520, cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
@@ -688,8 +688,8 @@
     y += 30;
     g.fillStyle = '#f1f5f9'; g.fillRect(60, y, W - 120, 150);
     g.fillStyle = '#0f172a'; g.font = `32px ${sans}`;
-    g.fillText('① QR을 찍거나 주소로 들어간다', W / 2, y + 60);
-    g.fillText('② 학교와 학번을 입력하고 안내에 동의한다 (이름은 쓰지 않는다)', W / 2, y + 112);
+    g.fillText('① QR을 찍거나 주소로 들어갑니다', W / 2, y + 60);
+    g.fillText('② 학교와 학번을 입력하고 안내에 동의합니다 (이름은 쓰지 않습니다)', W / 2, y + 112);
     return cv;
   }
   async function saveImage(auto) {
@@ -704,7 +704,7 @@
       a.href = URL.createObjectURL(blob); a.download = name;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      msg.textContent = auto ? `${name}을(를) 저장했다. 내려받기가 막혔다면 버튼을 눌러 다시 저장한다.` : `${name}을(를) 저장했다.`;
+      msg.textContent = auto ? `${name}을(를) 저장했습니다. 내려받기가 막혔다면 버튼을 눌러 다시 저장합니다.` : `${name}을(를) 저장했습니다.`;
     } catch (e) { msg.textContent = e.message; }
   }
   $('d-img').onclick = () => saveImage(false);

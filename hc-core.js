@@ -154,7 +154,7 @@
     const f = TIME_UNITS[unit] || 1 / 60, maxMin = opt.maxMin ?? 30, step = opt.step ?? 0.5;
     let pts = tab.rows.map(r => ({ t: r[tc] * f, T: r[Tc] })).filter(p => Number.isFinite(p.t) && Number.isFinite(p.T)).sort((a, b) => a.t - b.t);
     const warn = [];
-    if (pts.length < 4) return { series: [], start: 0, warn: ['시간과 온도가 함께 있는 줄이 4줄보다 적다.'], raw: pts.length };
+    if (pts.length < 4) return { series: [], start: 0, warn: ['시간과 온도가 함께 있는 줄이 4줄보다 적습니다.'], raw: pts.length };
     const start = opt.start ?? (opt.autoStart === false ? pts[0].t : detectStart(pts));
     pts = pts.map(p => ({ t: p.t - start, T: p.T })).filter(p => p.t >= -1e-9);
     const series = [];
@@ -167,12 +167,12 @@
     }
     const dur = pts.length ? pts[pts.length - 1].t : 0, Ts = series.map(p => p.T);
     const rise = Ts.length ? Math.max(...Ts) - Ts[0] : 0;
-    if (dur > 120) warn.push(`기록 길이가 ${Math.round(dur)}분으로 계산되었다. 시간 단위(초·분)를 잘못 고르지 않았는지 확인한다.`);
-    if (dur < 10) warn.push(`물을 부은 뒤 기록이 ${dur.toFixed(1)}분뿐이다. 유지 시간을 재려면 15분 이상, 되도록 30분을 기록한다.`);
-    if (Ts.length && rise < 10) warn.push('온도가 10 ℃도 오르지 않았다. 산화 칼슘이 공기 중 수분을 먹어 오래되었는지, 센서 끝이 혼합물에 잠겼는지 확인한다.');
-    if (Ts.some(T => T > 105)) warn.push('105 ℃를 넘는 값이 있다. 센서 끝이 반응 중인 덩어리 속이나 컵 바닥에 박혔을 수 있다.');
+    if (dur > 120) warn.push(`기록 길이가 ${Math.round(dur)}분으로 계산되었습니다. 시간 단위(초·분)를 잘못 고르지 않았는지 확인합니다.`);
+    if (dur < 10) warn.push(`물을 부은 뒤 기록이 ${dur.toFixed(1)}분뿐입니다. 유지 시간을 재려면 15분 이상, 되도록 30분을 기록합니다.`);
+    if (Ts.length && rise < 10) warn.push('온도가 10 ℃도 오르지 않았습니다. 산화 칼슘이 공기 중 수분을 먹어 오래되었는지, 센서 끝이 혼합물에 잠겼는지 확인합니다.');
+    if (Ts.some(T => T > 105)) warn.push('105 ℃를 넘는 값이 있습니다. 센서 끝이 반응 중인 덩어리 속이나 컵 바닥에 박혔을 수 있습니다.');
     const gaps = pts.slice(1).map((p, i) => p.t - pts[i].t);
-    if (gaps.some(g => g > 3)) warn.push('3분 넘게 기록이 끊긴 구간이 있다. 그 구간은 앞뒤 값을 이어서 채웠다.');
+    if (gaps.some(g => g > 3)) warn.push('3분 넘게 기록이 끊긴 구간이 있습니다. 그 구간은 앞뒤 값을 이어서 채웠습니다.');
     return { series, start, warn, raw: pts.length, duration: dur };
   }
 

@@ -62,7 +62,7 @@
       case 'runs': return { runs: demo.runs };
       case 'event': return { id: demo.seq++ };
       case 'report': {
-        const q = b.ask && demo.ai ? '[체험 모드 예시 질문] 근거를 잘 정리했다. 그런데 물을 지금보다 두 배로 넣으면 최고 온도와 유지 시간은 어떻게 달라질까? 그 까닭을 반응열과 물의 열용량으로 설명할 수 있을까?' : null;
+        const q = b.ask && demo.ai ? '[체험 모드 예시 질문] 근거를 잘 정리했습니다. 그런데 물을 지금보다 두 배로 넣으면 최고 온도와 유지 시간은 어떻게 달라질까? 그 까닭을 반응열과 물의 열용량으로 설명할 수 있을까?' : null;
         demo.reports.unshift({ id: demo.seq++, body: b.report, q_status: q ? 'approved' : 'none', ai_question: q, created_at: now });
         return { status: q ? 'approved' : 'none', question: q, noAi: !demo.ai || undefined };
       }
@@ -91,15 +91,15 @@
       return;
     }
     bar.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-      <b>🔒 이름·연락처 등 개인정보는 쓰지 않는다.</b>
-      <span id="pv-ai" class="text-amber-700">AI에는 학번 없이 글만 간다.</span>
+      <b>🔒 이름·연락처 등 개인정보는 쓰지 않습니다.</b>
+      <span id="pv-ai" class="text-amber-700">AI에는 학번 없이 글만 갑니다.</span>
       <a href="privacy.html" target="_blank" class="ml-auto underline">개인정보 안내</a></div>`;
     document.querySelector('header').after(bar);
   }
 
   App.setAiMode = (on) => {
     const el = document.getElementById('pv-ai');
-    if (el) el.textContent = on ? 'AI에는 학번 없이 글만 간다.' : 'AI는 쓰지 않는다.';
+    if (el) el.textContent = on ? 'AI에는 학번 없이 글만 갑니다.' : 'AI는 쓰지 않습니다.';
   };
 
   // ================= 입장 화면 =================
@@ -113,7 +113,7 @@
         <div>
           <div class="text-xs font-bold" style="color:#c2410c">발열 조리 설계자 × AI 회귀·역설계</div>
           <h2 class="text-lg font-bold text-slate-900 mt-1">수업에 들어가기</h2>
-          <p class="text-xs text-slate-500 mt-1 leading-relaxed">선생님이 알려 준 수업 코드와 내 학교, 학번을 입력한다. <b>이름은 쓰지 않는다.</b> 다른 사람의 학번으로 들어가지 않는다.</p>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">선생님이 알려 준 수업 코드와 내 학교, 학번을 입력합니다. <b>이름은 쓰지 않습니다.</b> 다른 사람의 학번으로 들어가지 않습니다.</p>
         </div>
         <label class="block text-[11px] font-bold text-slate-600">수업 코드 (6자리)
           <input id="pl-code" maxlength="6" autocomplete="off" value="${esc(urlCode)}" placeholder="예: K7P2QX" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-slate-300 text-base mono uppercase tracking-[0.3em]"></label>
@@ -129,11 +129,11 @@
             <tr><th class="text-left align-top w-20 py-0.5">수집 항목</th><td>학교 이름, 학번, 활동 기록(측정값, 답변, 보고서), 접속 시각</td></tr>
             <tr><th class="text-left align-top py-0.5">목적</th><td>수업 활동 저장, 선생님의 진행 확인과 피드백</td></tr>
             <tr><th class="text-left align-top py-0.5">보유 기간</th><td>선생님이 삭제할 때까지, 늦어도 마지막 활동 후 1년이 지나면 자동 파기</td></tr>
-            <tr><th class="text-left align-top py-0.5">AI 전송</th><td>보고서·답변 글만 학교·학번 없이 AI(Anthropic, 미국)로 보낸다. 선생님이 AI를 켠 수업에서만</td></tr>
+            <tr><th class="text-left align-top py-0.5">AI 전송</th><td>보고서·답변 글만 학교·학번 없이 AI(Anthropic, 미국)로 보냅니다. 선생님이 AI를 켠 수업에서만</td></tr>
           </table>
-          <p class="mt-1.5">동의하지 않아도 된다. 동의하지 않으면 기록이 저장되지 않는 <b>체험 모드</b>로 활동할 수 있다. 만 14세 미만 학생은 보호자 동의가 필요하다(학교 절차를 따른다). <a href="privacy.html" target="_blank" class="underline">자세히 보기</a></p>
+          <p class="mt-1.5">동의하지 않아도 됩니다. 동의하지 않으면 기록이 저장되지 않는 <b>체험 모드</b>로 활동할 수 있습니다. 만 14세 미만 학생은 보호자 동의가 필요합니다(학교 절차를 따릅니다). <a href="privacy.html" target="_blank" class="underline">자세히 보기</a></p>
         </details>
-        <label class="flex items-start gap-2 text-xs"><input type="checkbox" id="pl-agree" class="mt-0.5 w-4 h-4"><span>위 안내를 읽었고, 개인정보 수집·이용에 동의한다.</span></label>
+        <label class="flex items-start gap-2 text-xs"><input type="checkbox" id="pl-agree" class="mt-0.5 w-4 h-4"><span>위 안내를 읽었고, 개인정보 수집·이용에 동의합니다.</span></label>
         <p id="pl-err" class="text-xs text-rose-700 min-h-[1rem]"></p>
         <button class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">들어가기</button>
         <div class="flex items-center justify-between text-[11px] text-slate-500">
@@ -146,7 +146,7 @@
       e.preventDefault();
       const btn = e.submitter; btn.disabled = true; $('pl-err').textContent = '';
       try {
-        if (!$('pl-agree').checked) throw new Error('개인정보 수집·이용 안내에 동의해야 기록이 저장된다. 동의하지 않으려면 아래 체험 모드를 쓴다.');
+        if (!$('pl-agree').checked) throw new Error('개인정보 수집·이용 안내에 동의해야 기록이 저장됩니다. 동의하지 않으려면 아래 체험 모드를 씁니다.');
         const d = await api('join', { code: $('pl-code').value, school: $('pl-school').value, no: $('pl-no').value, consent: true });
         token = d.token; who = { code: d.code, school: d.school, no: d.no, title: d.title };
         localStorage.setItem(LS_T, token); localStorage.setItem(LS_S, JSON.stringify(who)); localStorage.setItem(LS_SCH, d.school);
@@ -191,8 +191,8 @@
   // ================= 모둠 자료실 =================
   const KIND = { note: '메모', link: '링크', run: '측정 데이터', model: 'AI 모델 결과', design: '추천 배합·재현', report: '보고서 초안' };
   App.share = async (kind, title, body) => {
-    if (work.mode !== 'group') throw new Error('이 수업은 개인 활동으로 운영된다.');
-    if (!myGroup) { openPanel(); throw new Error('먼저 모둠 자료실에서 모둠을 고른다.'); }
+    if (work.mode !== 'group') throw new Error('이 수업은 개인 활동으로 운영됩니다.');
+    if (!myGroup) { openPanel(); throw new Error('먼저 모둠 자료실에서 모둠을 고릅니다.'); }
     const d = await App.api('student', { action: 'gpost', kind, title, body });
     loadBoard();
     return d;
@@ -217,7 +217,7 @@
           <div class="rounded-xl border border-slate-200 p-3 space-y-2 text-xs">
             <div class="font-bold text-slate-600">모둠원과 나누기 <span class="font-normal text-slate-400">(측정값·모델·배합·보고서는 각 활동 화면의 '모둠에 공유' 버튼으로)</span></div>
             <input id="gb-title" maxlength="80" placeholder="제목" class="w-full px-2 py-1.5 rounded-lg border border-slate-300">
-            <textarea id="gb-text" rows="3" maxlength="2000" placeholder="메모 (개인정보는 쓰지 않는다)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300"></textarea>
+            <textarea id="gb-text" rows="3" maxlength="2000" placeholder="메모 (개인정보는 쓰지 않습니다)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300"></textarea>
             <input id="gb-url" placeholder="링크(선택): https://…" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 mono">
             <div class="flex items-center gap-2"><button id="gb-send" class="px-3 py-1.5 rounded-lg bg-[#1F2D4D] text-white font-bold">올리기</button><span id="gb-msg" class="text-slate-600"></span></div>
           </div>
@@ -231,15 +231,15 @@
         try {
           const d = url ? await App.share('link', title || url, { url, text }) : await App.share('note', title || '메모', { text });
           $('gb-title').value = $('gb-text').value = $('gb-url').value = '';
-          $('gb-msg').textContent = d.masked ? '올렸다. 개인정보로 보이는 글은 가렸다.' : '올렸다.';
+          $('gb-msg').textContent = d.masked ? '올렸습니다. 개인정보로 보이는 글은 가렸습니다.' : '올렸습니다.';
         } catch (e) { $('gb-msg').textContent = e.message; }
       };
     }
     $('gb-fab').textContent = myGroup ? `👥 ${myGroup.name} 자료실` : '👥 모둠 고르기';
     $('gb-name').textContent = myGroup ? myGroup.name : '모둠 없음';
     $('gb-pick').innerHTML = work.lock
-      ? `<p class="text-slate-500">선생님이 모둠을 정해 두었다. ${myGroup ? '' : '아직 배정되지 않았다. 선생님께 말씀드린다.'}</p>`
-      : `<div class="font-bold text-slate-600">내 모둠 고르기</div><div class="flex flex-wrap gap-1">${work.groups.map(g => `<button data-g="${g.id}" class="px-2 py-1 rounded-lg border ${myGroup?.id === g.id ? 'bg-[#1F2D4D] text-white border-[#1F2D4D]' : 'border-slate-300'}">${esc(g.name)} <span class="opacity-60">${g.n}명</span></button>`).join('') || '<span class="text-slate-400">선생님이 아직 모둠을 만들지 않았다.</span>'}${myGroup ? '<button data-g="" class="px-2 py-1 rounded-lg border border-slate-300 text-slate-500">개인으로</button>' : ''}</div>`;
+      ? `<p class="text-slate-500">선생님이 모둠을 정해 두었습니다. ${myGroup ? '' : '아직 배정되지 않았습니다. 선생님께 말씀드립니다.'}</p>`
+      : `<div class="font-bold text-slate-600">내 모둠 고르기</div><div class="flex flex-wrap gap-1">${work.groups.map(g => `<button data-g="${g.id}" class="px-2 py-1 rounded-lg border ${myGroup?.id === g.id ? 'bg-[#1F2D4D] text-white border-[#1F2D4D]' : 'border-slate-300'}">${esc(g.name)} <span class="opacity-60">${g.n}명</span></button>`).join('') || '<span class="text-slate-400">선생님이 아직 모둠을 만들지 않았습니다.</span>'}${myGroup ? '<button data-g="" class="px-2 py-1 rounded-lg border border-slate-300 text-slate-500">개인으로</button>' : ''}</div>`;
     $('gb-pick').querySelectorAll('[data-g]').forEach(b => b.onclick = async () => {
       try { await App.api('student', { action: 'set_group', groupId: b.dataset.g ? Number(b.dataset.g) : null }); await App.loadState(); await App.loadRuns(); loadBoard(); }
       catch (e) { $('gb-msg').textContent = e.message; }
@@ -259,8 +259,8 @@
     if (!$('gb-list')) return;
     try {
       const d = await App.api('student', { action: 'gboard' });
-      $('gb-list').innerHTML = !d.group ? '<p class="text-xs text-slate-400">모둠을 고르면 자료실이 열린다.</p>'
-        : (d.posts || []).map(p => `<div class="rounded-xl border border-slate-200 p-3 text-xs"><div class="flex items-center gap-2"><span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold">${KIND[p.kind] || p.kind}</span><b>${esc(p.title)}</b><span class="ml-auto text-slate-400">${p.mine ? '나' : `학번 끝 ${esc(p.who)}`} · ${fmt(p.created_at)}</span>${p.mine ? `<button data-del="${p.id}" class="text-rose-600">지우기</button>` : ''}</div><div class="mt-1">${postBody(p)}</div></div>`).join('') || '<p class="text-xs text-slate-400">아직 올린 자료가 없다.</p>';
+      $('gb-list').innerHTML = !d.group ? '<p class="text-xs text-slate-400">모둠을 고르면 자료실이 열립니다.</p>'
+        : (d.posts || []).map(p => `<div class="rounded-xl border border-slate-200 p-3 text-xs"><div class="flex items-center gap-2"><span class="px-1.5 py-0.5 rounded bg-slate-100 font-bold">${KIND[p.kind] || p.kind}</span><b>${esc(p.title)}</b><span class="ml-auto text-slate-400">${p.mine ? '나' : `학번 끝 ${esc(p.who)}`} · ${fmt(p.created_at)}</span>${p.mine ? `<button data-del="${p.id}" class="text-rose-600">지우기</button>` : ''}</div><div class="mt-1">${postBody(p)}</div></div>`).join('') || '<p class="text-xs text-slate-400">아직 올린 자료가 없습니다.</p>';
       $('gb-list').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await App.api('student', { action: 'gpost_delete', id: Number(b.dataset.del) }); loadBoard(); });
     } catch (e) { $('gb-list').textContent = e.message; }
   }
@@ -271,11 +271,11 @@
       u.id = 'pl-user';
       u.className = 'mt-2 flex flex-wrap items-center gap-2 text-xs';
       u.innerHTML = ANON
-        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/50 text-emerald-50 font-bold" title="기록은 이 기기에만 남고 서버·AI로 보내지 않는다">🔒 익명 모드</span>
+        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/50 text-emerald-50 font-bold" title="기록은 이 기기에만 남고 서버·AI로 보내지 않습니다">🔒 익명 모드</span>
            <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20">PDF 이름표<input id="an-label" maxlength="30" placeholder="예: 3반 5번(선택)" class="w-40 bg-transparent border-b border-white/40 text-white placeholder:text-white/50 outline-none"></label>
            <button id="an-clear" class="ml-auto px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20">이 기기 기록 지우기</button>`
         : DEMO
-        ? `<span class="px-2.5 py-1 rounded-full bg-fuchsia-400/25 border border-fuchsia-300/50 text-fuchsia-100 font-bold">교사 체험 모드 · 아무것도 저장되지 않는다</span>
+        ? `<span class="px-2.5 py-1 rounded-full bg-fuchsia-400/25 border border-fuchsia-300/50 text-fuchsia-100 font-bold">교사 체험 모드 · 아무것도 저장되지 않습니다</span>
            <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/20">학급 데이터 10개는 예시 · AI 질문은 예시 문장</span>
            <a href="${location.pathname}" class="ml-auto px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20">체험 끝내기</a>`
         : `<span class="px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-100"><span id="pl-title">${esc(who.title || '')}</span> <span class="mono">${esc(who.code)}</span></span>
@@ -287,7 +287,7 @@
         $('an-label').value = localStorage.getItem(ANON_LABEL) || '';
         $('an-label').onchange = () => { const v = $('an-label').value.trim().slice(0, 30); v ? localStorage.setItem(ANON_LABEL, v) : localStorage.removeItem(ANON_LABEL); };
         $('an-clear').onclick = () => {
-          if (!confirm('이 기기에 남은 활동 기록과 이름표를 모두 지운다. 내려받은 PDF는 지워지지 않는다. 지울까?')) return;
+          if (!confirm('이 기기에 남은 활동 기록과 이름표를 모두 지웁니다. 내려받은 PDF는 지워지지 않습니다. 지울까?')) return;
           anonClear(); localStorage.removeItem(ANON_LABEL); location.reload();
         };
       }

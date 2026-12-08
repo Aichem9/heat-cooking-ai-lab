@@ -120,7 +120,7 @@
     const pick = (q) => { const r = document.querySelector(`input[name=${q}]:checked`); return r ? EQ[q][Number(r.value)] : null; };
     const data = { q1: pick('q1'), q1why: $('e-q1why').value.trim(), q2: pick('q2'), q2why: $('e-q2why').value.trim(), q3: $('e-q3').value.trim() };
     if (!data.q1 || !data.q2 || !data.q3) { $('e-msg').textContent = '세 문항 모두 답해 주세요.'; return; }
-    try { const d = await App.api('student', { action: 'event', step: 'e', data }); await done('e'); $('e-msg').textContent = '제출했다. 정답은 수업에서 함께 확인한다.' + (d.masked ? ' (개인정보로 보이는 글은 가렸다.)' : ''); }
+    try { const d = await App.api('student', { action: 'event', step: 'e', data }); await done('e'); $('e-msg').textContent = '제출했습니다. 정답은 수업에서 함께 확인합니다.' + (d.masked ? ' (개인정보로 보이는 글은 가렸습니다.)' : ''); }
     catch (e) { $('e-msg').textContent = e.message; }
   };
 
@@ -146,15 +146,15 @@
   // ---------- 센서 CSV ----------
   if (window.HC_GUIDE) $('a-guide-body').innerHTML = window.HC_GUIDE.html();
   async function readText(file) {
-    if (/\.xlsx?$/i.test(file.name)) throw new Error('엑셀 파일(.xlsx)은 엑셀에서 "다른 이름으로 저장 → CSV(쉼표로 분리)"로 저장한 뒤 올린다.');
-    if (file.size > 5e6) throw new Error('파일이 너무 크다(5 MB 이하만 올린다).');
+    if (/\.xlsx?$/i.test(file.name)) throw new Error('엑셀 파일(.xlsx)은 엑셀에서 "다른 이름으로 저장 → CSV(쉼표로 분리)"로 저장한 뒤 올립니다.');
+    if (file.size > 5e6) throw new Error('파일이 너무 큽니다(5 MB 이하만 올립니다).');
     const buf = await file.arrayBuffer();
     try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }    // 한글 엑셀 CSV(EUC-KR)도 읽는다
     catch (_) { return new TextDecoder('euc-kr').decode(buf); }
   }
   async function readCsv(file) {
     const tab = H.parseTable(await readText(file));
-    if (tab.rows.length < 4 || tab.nCols < 2) throw new Error('파일에서 시간과 온도 숫자 표를 찾지 못했다. 센서 프로그램에서 CSV로 내보냈는지 확인한다.');
+    if (tab.rows.length < 4 || tab.nCols < 2) throw new Error('파일에서 시간과 온도 숫자 표를 찾지 못했습니다. 센서 프로그램에서 CSV로 내보냈는지 확인합니다.');
     return tab;
   }
   let csv = null;
@@ -167,8 +167,8 @@
     csv.res = r; csv.opt = opt;
     $('a-start').value = Math.round(r.start / H.TIME_UNITS.s);
     $('a-csv-info').innerHTML = r.series.length
-      ? `원자료 ${csv.tab.rows.length}줄 · 물 부은 뒤 <b>${r.duration.toFixed(1)}분</b> 기록 → 30초 간격 ${r.series.length}개 값으로 바꿨다${r.duration > 30 ? ' (30분까지만 쓴다)' : ''}.`
-      : '물 부은 시각 뒤의 기록이 없다. 시간 열과 물 부은 시각을 확인한다.';
+      ? `원자료 ${csv.tab.rows.length}줄 · 물 부은 뒤 <b>${r.duration.toFixed(1)}분</b> 기록 → 30초 간격 ${r.series.length}개 값으로 바꿨다${r.duration > 30 ? ' (30분까지만 씁니다)' : ''}.`
+      : '물 부은 시각 뒤의 기록이 없습니다. 시간 열과 물 부은 시각을 확인합니다.';
     $('a-csv-warn').innerHTML = r.warn.map(w => `<li>${esc(w)}</li>`).join('');
     if (r.series.length >= 4) { $('a-msg').textContent = ''; showA(r.series); }
     else { aSeries = null; $('a-save').disabled = true; $('a-sum').innerHTML = ''; drawA(); }
@@ -209,7 +209,7 @@
   $('a-save').onclick = async () => {
     try {
       await App.api('student', { action: 'run', source: aTab === 'real' ? 'real' : 'sim', cao: Number($('a-cao').value), water: Number($('a-water').value), series: aSeries });
-      $('a-msg').textContent = '💾 학급 데이터로 저장했다.'; $('a-save').disabled = true; $('a-share').disabled = false;
+      $('a-msg').textContent = '💾 학급 데이터로 저장했습니다.'; $('a-save').disabled = true; $('a-share').disabled = false;
       await App.loadRuns(); await done('a');
     } catch (e) { $('a-msg').textContent = e.message; }
   };
@@ -217,7 +217,7 @@
   $('a-share').onclick = async () => {
     if (!aSeries) return;
     const s = H.summarize(aSeries, goal().thr), m = Number($('a-cao').value), w = Number($('a-water').value);
-    try { await App.share('run', `측정: 산화 칼슘 ${m} g, 물 ${w} g`, { cao: m, water: w, tmax: f1(s.tmax), hold: f1(s.hold), source: aTab === 'real' ? 'real' : 'sim' }); $('a-msg').textContent = '모둠 자료실에 올렸다.'; $('a-share').disabled = true; }
+    try { await App.share('run', `측정: 산화 칼슘 ${m} g, 물 ${w} g`, { cao: m, water: w, tmax: f1(s.tmax), hold: f1(s.hold), source: aTab === 'real' ? 'real' : 'sim' }); $('a-msg').textContent = '모둠 자료실에 올렸습니다.'; $('a-share').disabled = true; }
     catch (e) { $('a-msg').textContent = e.message; }
   };
   function drawA() {
@@ -237,7 +237,7 @@
     chart($('a-chart'), { xMin, xMax: 30, xbands: xb, yMin: 0, yMax: 110, xLabel: '시간(분)', yLabel: '온도(℃)', series, hlines: [{ y: g.thr, color: '#c2410c', label: `목표 ${g.thr} ℃` }], legend: [{ color: '#3D8B6E', label: '지금 측정' }, ...(aTab === 'real' && csv?.res ? [{ color: 'rgba(61,139,110,.45)', label: '센서 원자료(점)' }] : []), { color: '#94a3b8', label: '내가 저장한 측정' }] });
     const rows = App.runs.filter(r => r.source !== 'verify');
     $('a-count').textContent = `실측 ${rows.filter(r => r.source === 'real').length}개 · 가상 ${rows.filter(r => r.source === 'sim').length}개`;
-    $('a-runs').innerHTML = rows.slice().reverse().map(r => { const s = H.summarize(r.series, g.thr); return `<tr class="${r.mine ? 'bg-emerald-50' : r.mygroup ? 'bg-indigo-50' : ''}"><td class="py-1">${r.source === 'real' ? '실측' : '가상'}${r.mine ? ' (나)' : r.mygroup ? ' (모둠)' : ''}</td><td class="mono">${r.cao_g}</td><td class="mono">${r.water_g}</td><td class="mono">${f1(s.tmax)}</td><td class="mono">${f1(s.hold)}분</td></tr>`; }).join('') || '<tr><td colspan="5" class="py-3 text-slate-400">아직 데이터가 없다.</td></tr>';
+    $('a-runs').innerHTML = rows.slice().reverse().map(r => { const s = H.summarize(r.series, g.thr); return `<tr class="${r.mine ? 'bg-emerald-50' : r.mygroup ? 'bg-indigo-50' : ''}"><td class="py-1">${r.source === 'real' ? '실측' : '가상'}${r.mine ? ' (나)' : r.mygroup ? ' (모둠)' : ''}</td><td class="mono">${r.cao_g}</td><td class="mono">${r.water_g}</td><td class="mono">${f1(s.tmax)}</td><td class="mono">${f1(s.hold)}분</td></tr>`; }).join('') || '<tr><td colspan="5" class="py-3 text-slate-400">아직 데이터가 없습니다.</td></tr>';
   }
   App.redrawRuns = () => { drawA(); if (cur === 'b') drawB(); };
 
@@ -252,7 +252,7 @@
   $('b-aug').onclick = () => { if (aug.length >= AUG_MAX) return; aug = aug.concat(H.simRows(Math.min(AUG_STEP, AUG_MAX - aug.length), goal(), augSeed++)); App.model = null; drawB(); };
   function trainModel(deg, holdOut) {
     const rows = bData();
-    if (rows.length < 8) throw new Error('학습 데이터가 8개 이상 필요하다. 가상 실험 데이터를 보태자.');
+    if (rows.length < 8) throw new Error('학습 데이터가 8개 이상 필요합니다. 가상 실험 데이터를 보태자.');
     let train = rows, test = [];
     if (holdOut) {                           // 측정값 일부를 평가용으로 남김(같은 결과가 나오도록 순서대로 5개마다 1개)
       train = rows.filter((_, i) => i % 5 !== 2); test = rows.filter((_, i) => i % 5 === 2);
@@ -277,22 +277,22 @@
   };
   $('b-share').onclick = async () => {
     if (!App.lastModel) return;
-    try { await App.share('model', `AI 모델: ${App.lastModel.deg}`, App.lastModel); $('b-share').disabled = true; $('b-share').textContent = '👥 공유했다'; }
+    try { await App.share('model', `AI 모델: ${App.lastModel.deg}`, App.lastModel); $('b-share').disabled = true; $('b-share').textContent = '👥 공유했습니다'; }
     catch (e) { $('b-res').insertAdjacentHTML('beforeend', `<div class="text-rose-700 text-xs">${esc(e.message)}</div>`); }
   };
   $('b-pred').onclick = () => {
-    if (!App.model) { $('b-pout').textContent = '먼저 AI를 학습시킨다.'; return; }
+    if (!App.model) { $('b-pout').textContent = '먼저 AI를 학습시킵니다.'; return; }
     const m = Number($('b-pm').value), w = Number($('b-pw').value), p = H.predict(App.model, m, w);
     const inRange = H.nearData(App.modelRows, m, w);
-    $('b-pout').innerHTML = `최고 온도 <b class="mono">${f1(p.tmax)} ℃</b>, ${goal().thr} ℃ 이상 <b class="mono">${f1(p.hold)}분</b> ${inRange ? '' : '<span class="text-rose-700 font-bold">· 학습 자료가 없는 조건이라 믿기 어렵다</span>'}`;
+    $('b-pout').innerHTML = `최고 온도 <b class="mono">${f1(p.tmax)} ℃</b>, ${goal().thr} ℃ 이상 <b class="mono">${f1(p.hold)}분</b> ${inRange ? '' : '<span class="text-rose-700 font-bold">· 학습 자료가 없는 조건이라 믿기 어렵습니다</span>'}`;
   };
   function drawB(r) {
     if (cur !== 'b') return;
     const rows = bData(), nReal = rows.filter(x => x.source === 'real').length;
-    $('b-data').innerHTML = (bScope() === 'group' ? `<div class="text-[11px] font-bold text-indigo-700">${esc(App.group.name)} 측정만 쓰는 중</div>` : '') + `학급 실측 <b>${nReal}</b>개 · 학급 가상 <b>${rows.filter(x => x.source === 'sim' && !aug.includes(x)).length}</b>개 · 보탠 가상 <b>${aug.length}</b>개<div class="text-[11px] text-slate-500">출력은 최고 온도와 '${goal().thr} ℃ 이상 유지 시간'이다.</div>`;
-    $('b-warn').textContent = nReal ? '' : '학생이 직접 측정한 데이터가 아직 없다. 제안서 원칙에 따라 실측값을 최소 1회 학습에 넣는다(A 모듈).';
+    $('b-data').innerHTML = (bScope() === 'group' ? `<div class="text-[11px] font-bold text-indigo-700">${esc(App.group.name)} 측정만 쓰는 중</div>` : '') + `학급 실측 <b>${nReal}</b>개 · 학급 가상 <b>${rows.filter(x => x.source === 'sim' && !aug.includes(x)).length}</b>개 · 보탠 가상 <b>${aug.length}</b>개<div class="text-[11px] text-slate-500">출력은 최고 온도와 '${goal().thr} ℃ 이상 유지 시간'입니다.</div>`;
+    $('b-warn').textContent = nReal ? '' : '학생이 직접 측정한 데이터가 아직 없습니다. 제안서 원칙에 따라 실측값을 최소 1회 학습에 넣습니다(A 모듈).';
     $('b-aug').disabled = aug.length >= AUG_MAX;
-    $('b-aug').textContent = aug.length >= AUG_MAX ? `가상 데이터는 ${AUG_MAX}개까지만 보탠다 — 실측을 더 모은다` : `가상 실험 데이터 ${AUG_STEP}개 보태기 (${aug.length}/${AUG_MAX})`;
+    $('b-aug').textContent = aug.length >= AUG_MAX ? `가상 데이터는 ${AUG_MAX}개까지만 보탭니다 — 실측을 더 모읍니다` : `가상 실험 데이터 ${AUG_STEP}개 보태기 (${aug.length}/${AUG_MAX})`;
     const sc = (key, max) => {
       const pts = (r?.train || []).map(x => ({ x: x[key], y: H.predict(r.model, x.m, x.w)[key] }));
       const tp = (r?.test || []).map(x => ({ x: x[key], y: H.predict(r.model, x.m, x.w)[key] }));
@@ -316,9 +316,9 @@
   function drawBC() {
     if (cur !== 'bc') return;
     const ok = ensureModel();
-    $('bc-model').innerHTML = !ok ? 'AI를 학습시킬 데이터가 없다.' : App.modelInfo.auto
-      ? '이번 차시만 운영하는 경우를 위해 학급 데이터와 가상 실험 데이터로 곡면(3차) 모델을 자동으로 학습시켰다. B 모듈에서 학습시키면 그 모델을 쓴다.'
-      : `B 모듈에서 학습시킨 모델(${['', '평면', '곡면 2차', '곡면 3차'][App.modelInfo.deg]}, 데이터 ${App.modelRows.length}개)을 쓴다.`;
+    $('bc-model').innerHTML = !ok ? 'AI를 학습시킬 데이터가 없습니다.' : App.modelInfo.auto
+      ? '이번 차시만 운영하는 경우를 위해 학급 데이터와 가상 실험 데이터로 곡면(3차) 모델을 자동으로 학습시켰습니다. B 모듈에서 학습시키면 그 모델을 씁니다.'
+      : `B 모듈에서 학습시킨 모델(${['', '평면', '곡면 2차', '곡면 3차'][App.modelInfo.deg]}, 데이터 ${App.modelRows.length}개)을 씁니다.`;
     if (!ok) return;
     const cv = $('bc-map'), { ctx, w, h } = setupCanvas(cv), g = goal(), G = H.GRID;
     const L = 46, R = 70, T = 10, B = 32, pw = w - L - R, ph = h - T - B;
@@ -369,7 +369,7 @@
     if (!ensureModel()) return;
     App.cands = H.inverse(App.model, goal(), App.modelRows);
     $('bc-cands').innerHTML = App.cands.length ? App.cands.map((c, i) => `<button data-cand="${i}" class="w-full text-left rounded-lg border border-slate-200 hover:border-[#E39B2E] px-3 py-2"><span class="mchip" style="background:#E39B2E">${i + 1}</span> 산화 칼슘 <b class="mono">${c.m} g</b> · 물 <b class="mono">${c.w} g</b> → 최고 ${f1(c.tmax)} ℃, ${goal().thr} ℃ 이상 ${f1(c.hold)}분 <span class="text-[11px] text-slate-500">(${c.why})</span></button>`).join('')
-      : '<p class="text-sm text-rose-700">학습 자료 범위 안에서는 목표를 만족하는 배합을 찾지 못했다. 데이터를 보태거나 모델 모양을 바꿔 다시 학습시킨다.</p>';
+      : '<p class="text-sm text-rose-700">학습 자료 범위 안에서는 목표를 만족하는 배합을 찾지 못했습니다. 데이터를 보태거나 모델 모양을 바꿔 다시 학습시킵니다.</p>';
     $('bc-cands').querySelectorAll('[data-cand]').forEach(b => b.onclick = () => setPick(App.cands[Number(b.dataset.cand)], `AI 추천 ${Number(b.dataset.cand) + 1}번`));
     if (App.cands[0]) setPick(App.cands[0], 'AI 추천 1번'); else drawBC();
   };
@@ -384,7 +384,7 @@
     if (!file) return;
     try {
       const tab = await readCsv(file), g = H.guessColumns(tab), r = H.tableToSeries(tab, { cols: g, unit: g.unit });
-      if (r.series.length < 4) throw new Error('물 부은 뒤의 기록을 찾지 못했다.');
+      if (r.series.length < 4) throw new Error('물 부은 뒤의 기록을 찾지 못했습니다.');
       bcCsv = r.series;
       $('bc-csv-info').innerHTML = `📄 ${esc(file.name)} — 시간: ${esc(tab.headers[g.t])}(${UNIT_NAME[g.unit]}), 온도: ${esc(tab.headers[g.T])}, 물 부은 시각 ${Math.round(r.start / H.TIME_UNITS.s)}초, ${r.duration.toFixed(1)}분 기록${r.warn.length ? `<br><span class="text-amber-800">${r.warn.map(esc).join('<br>')}</span>` : ''}`;
     } catch (err) { bcCsv = null; $('bc-csv-info').textContent = err.message; }
@@ -397,8 +397,8 @@
     if (series.length < 4) { $('bc-vres').textContent = '온도를 4개 이상 입력해 주세요.'; return; }
     const s = H.summarize(series, g.thr), success = H.ok(g, s);
     lastVerify = { series, s, success };
-    const why = success ? '' : s.hold < g.minHold ? `목표 온도 이상 유지 시간이 ${f1(g.minHold - s.hold)}분 모자라다.` : `최고 온도가 ${g.maxT} ℃를 넘었다.`;
-    $('bc-vres').innerHTML = `재현 결과: 최고 <b class="mono">${f1(s.tmax)} ℃</b>, ${g.thr} ℃ 이상 <b class="mono">${f1(s.hold)}분</b> → <b class="${success ? 'text-emerald-700' : 'text-rose-700'}">${success ? '목표 달성' : '목표 미달'}</b> ${why}<div class="text-[11px] text-slate-500 mt-1">AI 예측과의 차이: 최고 온도 ${f1(s.tmax - pick.pred.tmax)} ℃, 유지 시간 ${f1(s.hold - pick.pred.hold)}분${success ? '' : ' · 실패했다면 다른 후보를 고르거나, 이 측정값을 학습 데이터에 보태 다시 학습시킨다.'}</div>`;
+    const why = success ? '' : s.hold < g.minHold ? `목표 온도 이상 유지 시간이 ${f1(g.minHold - s.hold)}분 모자랍니다.` : `최고 온도가 ${g.maxT} ℃를 넘었습니다.`;
+    $('bc-vres').innerHTML = `재현 결과: 최고 <b class="mono">${f1(s.tmax)} ℃</b>, ${g.thr} ℃ 이상 <b class="mono">${f1(s.hold)}분</b> → <b class="${success ? 'text-emerald-700' : 'text-rose-700'}">${success ? '목표 달성' : '목표 미달'}</b> ${why}<div class="text-[11px] text-slate-500 mt-1">AI 예측과의 차이: 최고 온도 ${f1(s.tmax - pick.pred.tmax)} ℃, 유지 시간 ${f1(s.hold - pick.pred.hold)}분${success ? '' : ' · 실패했다면 다른 후보를 고르거나, 이 측정값을 학습 데이터에 보태 다시 학습시킵니다.'}</div>`;
     drawVerify();
     try {
       await App.api('student', { action: 'run', source: 'verify', cao: pick.m, water: pick.w, series });
@@ -433,7 +433,7 @@
     const g = goal();
     const pool = H.simRows(60, g, 303).concat(App.classRows());
     const low = pool.filter(r => r.w / r.m < 2);
-    if (low.length < 8) { $('c-err').textContent = '물이 적은 조건의 데이터가 부족하다.'; return; }
+    if (low.length < 8) { $('c-err').textContent = '물이 적은 조건의 데이터가 부족합니다.'; return; }
     cModels = { biased: H.fit(low, 2), full: H.fit(pool, 3), nLow: low.length, nAll: pool.length };
     drawC();
   };
@@ -454,11 +454,11 @@
   }
   $('c-save').onclick = async () => {
     const r = document.querySelector('input[name=c-opt]:checked'), exp = $('c-exp').value.trim();
-    if (!cModels) { $('c-msg').textContent = '먼저 두 AI를 학습·비교한다.'; return; }
+    if (!cModels) { $('c-msg').textContent = '먼저 두 AI를 학습·비교합니다.'; return; }
     if (!r) { $('c-msg').textContent = '까닭을 골라 주세요.'; return; }
     if (exp.length < 20) { $('c-msg').textContent = '설명을 20자 이상 써 주세요.'; return; }
     const ok = C_OPTS[Number(r.value)].ok;
-    $('c-msg').innerHTML = ok ? '<b class="text-emerald-700">맞다.</b> 물이 적으면 반응열이 물을 100 ℃까지 데운 뒤 물을 끓여 날리는 데(기화열) 쓰여 온도가 더 오르지 않는다. 물이 많으면 같은 반응열이 더 큰 열용량에 나뉘어 최고 온도가 낮다. AI-1은 이 경우를 배운 적이 없다.' : '<b class="text-rose-700">다시 생각해 보자.</b> AI-1이 배운 데이터의 범위를 그래프에서 확인한다.';
+    $('c-msg').innerHTML = ok ? '<b class="text-emerald-700">맞습니다.</b> 물이 적으면 반응열이 물을 100 ℃까지 데운 뒤 물을 끓여 날리는 데(기화열) 쓰여 온도가 더 오르지 않습니다. 물이 많으면 같은 반응열이 더 큰 열용량에 나뉘어 최고 온도가 낮습니다. AI-1은 이 경우를 배운 적이 없습니다.' : '<b class="text-rose-700">다시 생각해 보자.</b> AI-1이 배운 데이터의 범위를 그래프에서 확인합니다.';
     try { await App.api('student', { action: 'event', step: 'c', data: { goal: App.goal, m: Number($('c-m').value), choice: C_OPTS[Number(r.value)].t, choice_ok: ok, explanation: exp } }); if (ok) await done('c'); }
     catch (e) { $('c-msg').innerHTML += ` <span class="text-rose-700">${esc(e.message)}</span>`; }
   };
@@ -477,16 +477,16 @@
       const d = await App.api('student', { action: 'report', report, ask });
       await done('f'); await App.loadState();
       if (d.question) { $('f-q').classList.remove('hidden'); $('f-q').textContent = `AI의 질문\n${d.question}`; }
-      else if (d.status === 'pending') { $('f-q').classList.remove('hidden'); $('f-q').textContent = 'AI 질문이 만들어졌다. 선생님이 확인한 뒤 보인다. 잠시 뒤 새로고침한다.'; }
-      if (d.noAi) { $('f-msg').textContent = '저장했다.' + (d.masked ? ' (개인정보로 보이는 글은 가렸다.)' : ''); return; }
-      $('f-msg').textContent = (d.status === 'pending' ? '제출했다. AI 질문은 선생님 검토 후 공개된다.' : ask ? '질문을 읽고 보고서를 고쳐 다시 낸다.' : '저장했다.') + (d.masked ? ' (개인정보로 보이는 글은 가려서 저장했다.)' : '');
+      else if (d.status === 'pending') { $('f-q').classList.remove('hidden'); $('f-q').textContent = 'AI 질문이 만들어졌습니다. 선생님이 확인한 뒤 보입니다. 잠시 뒤 새로고침합니다.'; }
+      if (d.noAi) { $('f-msg').textContent = '저장했습니다.' + (d.masked ? ' (개인정보로 보이는 글은 가렸습니다.)' : ''); return; }
+      $('f-msg').textContent = (d.status === 'pending' ? '제출했습니다. AI 질문은 선생님 검토 후 공개됩니다.' : ask ? '질문을 읽고 보고서를 고쳐 다시 냅니다.' : '저장했습니다.') + (d.masked ? ' (개인정보로 보이는 글은 가려서 저장했습니다.)' : '');
     } catch (e) { $('f-msg').textContent = e.message; }
   }
   $('f-ask').onclick = () => sendF(true);
   $('f-save').onclick = () => sendF(false);
   $('f-share').onclick = async () => {
     const text = `[조리 목표] ${H.GOALS[$('f-goal').value]?.label}\n[배합] 산화 칼슘 ${$('f-cao').value} g, 물 ${$('f-water').value} g\n[근거] ${$('f-evidence').value}\n[과학적 설명] ${$('f-science').value}`;
-    try { await App.share('report', '보고서 초안', { text: text.slice(0, 3000) }); $('f-msg').textContent = '모둠 자료실에 초안을 올렸다.'; }
+    try { await App.share('report', '보고서 초안', { text: text.slice(0, 3000) }); $('f-msg').textContent = '모둠 자료실에 초안을 올렸습니다.'; }
     catch (e) { $('f-msg').textContent = e.message; }
   };
   const RUB = { data: '배합비 근거(데이터)', verify: 'AI 결과 검증', science: '과학 개념(반응열·기화)', safety: '안전·AI 한계' };
@@ -501,15 +501,15 @@
     document.querySelectorAll('[data-ai]').forEach(el => el.classList.toggle('hidden', noAi));
     if (noAi) $('f-msg').textContent = '';
     else if (ai) $('f-msg').textContent = `오늘 남은 AI 질문 ${ai.remaining}번${ai.review ? ' · 선생님 검토 후 공개' : ''}`;
-    const QS = { pending: '<p class="mt-2 p-2 rounded bg-amber-50 text-amber-800">AI 질문을 선생님이 확인하는 중이다.</p>', rejected: '<p class="mt-2 p-2 rounded bg-slate-100 text-slate-600">선생님이 이번 AI 질문은 보내지 않았다. 수업에서 직접 이야기한다.</p>' };
+    const QS = { pending: '<p class="mt-2 p-2 rounded bg-amber-50 text-amber-800">AI 질문을 선생님이 확인하는 중입니다.</p>', rejected: '<p class="mt-2 p-2 rounded bg-slate-100 text-slate-600">선생님이 이번 AI 질문은 보내지 않았습니다. 수업에서 직접 이야기합니다.</p>' };
     $('f-hist').innerHTML = (reports || []).map((r, i) => `<details class="border border-slate-200 rounded-xl p-3 text-xs" ${i === 0 ? 'open' : ''}><summary class="cursor-pointer font-bold">${reports.length - i}번째 제출 · ${new Date(r.created_at).toLocaleString('ko-KR')}</summary>
       <p class="mt-1">배합: 산화 칼슘 ${esc(r.body.cao)} g, 물 ${esc(r.body.water)} g</p><p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body.science)}</p>
-      ${r.ai_question ? `<p class="mt-2 p-2 rounded bg-[#E4E7EE] whitespace-pre-line"><b>AI 질문</b> ${esc(r.ai_question)}</p>` : (QS[r.q_status] || '')}</details>`).join('') || '<p class="text-xs text-slate-400">아직 제출하지 않았다.</p>';
+      ${r.ai_question ? `<p class="mt-2 p-2 rounded bg-[#E4E7EE] whitespace-pre-line"><b>AI 질문</b> ${esc(r.ai_question)}</p>` : (QS[r.q_status] || '')}</details>`).join('') || '<p class="text-xs text-slate-400">아직 제출하지 않았습니다.</p>';
     if (reports?.[0] && !$('f-evidence').value) {
       const b = reports[0].body;
       $('f-cao').value = b.cao ?? ''; $('f-water').value = b.water ?? ''; $('f-evidence').value = b.evidence || ''; $('f-science').value = b.science || ''; $('f-safety').value = b.safety || ''; $('f-limits').value = b.limits || '';
       if (reports[0].ai_question) { $('f-q').classList.remove('hidden'); $('f-q').textContent = `AI의 질문\n${reports[0].ai_question}`; }
-      else if (reports[0].q_status === 'pending') { $('f-q').classList.remove('hidden'); $('f-q').textContent = 'AI 질문을 선생님이 확인하는 중이다. 잠시 뒤 새로고침한다.'; }
+      else if (reports[0].q_status === 'pending') { $('f-q').classList.remove('hidden'); $('f-q').textContent = 'AI 질문을 선생님이 확인하는 중입니다. 잠시 뒤 새로고침합니다.'; }
     }
     if (review) {
       $('f-review').classList.remove('hidden');
