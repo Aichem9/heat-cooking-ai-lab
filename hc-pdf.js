@@ -73,14 +73,14 @@
     const msg = bar.querySelector('[data-pdf-msg]'), btn = bar.querySelector('[data-pdf-go]');
     btn.disabled = true; msg.textContent = 'PDF를 만드는 중이다…';
     const sec = document.querySelector(`section[data-step="${id}"]`), s = STEP[id];
-    const w = who() || {};
+    const w = App.pdfWho?.() || who() || {};
     const head = document.createElement('div');
     head.setAttribute('data-pdf-head', '');
     head.style.cssText = 'padding:14px 18px;border-bottom:2px solid #1F2D4D;background:#fff;font-size:12px;color:#1F2D4D';
     const now = new Date();
     head.innerHTML = `<div style="font-size:16px;font-weight:800">발열 조리 설계자 — 활동 기록</div>
       <div style="margin-top:4px">${esc(s.period)} · 모듈 ${s.mods.map(m => `${m} ${esc(H.MODULES[m].name)}`).join(' → ')} · ${esc(s.title)}</div>
-      <div style="margin-top:2px;color:#475569">${w.title ? `수업: ${esc(w.title)} · ` : ''}${w.school ? `${esc(w.school)} · ` : ''}${w.no ? `학번 ${esc(w.no)} · ` : ''}내려받은 때: ${now.toLocaleString('ko-KR')}</div>`;
+      <div style="margin-top:2px;color:#475569">${w.title ? `수업: ${esc(w.title)} · ` : ''}${w.school ? `${esc(w.school)} · ` : ''}${w.no ? `학번 ${esc(w.no)} · ` : ''}${w.label ? `이름표: ${esc(w.label)} · ` : ''}내려받은 때: ${now.toLocaleString('ko-KR')}</div>`;
     sec.prepend(head);
     const oldW = sec.style.width, oldMax = sec.style.maxWidth;
     sec.style.width = '800px'; sec.style.maxWidth = '800px';   // A4 폭에서 글자가 읽히도록 찍는 동안만 좁힌다
@@ -110,7 +110,8 @@
         pdf.setFontSize(8); pdf.setTextColor(120);
         pdf.text(`${p + 1} / ${pages}`, 210 - M, 297 - 6, { align: 'right' });
       }
-      const name = `발열조리설계자_${safeName(s.period)}_${safeName(s.title)}${w.no ? '_' + safeName(w.no) : ''}.pdf`;
+      const tag = w.no || w.label;
+      const name = `발열조리설계자_${safeName(s.period)}_${safeName(s.title)}${tag ? '_' + safeName(tag) : ''}.pdf`;
       pdf.save(name);
       msg.textContent = `${auto ? '활동을 마쳐 PDF를 자동으로 내려받았다' : '내려받았다'}: ${name}`;
     } catch (e) {

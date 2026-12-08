@@ -64,6 +64,29 @@
         <button class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold">계정 만들기</button>
         <p id="r-msg" class="text-xs text-rose-700"></p>
       </form>
+
+      <!-- 계정 없이: 익명 모드 수업 링크 -->
+      <section id="anon-card" class="card p-6 space-y-3 md:col-span-2 border-2 !border-emerald-600/40">
+        <div class="flex flex-wrap items-center gap-2"><h2 class="text-lg font-bold">계정 없이 익명 모드로 수업하기</h2><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">학번·서버 저장·AI 없음</span></div>
+        <p class="text-xs text-slate-600 leading-relaxed">학생은 학교·학번 없이 링크(QR)로 바로 들어온다. 활동 기록은 학생 기기 브라우저에만 남고 서버나 AI로 보내지 않는다. 각 활동을 마치면 PDF가 자동으로 저장되므로, 그 PDF를 클래스룸 등으로 제출받아 평가에 쓴다. 교사 화면(진도표·대기열·모둠)은 쓸 수 없다. 교과 학습 자료이므로 학교운영위원회 심의는 학교 절차에 따라 받는다.</p>
+        <div id="an-steps" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="text-xs font-bold text-slate-600">조리 목표</span>
+          <select id="an-goal" class="px-2 py-1.5 rounded-lg border border-slate-300 text-sm"></select>
+        </div>
+        <div class="flex flex-wrap items-start gap-4">
+          <div id="an-qr" class="shrink-0 bg-white p-1 rounded-lg border border-slate-200"></div>
+          <div class="space-y-2 min-w-0 flex-1 text-xs">
+            <div class="font-bold text-slate-500">학생 접속 주소</div>
+            <div id="an-link" class="mono bg-slate-100 px-2 py-1 rounded-lg break-all"></div>
+            <div class="flex flex-wrap gap-2">
+              <button id="an-copy" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">주소 복사</button>
+              <a id="an-open" target="_blank" class="px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-800 font-bold">학생 화면 열어 보기</a>
+            </div>
+            <p class="text-slate-500">공용 기기라면 학생에게 마친 뒤 화면 위 '이 기기 기록 지우기'를 누르게 한다. PDF 이름표 칸은 비워도 되고, 학교에서 정한 방식(예: 반·번호)을 써도 된다. 이 값도 기기 밖으로 나가지 않는다.</p>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- ===== 계정 홈: API 키 1회 등록 + 수업 목록 ===== -->
@@ -120,6 +143,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <button id="d-img" class="px-3 py-1.5 rounded-lg bg-[#1F2D4D] text-white text-xs font-bold">QR·수업 코드 이미지 저장</button>
             <a id="d-demo" target="_blank" class="px-3 py-1.5 rounded-lg bg-fuchsia-600 text-white text-xs font-bold">이 수업 설정으로 학생 화면 체험</a>
+            <button id="d-anon" class="px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-800 text-xs font-bold" title="학번 없이, 서버 저장 없이 같은 모듈 조합으로 수업하는 주소">익명 모드 주소 복사</button>
             <span id="d-img-msg" class="text-[11px] text-slate-500"></span>
           </div>
         </div>
@@ -546,6 +570,26 @@
   $('auto').onchange = (e) => { clearInterval(timer); if (e.target.checked) timer = setInterval(() => data && load(), 30000); };
   $('refresh').onclick = () => load();
   $('filter').addEventListener('input', () => data && render());
+  // ---------- 익명 모드 링크 ----------
+  const anonLink = (steps, goal) => `${location.origin}/?anon=1&steps=${steps.join(',')}&goal=${goal}`;
+  function renderAnon() {
+    $('an-steps').innerHTML = H.STEPS.map(s => { const c = H.MODULES[s.mods[0]]; return `<label class="flex items-start gap-2 rounded-xl border-2 p-2 cursor-pointer text-xs" style="border-color:${c.color}33;background:${c.light}"><input type="checkbox" data-an="${s.id}" checked class="mt-0.5"><span><b>${s.period}</b> · ${s.mods.join('→')} · ${s.title}</span></label>`; }).join('');
+    $('an-goal').innerHTML = Object.values(H.GOALS).map(g => `<option value="${g.id}">${g.label} — ${g.text}</option>`).join('');
+    const upd = () => {
+      const steps = [...document.querySelectorAll('[data-an]:checked')].map(x => x.dataset.an);
+      const link = steps.length ? anonLink(steps, $('an-goal').value) : '';
+      $('an-link').textContent = link || '단계를 하나 이상 고른다.';
+      $('an-open').href = link || '#';
+      $('an-qr').innerHTML = '';
+      if (link && window.QRCode) new QRCode($('an-qr'), { text: link, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+    };
+    document.querySelectorAll('[data-an]').forEach(x => x.onchange = upd);
+    $('an-goal').onchange = upd;
+    $('an-copy').onclick = async () => { try { await navigator.clipboard.writeText($('an-link').textContent); $('an-copy').textContent = '복사됨'; setTimeout(() => { $('an-copy').textContent = '주소 복사'; }, 1500); } catch (_) {} };
+    upd();
+  }
+  renderAnon();
+  $('d-anon').onclick = async () => { try { await navigator.clipboard.writeText(anonLink(data.cls.steps, data.cls.goal)); $('d-anon').textContent = '복사됨 — 학번·저장 없는 주소'; setTimeout(() => { $('d-anon').textContent = '익명 모드 주소 복사'; }, 2000); } catch (_) {} };
   $('d-copy').onclick = async () => { try { await navigator.clipboard.writeText(studentLink()); $('d-copy').textContent = '복사됨'; setTimeout(() => { $('d-copy').textContent = '복사'; }, 1500); } catch (_) {} };
   $('d-rename').onclick = () => { const t = prompt('새 수업 이름', data.cls.title); if (t) settings({ title: t }, '수업 이름을 바꿨다.'); };
   $('del-stu').onclick = async () => {

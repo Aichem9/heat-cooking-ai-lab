@@ -4,8 +4,11 @@
   const LS_T = 'hclab_token', LS_S = 'hclab_who', LS_SCH = 'hclab_school';
   const qs = new URLSearchParams(location.search);
   const DEMO = qs.get('demo') === '1';
-  let token = DEMO ? null : localStorage.getItem(LS_T), who = null;
-  try { who = DEMO ? null : JSON.parse(localStorage.getItem(LS_S) || 'null'); } catch (_) {}
+  // 익명 모드: 학교·학번을 받지 않고, 서버·AI로 아무것도 보내지 않는다. 기록은 이 기기 브라우저(localStorage)에만 남는다.
+  const ANON = !DEMO && qs.get('anon') === '1';
+  const LOCAL = DEMO || ANON;
+  let token = LOCAL ? null : localStorage.getItem(LS_T), who = null;
+  try { who = LOCAL ? null : JSON.parse(localStorage.getItem(LS_S) || 'null'); } catch (_) {}
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (t) => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -25,18 +28,35 @@
     progress: {}, runs: [], reports: [], posts: [], seq: 1,
     steps: (qs.get('steps') || '').split(',').filter(x => H.STEP_IDS.includes(x)),
     goal: H.GOALS[qs.get('goal')] ? qs.get('goal') : 'ramen',
-    mode: qs.get('mode') === 'group' ? 'group' : 'individual',
-    ai: qs.get('ai') !== '0'                   // ai=0: API 키가 없는 수업을 미리 보기
+    mode: !ANON && qs.get('mode') === 'group' ? 'group' : 'individual',
+    ai: !ANON && qs.get('ai') !== '0'          // ai=0: API 키가 없는 수업을 미리 보기 / 익명 모드는 늘 AI 없음
   };
   if (!demo.steps.length) demo.steps = H.STEP_IDS.slice();
+  const ANON_KEY = `hclab_anon_${demo.steps.join(',')}_${demo.goal}`, ANON_LABEL = 'hclab_anon_label';
+  function anonLoad() {
+    try { const d = JSON.parse(localStorage.getItem(ANON_KEY) || 'null'); if (d) Object.assign(demo, { progress: d.progress || {}, runs: d.runs || [], reports: d.reports || [], seq: d.seq || 1 }); } catch (_) {}
+  }
+  function anonSave() {
+    try { localStorage.setItem(ANON_KEY, JSON.stringify({ progress: demo.progress, runs: demo.runs, reports: demo.reports, seq: demo.seq })); }
+    catch (_) { /* 저장 공간이 모자라도 활동은 계속한다 */ }
+  }
+  function anonClear() {
+    Object.keys(localStorage).filter(k => k.startsWith('hclab_anon_')).forEach(k => localStorage.removeItem(k));
+  }
+  if (ANON) anonLoad();
   if (DEMO) {                                   // 다른 조가 저장한 것처럼 보이는 예시 측정값
     [[10, 20], [10, 50], [15, 30], [15, 60], [20, 40], [20, 80], [25, 50], [25, 120], [30, 60], [35, 150]].forEach(([m, w], i) => demo.runs.push({ id: i + 1, source: i % 2 ? 'sim' : 'real', cao_g: m, water_g: w, series: H.simulate(m, w, { seed: 50 + i }), mine: false, mygroup: i < 2, created_at: new Date().toISOString() }));
   }
   async function demoApi(path, b) {
-    await new Promise(r => setTimeout(r, 120));
+    const r = await demoCore(path, b);
+    if (ANON && ['progress', 'run', 'event', 'report'].includes(b.action)) anonSave();
+    return r;
+  }
+  async function demoCore(path, b) {
+    await new Promise(r => setTimeout(r, ANON ? 30 : 120));
     const now = new Date().toISOString();
     switch (b.action) {
-      case 'state': return { title: '교사 체험 모드', steps: demo.steps, goal: demo.goal, progress: Object.entries(demo.progress).map(([step, status]) => ({ step, status })), reports: demo.reports, review: null, group: demo.mode === 'group' ? { id: 1, name: '체험 모둠' } : null, work: { mode: demo.mode, lock: false, groups: [{ id: 1, name: '체험 모둠', n: 1 }] }, ai: { ready: demo.ai, enabled: demo.ai, review: false, remaining: 99, limit: 99 } };
+      case 'state': return { title: ANON ? '익명 모드' : '교사 체험 모드', steps: demo.steps, goal: demo.goal, progress: Object.entries(demo.progress).map(([step, status]) => ({ step, status })), reports: demo.reports, review: null, group: demo.mode === 'group' ? { id: 1, name: '체험 모둠' } : null, work: { mode: demo.mode, lock: false, groups: [{ id: 1, name: '체험 모둠', n: 1 }] }, ai: { ready: demo.ai, enabled: demo.ai, review: false, remaining: 99, limit: 99 } };
       case 'progress': if (demo.progress[b.step] !== 'done') demo.progress[b.step] = b.status; return { ok: true };
       case 'run': demo.runs.push({ id: 100 + demo.seq++, source: b.source, cao_g: b.cao, water_g: b.water, series: b.series, mine: true, mygroup: true, created_at: now }); return { id: demo.seq };
       case 'runs': return { runs: demo.runs };
@@ -53,9 +73,10 @@
     }
     return {};
   }
-  App.demo = DEMO;
+  App.demo = DEMO; App.anon = ANON;
+  App.pdfWho = () => ANON ? { title: '익명 모드', label: localStorage.getItem(ANON_LABEL) || '' } : null;
   App.api = (path, body) => {
-    if (DEMO) return demoApi(path, body);
+    if (LOCAL) return demoApi(path, body);
     if (!token) return Promise.reject(new Error('수업 코드로 들어와야 저장됩니다.'));
     return api(path, body);
   };
@@ -65,6 +86,15 @@
     const bar = document.createElement('div');
     bar.id = 'pv-bar';
     bar.className = 'bg-amber-50 border-b border-amber-200 text-amber-900 text-[12px]';
+    if (ANON) {
+      bar.className = 'bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-[12px]';
+      bar.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <b>🔒 익명 모드</b><span>학교·학번을 받지 않는다. 활동 기록은 이 기기 브라우저에만 남고, 서버나 AI로 보내지 않는다. 각 활동을 마치면 PDF가 저장되니 선생님께 제출한다.</span>
+        <span class="text-emerald-700">여럿이 쓰는 기기면 마친 뒤 위쪽 '이 기기 기록 지우기'를 누른다.</span>
+        <a href="privacy.html#anon" target="_blank" class="ml-auto underline font-bold">개인정보 처리 안내</a></div>`;
+      document.querySelector('header').after(bar);
+      return;
+    }
     bar.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
       <b>🔒 개인정보는 입력하지 않는다.</b><span>이름, 전화번호, 주소, 사진, 친구 이야기는 쓰지 않는다. 전화번호·이메일처럼 보이는 글은 자동으로 가려진다.</span>
       <span id="pv-ai" class="text-amber-700">AI에는 학교·학번 없이 글만 전달된다.</span>
@@ -112,7 +142,7 @@
         <p id="pl-err" class="text-xs text-rose-700 min-h-[1rem]"></p>
         <button class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold">들어가기</button>
         <div class="flex items-center justify-between text-[11px] text-slate-500">
-          <a href="?demo=1" class="underline">동의하지 않고 체험 모드로 둘러보기</a>
+          <span class="space-x-3"><a href="?demo=1" class="underline">동의하지 않고 체험 모드로 둘러보기</a><a href="?anon=1" class="underline" title="학번 없이 이 기기에만 저장">익명 모드</a></span>
           <a href="teacher.html" class="underline">선생님 화면</a>
         </div>
       </form>`;
@@ -245,7 +275,11 @@
       const u = document.createElement('div');
       u.id = 'pl-user';
       u.className = 'mt-2 flex flex-wrap items-center gap-2 text-xs';
-      u.innerHTML = DEMO
+      u.innerHTML = ANON
+        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-400/25 border border-emerald-300/50 text-emerald-50 font-bold">🔒 익명 모드 · 이 기기에만 저장</span>
+           <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/20">PDF 이름표<input id="an-label" maxlength="30" placeholder="선생님이 정한 대로(선택)" class="w-40 bg-transparent border-b border-white/40 text-white placeholder:text-white/50 outline-none"></label>
+           <button id="an-clear" class="ml-auto px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20">이 기기 기록 지우기</button>`
+        : DEMO
         ? `<span class="px-2.5 py-1 rounded-full bg-fuchsia-400/25 border border-fuchsia-300/50 text-fuchsia-100 font-bold">교사 체험 모드 · 아무것도 저장되지 않는다</span>
            <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/20">학급 데이터 10개는 예시 · AI 질문은 예시 문장</span>
            <a href="${location.pathname}" class="ml-auto px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20">체험 끝내기</a>`
@@ -254,11 +288,19 @@
            <button id="pl-out" class="ml-auto px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20">나가기</button>`;
       $('head-box').appendChild(u);
       $('pl-out') && ($('pl-out').onclick = () => logout());
+      if (ANON) {
+        $('an-label').value = localStorage.getItem(ANON_LABEL) || '';
+        $('an-label').onchange = () => { const v = $('an-label').value.trim().slice(0, 30); v ? localStorage.setItem(ANON_LABEL, v) : localStorage.removeItem(ANON_LABEL); };
+        $('an-clear').onclick = () => {
+          if (!confirm('이 기기에 남은 활동 기록과 이름표를 모두 지운다. 내려받은 PDF는 지워지지 않는다. 지울까?')) return;
+          anonClear(); localStorage.removeItem(ANON_LABEL); location.reload();
+        };
+      }
     }
     try { await App.loadState(); await App.loadRuns(); } catch (e) { console.warn(e); }
     App.render();
   }
 
   privacyBar();
-  if (DEMO || (token && who)) onIn(); else buildOverlay();
+  if (LOCAL || (token && who)) onIn(); else buildOverlay();
 })();

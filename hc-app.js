@@ -497,6 +497,7 @@
     $('f-ask').classList.toggle('hidden', noAi);
     $('f-save').textContent = noAi ? '보고서 제출(저장)' : '저장만 하기';
     $('f-noai').classList.toggle('hidden', !noAi);
+    if (App.anon) $('f-noai').textContent = '🔒 익명 모드: 보고서는 이 기기에만 저장되고 서버나 AI로 보내지 않는다. 제출하면 저장되는 PDF를 선생님께 낸다.';
     if (noAi) $('f-msg').textContent = '';
     else if (ai) $('f-msg').textContent = `오늘 남은 AI 질문 ${ai.remaining}번${ai.review ? ' · 선생님 검토 후 공개' : ''}`;
     const QS = { pending: '<p class="mt-2 p-2 rounded bg-amber-50 text-amber-800">AI 질문을 선생님이 확인하는 중이다.</p>', rejected: '<p class="mt-2 p-2 rounded bg-slate-100 text-slate-600">선생님이 이번 AI 질문은 보내지 않았다. 수업에서 직접 이야기한다.</p>' };
