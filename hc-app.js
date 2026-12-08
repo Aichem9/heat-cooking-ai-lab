@@ -99,11 +99,14 @@
     if (!cur || !App.steps.includes(cur)) { if (first) go(first); } else go(cur);
   };
   async function done(id) {
+    const first = App.progress[id] !== 'done';   // 처음 마칠 때만 PDF를 자동으로 내려받는다
     App.progress[id] = 'done';
     try { await App.api('student', { action: 'progress', step: id, status: 'done' }); } catch (_) {}
     renderNav();
+    if (first) App.onStepDone?.(id);
   }
   App.done = done;
+  App.go = (id) => go(id);
 
   // ================= E 진단 =================
   const EQ = {

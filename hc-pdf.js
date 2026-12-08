@@ -30,16 +30,24 @@
       bar.setAttribute('data-pdf-skip', '');
       bar.className = 'hidden border-t border-emerald-200 bg-emerald-50 px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs';
       bar.innerHTML = `<span class="font-bold text-emerald-800">✓ 이 활동을 마쳤다.</span><span class="text-emerald-700">내 활동 기록을 PDF로 받아 둘 수 있다.</span>
-        <button type="button" data-pdf-go class="ml-auto px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">📄 활동 기록 PDF 받기</button>
+        <button type="button" data-pdf-go class="ml-auto px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-800 bg-white font-bold">📄 활동 기록 PDF 다시 받기</button>
+        <button type="button" data-next class="hidden px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold"></button>
         <span data-pdf-msg class="w-full text-emerald-800"></span>`;
       bar.querySelector('[data-pdf-go]').onclick = () => download(id, bar);
+      bar.querySelector('[data-next]').onclick = () => { const n = nextOf(id); if (n) App.go(n); };
       sec.appendChild(bar);
     });
   }
+  // 이 수업에서 다음에 할 활동(교사가 고른 모듈 조합 순서)
+  function nextOf(id) { const i = App.steps.indexOf(id); return i >= 0 ? App.steps[i + 1] || null : null; }
   function refresh() {
     document.querySelectorAll('section[data-step]').forEach(sec => {
-      const bar = sec.querySelector('[data-pdf-bar]');
-      if (bar) bar.classList.toggle('hidden', App.progress?.[sec.dataset.step] !== 'done');
+      const id = sec.dataset.step, bar = sec.querySelector('[data-pdf-bar]');
+      if (!bar) return;
+      bar.classList.toggle('hidden', App.progress?.[id] !== 'done');
+      const n = nextOf(id), nb = bar.querySelector('[data-next]');
+      nb.classList.toggle('hidden', !n);
+      if (n) nb.textContent = `다음 활동: ${STEP[n].period} ${STEP[n].title} →`;
     });
   }
 
@@ -61,7 +69,7 @@
     return () => undo.reverse().forEach(f => f());
   }
 
-  async function download(id, bar) {
+  async function download(id, bar, auto = false) {
     const msg = bar.querySelector('[data-pdf-msg]'), btn = bar.querySelector('[data-pdf-go]');
     btn.disabled = true; msg.textContent = 'PDF를 만드는 중이다…';
     const sec = document.querySelector(`section[data-step="${id}"]`), s = STEP[id];
@@ -104,7 +112,7 @@
       }
       const name = `발열조리설계자_${safeName(s.period)}_${safeName(s.title)}${w.no ? '_' + safeName(w.no) : ''}.pdf`;
       pdf.save(name);
-      msg.textContent = `내려받았다: ${name}`;
+      msg.textContent = `${auto ? '활동을 마쳐 PDF를 자동으로 내려받았다' : '내려받았다'}: ${name}`;
     } catch (e) {
       console.error(e);
       msg.textContent = e.message || 'PDF를 만들지 못했다.';
@@ -114,6 +122,12 @@
   }
 
   addBars();
+  // 활동을 처음 마치면 PDF를 바로 내려받는다(AI 사용 여부와 상관없이 브라우저 안에서 만든다)
+  App.onStepDone = (id) => {
+    refresh();
+    const bar = document.querySelector(`section[data-step="${id}"] [data-pdf-bar]`);
+    if (bar) setTimeout(() => download(id, bar, true), 300);   // 결과 문구가 화면에 그려진 뒤 찍는다
+  };
   App.pdfRefresh = refresh; // hc-app.js의 renderNav가 단계 상태를 그릴 때마다 부른다
   refresh();
   App.pdfStep = (id) => download(id, document.querySelector(`section[data-step="${id}"] [data-pdf-bar]`));
