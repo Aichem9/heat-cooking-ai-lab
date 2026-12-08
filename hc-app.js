@@ -70,6 +70,7 @@
     $('steps-nav').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
     $('goal-label').textContent = goal().label;
     $('goal-text').textContent = goal().text;
+    App.pdfRefresh?.();
   }
   function go(id) {
     if (!App.steps.includes(id)) return;
@@ -459,6 +460,7 @@
       await done('f'); await App.loadState();
       if (d.question) { $('f-q').classList.remove('hidden'); $('f-q').textContent = `AI의 질문\n${d.question}`; }
       else if (d.status === 'pending') { $('f-q').classList.remove('hidden'); $('f-q').textContent = 'AI 질문이 만들어졌다. 선생님이 확인한 뒤 보인다. 잠시 뒤 새로고침한다.'; }
+      if (d.noAi) { $('f-msg').textContent = '저장했다. 이 수업은 AI를 쓰지 않아 보고서를 어떤 AI에도 보내지 않았다.' + (d.masked ? ' (개인정보로 보이는 글은 가려서 저장했다.)' : ''); return; }
       $('f-msg').textContent = (d.status === 'pending' ? '제출했다. AI 질문은 선생님 검토 후 공개된다.' : ask ? '질문을 읽고 보고서를 고쳐 다시 낸다.' : '저장했다.') + (d.masked ? ' (개인정보로 보이는 글은 가려서 저장했다.)' : '');
     } catch (e) { $('f-msg').textContent = e.message; }
   }
@@ -471,8 +473,13 @@
   };
   const RUB = { data: '배합비 근거(데이터)', verify: 'AI 결과 검증', science: '과학 개념(반응열·기화)', safety: '안전·AI 한계' };
   App.renderReports = (reports, review, ai) => {
+    const noAi = Boolean(ai && !ai.ready);
+    App.setAiMode?.(!noAi);
     $('f-ask').disabled = !ai?.ready;
-    if (ai && !ai.ready) $('f-msg').textContent = ai.enabled === false ? '선생님이 이 수업의 AI 질문을 꺼 두었다. 저장만 할 수 있다.' : '선생님이 AI를 켜면 질문을 받을 수 있다.';
+    $('f-ask').classList.toggle('hidden', noAi);
+    $('f-save').textContent = noAi ? '보고서 제출(저장)' : '저장만 하기';
+    $('f-noai').classList.toggle('hidden', !noAi);
+    if (noAi) $('f-msg').textContent = '';
     else if (ai) $('f-msg').textContent = `오늘 남은 AI 질문 ${ai.remaining}번${ai.review ? ' · 선생님 검토 후 공개' : ''}`;
     const QS = { pending: '<p class="mt-2 p-2 rounded bg-amber-50 text-amber-800">AI 질문을 선생님이 확인하는 중이다.</p>', rejected: '<p class="mt-2 p-2 rounded bg-slate-100 text-slate-600">선생님이 이번 AI 질문은 보내지 않았다. 수업에서 직접 이야기한다.</p>' };
     $('f-hist').innerHTML = (reports || []).map((r, i) => `<details class="border border-slate-200 rounded-xl p-3 text-xs" ${i === 0 ? 'open' : ''}><summary class="cursor-pointer font-bold">${reports.length - i}번째 제출 · ${new Date(r.created_at).toLocaleString('ko-KR')}</summary>

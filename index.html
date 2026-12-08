@@ -240,6 +240,7 @@
           <label class="block text-xs font-bold text-slate-600">안전 수칙<textarea id="f-safety" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
           <label class="block text-xs font-bold text-slate-600">AI 결과의 한계<textarea id="f-limits" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
           <div class="flex flex-wrap items-center gap-2">
+            <p id="f-noai" class="hidden w-full rounded-lg bg-slate-100 text-slate-700 text-xs p-2">🔒 이 수업은 AI(LLM)를 쓰지 않는다. 보고서는 선생님에게만 저장되고 어떤 AI에도 보내지지 않는다. 선생님이 직접 읽고 피드백한다.</p>
             <button id="f-ask" class="px-4 py-2 rounded-xl text-white font-bold disabled:opacity-40" style="background:#1F2D4D">제출하고 AI 질문 받기</button>
             <button id="f-save" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold">저장만 하기</button>
             <button id="f-share" data-share class="hidden px-3 py-2 rounded-xl border border-[#1F2D4D] text-[#1F2D4D] text-xs font-bold">👥 초안을 모둠에 공유</button>
@@ -261,5 +262,6 @@
   <script src="hc-guide.js"></script>
   <script src="hc-app.js"></script>
   <script src="hc-online.js"></script>
+  <script src="hc-pdf.js"></script>
 </body>
 </html>

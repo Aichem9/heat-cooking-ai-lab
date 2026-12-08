@@ -343,7 +343,7 @@
     try { data = await call('data'); render(full); } catch (e) { $('s-msg').textContent = e.message; }
   }
   function studentLink() { return `${location.origin}/?code=${data.cls.code}`; }
-  function demoLink() { const c = data.cls; return `./?demo=1&steps=${c.steps.join(',')}&goal=${c.goal}&mode=${c.workMode}`; }
+  function demoLink() { const c = data.cls; return `./?demo=1&steps=${c.steps.join(',')}&goal=${c.goal}&mode=${c.workMode}&ai=${c.ai.enabled && c.ai.hasKey ? 1 : 0}`; }
 
   function renderHead() {
     const c = data.cls;

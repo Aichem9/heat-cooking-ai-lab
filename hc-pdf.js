@@ -1,0 +1,120 @@
+// 발열 조리 설계자 — 모듈 활동을 마치면 그 활동 화면을 PDF로 내려받기
+// 화면에 보이는 활동(입력값, 그래프, 결과)을 그대로 그림으로 찍어 A4 PDF로 묶는다. 한글 글꼴을 따로 넣지 않아도 된다.
+(function () {
+  const App = window.HCApp, H = window.HC;
+  const STEP = Object.fromEntries(H.STEPS.map(s => [s.id, s]));
+  let libs = null;
+
+  function loadScript(src) {
+    return new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = () => no(new Error('PDF 도구를 불러오지 못했다. 인터넷 연결을 확인한다.'));
+      document.head.appendChild(s);
+    });
+  }
+  function loadLibs() {
+    if (!libs) libs = Promise.all([loadScript('vendor/html2canvas.min.js'), loadScript('vendor/jspdf.umd.min.js')]);
+    return libs;
+  }
+  const who = () => { try { return JSON.parse(localStorage.getItem('hclab_who') || 'null'); } catch (_) { return null; } };
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const safeName = (s) => String(s).replace(/[\\/:*?"<>|#&'()]/g, '').replace(/\s+/g, '_').slice(0, 60);
+
+  // 각 단계 화면 아래에 '활동 기록 PDF 받기' 줄을 붙인다(그 단계를 마쳤을 때만 보임)
+  function addBars() {
+    document.querySelectorAll('section[data-step]').forEach(sec => {
+      if (sec.querySelector('[data-pdf-bar]')) return;
+      const id = sec.dataset.step;
+      const bar = document.createElement('div');
+      bar.setAttribute('data-pdf-bar', '');
+      bar.setAttribute('data-pdf-skip', '');
+      bar.className = 'hidden border-t border-emerald-200 bg-emerald-50 px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs';
+      bar.innerHTML = `<span class="font-bold text-emerald-800">✓ 이 활동을 마쳤다.</span><span class="text-emerald-700">내 활동 기록을 PDF로 받아 둘 수 있다.</span>
+        <button type="button" data-pdf-go class="ml-auto px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">📄 활동 기록 PDF 받기</button>
+        <span data-pdf-msg class="w-full text-emerald-800"></span>`;
+      bar.querySelector('[data-pdf-go]').onclick = () => download(id, bar);
+      sec.appendChild(bar);
+    });
+  }
+  function refresh() {
+    document.querySelectorAll('section[data-step]').forEach(sec => {
+      const bar = sec.querySelector('[data-pdf-bar]');
+      if (bar) bar.classList.toggle('hidden', App.progress?.[sec.dataset.step] !== 'done');
+    });
+  }
+
+  // html2canvas는 textarea 줄바꿈과 select 글자를 제대로 못 그린다 → 찍는 동안만 같은 내용의 글 상자로 바꿔 끼운다
+  function swapFields(sec) {
+    const undo = [];
+    const box = (el, text, extra = '') => {
+      const cs = getComputedStyle(el), d = document.createElement('div');
+      d.textContent = text;
+      d.style.cssText = `white-space:pre-wrap;word-break:break-word;border:${cs.border};border-radius:${cs.borderRadius};padding:${cs.padding};font-size:${cs.fontSize};font-family:${cs.fontFamily};font-weight:400;line-height:1.5;background:#fff;color:#111;margin-top:${cs.marginTop};min-height:${el.tagName === 'TEXTAREA' ? '2.2em' : 'auto'};${extra}`;
+      el.after(d); el.style.display = 'none';
+      undo.push(() => { d.remove(); el.style.display = ''; });
+    };
+    sec.querySelectorAll('textarea').forEach(t => { if (t.offsetParent !== null) box(t, t.value || ' '); });
+    sec.querySelectorAll('select').forEach(x => { if (x.offsetParent !== null) box(x, x.selectedOptions[0]?.textContent || ''); });
+    sec.querySelectorAll('details').forEach(d => {
+      if (d.querySelector('#f-hist') || d.closest('#f-hist')) { const o = d.open; d.open = true; undo.push(() => { d.open = o; }); }
+    });
+    return () => undo.reverse().forEach(f => f());
+  }
+
+  async function download(id, bar) {
+    const msg = bar.querySelector('[data-pdf-msg]'), btn = bar.querySelector('[data-pdf-go]');
+    btn.disabled = true; msg.textContent = 'PDF를 만드는 중이다…';
+    const sec = document.querySelector(`section[data-step="${id}"]`), s = STEP[id];
+    const w = who() || {};
+    const head = document.createElement('div');
+    head.setAttribute('data-pdf-head', '');
+    head.style.cssText = 'padding:14px 18px;border-bottom:2px solid #1F2D4D;background:#fff;font-size:12px;color:#1F2D4D';
+    const now = new Date();
+    head.innerHTML = `<div style="font-size:16px;font-weight:800">발열 조리 설계자 — 활동 기록</div>
+      <div style="margin-top:4px">${esc(s.period)} · 모듈 ${s.mods.map(m => `${m} ${esc(H.MODULES[m].name)}`).join(' → ')} · ${esc(s.title)}</div>
+      <div style="margin-top:2px;color:#475569">${w.title ? `수업: ${esc(w.title)} · ` : ''}${w.school ? `${esc(w.school)} · ` : ''}${w.no ? `학번 ${esc(w.no)} · ` : ''}내려받은 때: ${now.toLocaleString('ko-KR')}</div>`;
+    sec.prepend(head);
+    const oldW = sec.style.width, oldMax = sec.style.maxWidth;
+    sec.style.width = '800px'; sec.style.maxWidth = '800px';   // A4 폭에서 글자가 읽히도록 찍는 동안만 좁힌다
+    const restore0 = swapFields(sec);
+    const restore = () => { restore0(); sec.style.width = oldW; sec.style.maxWidth = oldMax; };
+    try {
+      await loadLibs();
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const canvas = await window.html2canvas(sec, {
+        scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false,
+        ignoreElements: el => el.hasAttribute && (el.hasAttribute('data-pdf-skip') || el.id === 'a-guide')
+      });
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const M = 10, PW = 210 - 2 * M, PH = 297 - 2 * M - 6;
+      const pxPerMm = canvas.width / PW, sliceH = Math.floor(PH * pxPerMm);
+      const pages = Math.max(1, Math.ceil(canvas.height / sliceH));
+      for (let p = 0; p < pages; p++) {
+        const h = Math.min(sliceH, canvas.height - p * sliceH);
+        const c = document.createElement('canvas');
+        c.width = canvas.width; c.height = h;
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, h);
+        g.drawImage(canvas, 0, p * sliceH, canvas.width, h, 0, 0, canvas.width, h);
+        if (p) pdf.addPage();
+        pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', M, M, PW, h / pxPerMm);
+        pdf.setFontSize(8); pdf.setTextColor(120);
+        pdf.text(`${p + 1} / ${pages}`, 210 - M, 297 - 6, { align: 'right' });
+      }
+      const name = `발열조리설계자_${safeName(s.period)}_${safeName(s.title)}${w.no ? '_' + safeName(w.no) : ''}.pdf`;
+      pdf.save(name);
+      msg.textContent = `내려받았다: ${name}`;
+    } catch (e) {
+      console.error(e);
+      msg.textContent = e.message || 'PDF를 만들지 못했다.';
+    } finally {
+      head.remove(); restore(); btn.disabled = false;
+    }
+  }
+
+  addBars();
+  App.pdfRefresh = refresh; // hc-app.js의 renderNav가 단계 상태를 그릴 때마다 부른다
+  refresh();
+  App.pdfStep = (id) => download(id, document.querySelector(`section[data-step="${id}"] [data-pdf-bar]`));
+})();

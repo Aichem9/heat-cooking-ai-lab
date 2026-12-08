@@ -25,7 +25,8 @@
     progress: {}, runs: [], reports: [], posts: [], seq: 1,
     steps: (qs.get('steps') || '').split(',').filter(x => H.STEP_IDS.includes(x)),
     goal: H.GOALS[qs.get('goal')] ? qs.get('goal') : 'ramen',
-    mode: qs.get('mode') === 'group' ? 'group' : 'individual'
+    mode: qs.get('mode') === 'group' ? 'group' : 'individual',
+    ai: qs.get('ai') !== '0'                   // ai=0: API 키가 없는 수업을 미리 보기
   };
   if (!demo.steps.length) demo.steps = H.STEP_IDS.slice();
   if (DEMO) {                                   // 다른 조가 저장한 것처럼 보이는 예시 측정값
@@ -35,15 +36,15 @@
     await new Promise(r => setTimeout(r, 120));
     const now = new Date().toISOString();
     switch (b.action) {
-      case 'state': return { title: '교사 체험 모드', steps: demo.steps, goal: demo.goal, progress: Object.entries(demo.progress).map(([step, status]) => ({ step, status })), reports: demo.reports, review: null, group: demo.mode === 'group' ? { id: 1, name: '체험 모둠' } : null, work: { mode: demo.mode, lock: false, groups: [{ id: 1, name: '체험 모둠', n: 1 }] }, ai: { ready: true, enabled: true, review: false, remaining: 99, limit: 99 } };
+      case 'state': return { title: '교사 체험 모드', steps: demo.steps, goal: demo.goal, progress: Object.entries(demo.progress).map(([step, status]) => ({ step, status })), reports: demo.reports, review: null, group: demo.mode === 'group' ? { id: 1, name: '체험 모둠' } : null, work: { mode: demo.mode, lock: false, groups: [{ id: 1, name: '체험 모둠', n: 1 }] }, ai: { ready: demo.ai, enabled: demo.ai, review: false, remaining: 99, limit: 99 } };
       case 'progress': if (demo.progress[b.step] !== 'done') demo.progress[b.step] = b.status; return { ok: true };
       case 'run': demo.runs.push({ id: 100 + demo.seq++, source: b.source, cao_g: b.cao, water_g: b.water, series: b.series, mine: true, mygroup: true, created_at: now }); return { id: demo.seq };
       case 'runs': return { runs: demo.runs };
       case 'event': return { id: demo.seq++ };
       case 'report': {
-        const q = b.ask ? '[체험 모드 예시 질문] 근거를 잘 정리했다. 그런데 물을 지금보다 두 배로 넣으면 최고 온도와 유지 시간은 어떻게 달라질까? 그 까닭을 반응열과 물의 열용량으로 설명할 수 있을까?' : null;
+        const q = b.ask && demo.ai ? '[체험 모드 예시 질문] 근거를 잘 정리했다. 그런데 물을 지금보다 두 배로 넣으면 최고 온도와 유지 시간은 어떻게 달라질까? 그 까닭을 반응열과 물의 열용량으로 설명할 수 있을까?' : null;
         demo.reports.unshift({ id: demo.seq++, body: b.report, q_status: q ? 'approved' : 'none', ai_question: q, created_at: now });
-        return { status: q ? 'approved' : 'none', question: q };
+        return { status: q ? 'approved' : 'none', question: q, noAi: !demo.ai || undefined };
       }
       case 'set_group': return { ok: true };
       case 'gboard': return { group: { id: 1, name: '체험 모둠' }, posts: demo.posts };
@@ -66,10 +67,15 @@
     bar.className = 'bg-amber-50 border-b border-amber-200 text-amber-900 text-[12px]';
     bar.innerHTML = `<div class="max-w-7xl mx-auto px-4 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
       <b>🔒 개인정보는 입력하지 않는다.</b><span>이름, 전화번호, 주소, 사진, 친구 이야기는 쓰지 않는다. 전화번호·이메일처럼 보이는 글은 자동으로 가려진다.</span>
-      <span class="text-amber-700">AI에는 학교·학번 없이 글만 전달된다.</span>
+      <span id="pv-ai" class="text-amber-700">AI에는 학교·학번 없이 글만 전달된다.</span>
       <a href="privacy.html" target="_blank" class="ml-auto underline font-bold">개인정보 처리 안내</a></div>`;
     document.querySelector('header').after(bar);
   }
+
+  App.setAiMode = (on) => {
+    const el = document.getElementById('pv-ai');
+    if (el) el.textContent = on ? 'AI에는 학교·학번 없이 글만 전달된다.' : '이 수업은 AI를 쓰지 않는다. 내 글은 어떤 AI(LLM)에도 보내지지 않는다.';
+  };
 
   // ================= 입장 화면 =================
   function buildOverlay() {

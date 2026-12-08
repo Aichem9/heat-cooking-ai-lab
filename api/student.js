@@ -75,9 +75,9 @@ export default handler(async (body) => {
       const c = await getClassById(t.cid);
       const ai = classAi(c);
       let question = null;
-      if (body.ask !== false) {
-        if (!ai.enabled) throw new HttpError(403, '선생님이 AI 피드백을 잠시 꺼 두었습니다. 저장만 할 수 있습니다.');
-        if (!ai.apiKey) throw new HttpError(503, '아직 AI 피드백이 준비되지 않았습니다. 저장만 할 수 있습니다.');
+      // API 키가 없거나 AI를 끈 수업: 어떤 AI(LLM)에도 보내지 않고 저장만 한다
+      const noAi = !ai.enabled || !ai.apiKey;
+      if (body.ask !== false && !noAi) {
         const used = await rpc('hc_api_count_reports_today', { p_sid: sid });
         if (used >= ai.limit) throw new HttpError(429, `AI 피드백은 하루 ${ai.limit}번까지 받을 수 있습니다.`);
         const hist = await rpc('hc_api_my_state', { p_sid: sid });
@@ -90,7 +90,7 @@ export default handler(async (body) => {
       // 교사 검토 모드면 대기열로(학생에게는 승인 뒤 보임)
       const status = question ? (ai.reviewMode ? 'pending' : 'approved') : 'none';
       const id = await rpc('hc_api_save_report', { p_sid: sid, p_body: rep, p_draft: question, p_status: status, p_model: question ? ai.model : null });
-      return { id, status, question: status === 'approved' ? question : null, masked };
+      return { id, status, question: status === 'approved' ? question : null, masked, noAi: noAi || undefined };
     }
 
     // ---------- 모둠 ----------
