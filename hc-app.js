@@ -23,7 +23,16 @@
   }
   function chart(cv, o) {
     const { ctx, w, h } = setupCanvas(cv);
-    const L = 46, R = 12, T = 12, B = 32;
+    const L = 46, R = 12, B = 32;
+    // 범례는 그래프 위 여백에 놓고, 폭이 모자라면 줄을 바꾼다(그래프 안 글자와 겹치지 않게)
+    ctx.font = '11px Pretendard,sans-serif';
+    const lrows = [];
+    (o.legend || []).forEach(g => {
+      const wd = 16 + ctx.measureText(g.label).width, row = lrows[lrows.length - 1];
+      if (row && row.x + wd <= w - R) { row.items.push({ g, x: row.x }); row.x += wd + 14; }
+      else lrows.push({ items: [{ g, x: L }], x: L + wd + 14 });
+    });
+    const T = lrows.length ? 8 + lrows.length * 15 : 12;
     const X = (x) => L + (x - o.xMin) / (o.xMax - o.xMin) * (w - L - R);
     const Y = (y) => T + (o.yMax - y) / (o.yMax - o.yMin) * (h - T - B);
     ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
@@ -37,14 +46,15 @@
     ctx.fillStyle = '#475569'; ctx.font = 'bold 10px Pretendard,sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(o.xLabel || '', (L + w - R) / 2, h - 3);
     ctx.save(); ctx.translate(11, (T + h - B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(o.yLabel || '', 0, 0); ctx.restore();
-    (o.hlines || []).forEach(v => { ctx.strokeStyle = v.color; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(L, Y(v.y)); ctx.lineTo(w - R, Y(v.y)); ctx.stroke(); ctx.setLineDash([]); if (v.label) { ctx.fillStyle = v.color; ctx.textAlign = 'left'; ctx.fillText(v.label, L + 4, Y(v.y) - 4); } });
+    (o.hlines || []).forEach(v => { ctx.strokeStyle = v.color; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(L, Y(v.y)); ctx.lineTo(w - R, Y(v.y)); ctx.stroke(); ctx.setLineDash([]); if (v.label) { ctx.fillStyle = v.color; ctx.textAlign = 'right'; ctx.fillText(v.label, w - R - 4, Y(v.y) - 4); } });
     ctx.save(); ctx.beginPath(); ctx.rect(L, T, w - L - R, h - T - B); ctx.clip();
     (o.series || []).forEach(s => {
       if (s.type === 'line') { ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.setLineDash(s.dash || []); ctx.beginPath(); s.pts.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y)))); ctx.stroke(); ctx.setLineDash([]); }
       else { ctx.fillStyle = s.color; s.pts.forEach(p => { ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), s.r || 3, 0, 7); ctx.fill(); }); }
     });
     ctx.restore();
-    if (o.legend) { ctx.font = '11px Pretendard,sans-serif'; ctx.textAlign = 'left'; let lx = L + 6; o.legend.forEach(g => { ctx.fillStyle = g.color; ctx.fillRect(lx, T + 4, 12, 3); ctx.fillStyle = '#334155'; ctx.fillText(g.label, lx + 16, T + 9); lx += ctx.measureText(g.label).width + 34; }); }
+    ctx.font = '11px Pretendard,sans-serif'; ctx.textAlign = 'left';
+    lrows.forEach((row, i) => row.items.forEach(({ g, x }) => { const y = 6 + i * 15; ctx.strokeStyle = g.color; ctx.lineWidth = 2.5; ctx.setLineDash(g.dash || []); ctx.beginPath(); ctx.moveTo(x, y + 6.5); ctx.lineTo(x + 13, y + 6.5); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#334155'; ctx.fillText(g.label, x + 16, y + 10); }));
   }
 
   // ================= 단계 이동 =================
@@ -433,7 +443,7 @@
     }
     const series = [{ type: 'line', pts: actual, color: '#1e2a3a', width: 2.5 }];
     if (cModels) series.push({ type: 'line', pts: b1, color: '#dc2626', dash: [7, 4], width: 2.5 }, { type: 'line', pts: b2, color: '#4F3D8F', dash: [3, 3], width: 2 });
-    chart($('c-chart'), { xMin: 16, xMax: 200, yMin: 20, yMax: 130, xLabel: `물(g) — 산화 칼슘 ${m} g`, yLabel: '최고 온도(℃)', series, xbands: [{ x0: 16, x1: Math.min(200, 2 * m), color: 'rgba(220,38,38,.08)', label: 'AI-1이 배운 범위', text: '#b91c1c' }], hlines: [{ y: 100, color: '#64748b', label: '100 ℃' }], legend: [{ color: '#1e2a3a', label: '실제(가상 실험)' }, { color: '#dc2626', label: `AI-1 물 적은 조건만(${cModels?.nLow ?? '-'}개)` }, { color: '#4F3D8F', label: `AI-2 전체(${cModels?.nAll ?? '-'}개)` }] });
+    chart($('c-chart'), { xMin: 16, xMax: 200, yMin: 20, yMax: 130, xLabel: `물(g) — 산화 칼슘 ${m} g`, yLabel: '최고 온도(℃)', series, xbands: [{ x0: 16, x1: Math.min(200, 2 * m), color: 'rgba(220,38,38,.08)', label: 'AI-1이 배운 범위', text: '#b91c1c' }], hlines: [{ y: 100, color: '#64748b', label: '100 ℃' }], legend: [{ color: '#1e2a3a', label: '실제(가상 실험)' }, { color: '#dc2626', dash: [5, 3], label: `AI-1 물 적은 조건만(${cModels?.nLow ?? '-'}개)` }, { color: '#4F3D8F', dash: [2, 2], label: `AI-2 전체(${cModels?.nAll ?? '-'}개)` }] });
     if (cModels) {
       const w = 160, a = H.summarize(H.simulate(m, w), goal().thr).tmax;
       $('c-err').innerHTML = `물 ${w} g일 때 실제 <b class="mono">${f1(a)} ℃</b> · AI-1 <b class="mono text-rose-700">${f1(H.predict(cModels.biased, m, w).tmax)} ℃</b> · AI-2 <b class="mono" style="color:#4F3D8F">${f1(H.predict(cModels.full, m, w).tmax)} ℃</b>`;
