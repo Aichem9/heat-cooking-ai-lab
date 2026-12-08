@@ -90,6 +90,12 @@
                 <div class="text-sm font-bold text-[#2f6e57]">📄 센서 결과 CSV 올리기</div>
                 <div class="text-[11px] text-slate-500 mt-0.5">눌러서 고르거나 파일을 여기로 끌어다 놓는다 (SPARKvue, Graphical Analysis, MBL, 엑셀 CSV)</div>
               </label>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                <span class="text-slate-500">양식 받기:</span>
+                <a href="samples/template_temperature.csv" download="온도측정_빈양식.csv" class="font-bold text-[#2f6e57] underline">📥 빈 양식(온도계로 직접 잴 때)</a>
+                <a href="samples/sample_sparkvue.csv" download="센서결과_예시.csv" class="text-[#2f6e57] underline">📥 센서 결과 예시</a>
+                <span class="text-slate-400">엑셀에서 열어 온도 칸을 채운 뒤 CSV로 저장해 올린다.</span>
+              </div>
               <div id="a-csv" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs">
                 <div class="font-bold text-slate-700" id="a-csv-name"></div>
                 <div class="grid grid-cols-2 gap-2">
@@ -183,6 +189,7 @@
               <div class="flex gap-2 text-xs"><button class="tab on px-2 py-1 rounded border border-slate-300 font-bold" data-vtab="sim">가상 실험으로 재현</button><button class="tab px-2 py-1 rounded border border-slate-300 font-bold" data-vtab="real">실제 측정값 입력</button></div>
               <div id="bc-real" class="hidden space-y-1.5">
                 <label class="block rounded-lg border-2 border-dashed border-[#E39B2E]/60 bg-white p-2 text-center text-xs cursor-pointer"><input id="bc-file" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden"><b>📄 재현 실험 CSV 올리기</b></label>
+                <div class="text-[11px]"><a href="samples/template_temperature.csv" download="재현실험_빈양식.csv" class="font-bold underline" style="color:#b45309">📥 빈 양식 받기</a> <span class="text-slate-400">— A 단계와 같은 양식이다.</span></div>
                 <div id="bc-csv-info" class="text-[11px] text-slate-600"></div>
                 <textarea id="bc-temps" rows="3" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 mono text-xs" placeholder="또는 물을 부은 순간부터 30초마다 잰 온도"></textarea>
               </div>
