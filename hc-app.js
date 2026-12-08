@@ -234,7 +234,9 @@
   const bScope = () => (App.workMode === 'group' && App.group && document.querySelector('input[name=b-scope]:checked')?.value === 'group') ? 'group' : 'class';
   function bData() { const rows = App.classRows(); return (bScope() === 'group' ? rows.filter(r => r.mygroup) : rows).concat(aug); }
   document.querySelectorAll('input[name=b-scope]').forEach(r => r.onchange = () => { App.model = null; drawB(); });
-  $('b-aug').onclick = () => { if (aug.length >= 80) return; aug = aug.concat(H.simRows(20, goal(), augSeed++)); drawB(); };
+  // 가상 데이터는 실측을 거드는 정도로만: 한 번에 10개, 모두 30개까지
+  const AUG_STEP = 10, AUG_MAX = 30;
+  $('b-aug').onclick = () => { if (aug.length >= AUG_MAX) return; aug = aug.concat(H.simRows(Math.min(AUG_STEP, AUG_MAX - aug.length), goal(), augSeed++)); App.model = null; drawB(); };
   function trainModel(deg, holdOut) {
     const rows = bData();
     if (rows.length < 8) throw new Error('학습 데이터가 8개 이상 필요하다. 가상 실험 데이터를 보태자.');
@@ -276,6 +278,8 @@
     const rows = bData(), nReal = rows.filter(x => x.source === 'real').length;
     $('b-data').innerHTML = (bScope() === 'group' ? `<div class="text-[11px] font-bold text-indigo-700">${esc(App.group.name)} 측정만 쓰는 중</div>` : '') + `학급 실측 <b>${nReal}</b>개 · 학급 가상 <b>${rows.filter(x => x.source === 'sim' && !aug.includes(x)).length}</b>개 · 보탠 가상 <b>${aug.length}</b>개<div class="text-[11px] text-slate-500">출력은 최고 온도와 '${goal().thr} ℃ 이상 유지 시간'이다.</div>`;
     $('b-warn').textContent = nReal ? '' : '학생이 직접 측정한 데이터가 아직 없다. 제안서 원칙에 따라 실측값을 최소 1회 학습에 넣는다(A 모듈).';
+    $('b-aug').disabled = aug.length >= AUG_MAX;
+    $('b-aug').textContent = aug.length >= AUG_MAX ? `가상 데이터는 ${AUG_MAX}개까지만 보탠다 — 실측을 더 모은다` : `가상 실험 데이터 ${AUG_STEP}개 보태기 (${aug.length}/${AUG_MAX})`;
     const sc = (key, max) => {
       const pts = (r?.train || []).map(x => ({ x: x[key], y: H.predict(r.model, x.m, x.w)[key] }));
       const tp = (r?.test || []).map(x => ({ x: x[key], y: H.predict(r.model, x.m, x.w)[key] }));
@@ -289,7 +293,8 @@
   function ensureModel() {
     if (App.model) return true;
     try {
-      if (bData().length < 15) aug = aug.concat(H.simRows(30, goal(), augSeed++));
+      const lack = 15 - bData().length;          // 15개가 될 만큼만(최대 10개) 보탠다
+      if (lack > 0) aug = aug.concat(H.simRows(Math.min(AUG_STEP, lack), goal(), augSeed++));
       const r = trainModel(3, false);
       App.model = r.model; App.modelRows = r.rows; App.modelInfo = { deg: 3, auto: true };
       return true;
