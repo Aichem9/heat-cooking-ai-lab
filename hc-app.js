@@ -1,4 +1,4 @@
-// 발열 조리 설계자 — 학생 화면
+// AI 발열 설계자 — 학생 화면
 (function () {
   const H = window.HC, $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -1,4 +1,4 @@
-// 발열 조리 설계자 — 모듈 활동을 마치면 그 활동 화면을 PDF로 내려받기
+// AI 발열 설계자 — 모듈 활동을 마치면 그 활동 화면을 PDF로 내려받기
 // 화면에 보이는 활동(입력값, 그래프, 결과)을 그대로 그림으로 찍어 A4 PDF로 묶는다. 한글 글꼴을 따로 넣지 않아도 된다.
 (function () {
   const App = window.HCApp, H = window.HC;
@@ -78,7 +78,7 @@
     head.setAttribute('data-pdf-head', '');
     head.style.cssText = 'padding:14px 18px;border-bottom:2px solid #1F2D4D;background:#fff;font-size:12px;color:#1F2D4D';
     const now = new Date();
-    head.innerHTML = `<div style="font-size:16px;font-weight:800">발열 조리 설계자 — 활동 기록</div>
+    head.innerHTML = `<div style="font-size:16px;font-weight:800">AI 발열 설계자 — 활동 기록</div>
       <div style="margin-top:4px">${esc(s.period)} · 모듈 ${s.mods.map(m => `${m} ${esc(H.MODULES[m].name)}`).join(' → ')} · ${esc(s.title)}</div>
       <div style="margin-top:2px;color:#475569">${w.title ? `수업: ${esc(w.title)} · ` : ''}${w.school ? `${esc(w.school)} · ` : ''}${w.no ? `학번 ${esc(w.no)} · ` : ''}${w.label ? `이름표: ${esc(w.label)} · ` : ''}내려받은 때: ${now.toLocaleString('ko-KR')}</div>`;
     sec.prepend(head);
@@ -111,7 +111,7 @@
         pdf.text(`${p + 1} / ${pages}`, 210 - M, 297 - 6, { align: 'right' });
       }
       const tag = w.no || w.label;
-      const name = `발열조리설계자_${safeName(s.period)}_${safeName(s.title)}${tag ? '_' + safeName(tag) : ''}.pdf`;
+      const name = `AI발열설계자_${safeName(s.period)}_${safeName(s.title)}${tag ? '_' + safeName(tag) : ''}.pdf`;
       pdf.save(name);
       msg.textContent = `PDF 저장: ${name}`;
     } catch (e) {

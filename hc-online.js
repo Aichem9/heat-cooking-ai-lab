@@ -111,7 +111,7 @@
     o.innerHTML = `
       <form id="pl-login" class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 space-y-3 my-auto">
         <div>
-          <div class="text-xs font-bold" style="color:#c2410c">발열 조리 설계자 × AI 회귀·역설계</div>
+          <div class="text-xs font-bold" style="color:#c2410c">AI 발열 설계자 × AI 회귀·역설계</div>
           <h2 class="text-lg font-bold text-slate-900 mt-1">수업에 들어가기</h2>
           <p class="text-xs text-slate-500 mt-1 leading-relaxed">선생님이 알려 준 수업 코드와 내 학교, 학번을 입력합니다. <b>이름은 쓰지 않습니다.</b> 다른 사람의 학번으로 들어가지 않습니다.</p>
         </div>

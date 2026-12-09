@@ -165,7 +165,7 @@ export async function callClaude({ apiKey, model, system, user, maxTokens = 700 
   return (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
 }
 
-// ---------- 발열 조리 설계자 공통 상수 ----------
+// ---------- AI 발열 설계자 공통 상수 ----------
 export const STEP_IDS = ['e', 'a', 'b', 'bc', 'c', 'f'];
 export const GOAL_IDS = ['ramen', 'egg', 'warm'];
 export const classSteps = (c) => {
