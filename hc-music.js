@@ -1,19 +1,19 @@
-// 단계별 배경 음악 — 파일 없이 브라우저(Web Audio)가 직접 연주하는 경쾌한 음악(드럼·베이스·멜로디).
+// 단계별 배경 음악 — 파일 없이 브라우저(Web Audio)가 직접 연주하는 신나는 댄스 비트(포 온 더 플로어 킥·엇박 베이스·아르페지오).
 // 학생이 켜고 끄고 크기를 조절한다. 기본은 꺼짐, 최대 음량은 MAX_GAIN으로 묶어 둔다.
 (function () {
   const App = window.HCApp;
   const KEY = 'hclab_music';
-  const MAX_GAIN = 0.24;   // 슬라이더 100일 때의 전체 음량. 이때 출력 최고값 약 -18 dBFS·평균 약 -38 dBFS(일반 동영상보다 작은 배경음)로, 더 크게 나지 않는다.
+  const MAX_GAIN = 0.22;   // 슬라이더 100일 때의 전체 음량. 이때 출력 최고값 약 -18 dBFS·평균 약 -37 dBFS(일반 동영상보다 작은 배경음)로, 더 크게 나지 않는다.
   // 모듈(단계)마다 분위기: 으뜸음(MIDI), 장·단조, 빠르기, 화음 진행(으뜸음 기준 반음 수, 단화음 여부)
   const MAJ = [[0, 0], [9, 1], [5, 0], [7, 0]], MIN = [[0, 1], [8, 0], [3, 0], [10, 0]];
   const MOODS = {
-    e:  { name: '생각 열기',     root: 60, minor: false, bpm: 108, prog: MAJ, drums: 0.7 },
-    a:  { name: '실험실 리듬',   root: 62, minor: false, bpm: 124, prog: MAJ, drums: 1 },
-    b:  { name: '데이터 학습',   root: 57, minor: true,  bpm: 118, prog: MIN, drums: 1 },
-    bc: { name: '설계하기',      root: 55, minor: false, bpm: 122, prog: [[0, 0], [5, 0], [9, 1], [7, 0]], drums: 1 },
-    c:  { name: '되짚어 보기',   root: 64, minor: true,  bpm: 110, prog: MIN, drums: 0.8 },
-    d:  { name: '데이터 탐색',   root: 59, minor: true,  bpm: 116, prog: MIN, drums: 0.9 },
-    f:  { name: '정리하는 시간', root: 65, minor: false, bpm: 104, prog: [[0, 0], [5, 0], [2, 1], [7, 0]], drums: 0.7 }
+    e:  { name: '생각 열기',     root: 60, minor: false, bpm: 120, prog: MAJ, drums: 0.85 },
+    a:  { name: '실험실 리듬',   root: 62, minor: false, bpm: 132, prog: MAJ, drums: 1 },
+    b:  { name: '데이터 학습',   root: 57, minor: true,  bpm: 128, prog: MIN, drums: 1 },
+    bc: { name: '설계하기',      root: 55, minor: false, bpm: 130, prog: [[0, 0], [5, 0], [9, 1], [7, 0]], drums: 1 },
+    c:  { name: '되짚어 보기',   root: 64, minor: true,  bpm: 124, prog: MIN, drums: 0.9 },
+    d:  { name: '데이터 탐색',   root: 59, minor: true,  bpm: 126, prog: MIN, drums: 0.95 },
+    f:  { name: '정리하는 시간', root: 65, minor: false, bpm: 120, prog: [[0, 0], [5, 0], [2, 1], [7, 0]], drums: 0.85 }
   };
   const PENTA_MAJ = [0, 2, 4, 7, 9], PENTA_MIN = [0, 3, 5, 7, 10];
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -76,32 +76,38 @@
     motif = Array.from({ length: 8 }, (_, i) => (i === 0 || rnd() < 0.62) ? Math.floor(rnd() * 5) : null);
   }
 
-  // 8분음표 하나씩 미리 예약한다(0.25초 앞까지)
+  // 16분음표 하나씩 미리 예약한다(0.25초 앞까지). 한 마디 = 16칸
   function schedule() {
-    const eighth = 30 / mood.bpm, dr = mood.drums;
+    const s16 = 15 / mood.bpm, dr = mood.drums;
     if (!motif.length) makeMotif();
     while (nextT < ctx.currentTime + 0.25) {
-      const bar = Math.floor(step / 8), pos = step % 8, t = nextT;
+      const bar = Math.floor(step / 16), pos = step % 16, t = nextT;
       const [off, mn] = mood.prog[bar % mood.prog.length];
-      const r = mood.root + off, third = mn ? 3 : 4;
+      const r = mood.root + off, third = mn ? 3 : 4, chord = [r, r + third, r + 7];
+      const fill = bar % 4 === 3;
+      // 킥: 매 박(4칸마다), 필인 마디 끝에서는 쉼
+      if (pos % 4 === 0 && !(fill && pos === 12)) kick(t, dr);
+      // 손뼉+스네어: 2·4박, 필인 마디는 마지막 박을 16분으로 몰아친다
+      if (pos === 4 || pos === 12) { hiss(t, 0.2 * dr, 0.18, 'bandpass', 1500, 0.7); hiss(t + 0.012, 0.12 * dr, 0.12, 'highpass', 2500); }
+      if (fill && pos >= 12) hiss(t, (0.08 + 0.04 * (pos - 12)) * dr, 0.09, 'bandpass', 1900, 0.9);
+      // 하이햇: 16분 닫힌 소리 + 엇박(8분 뒷박) 열린 소리
+      if (pos % 4 === 2) hiss(t, 0.075 * dr, 0.13, 'highpass', 6500);
+      else hiss(t, (pos % 2 ? 0.025 : 0.04) * dr, 0.035, 'highpass', 8000);
+      // 엇박 베이스: 정박에 짧게, 뒷박에 한 옥타브 위로 통통
+      if (pos % 4 === 0) tone(r - 24, t, s16 * 1.5, { type: 'sawtooth', gain: 0.06, attack: 0.004 });
+      if (pos % 4 === 2) tone(r - 12, t, s16 * 1.7, { type: 'sawtooth', gain: 0.07, attack: 0.004 });
+      // 화음 스탭(엇갈린 자리에서 짧게 찌르기)
+      if (pos === 0 || pos === 6 || pos === 10) chord.forEach(n => tone(n, t, s16 * 1.4, { type: 'square', gain: 0.018, attack: 0.004 }));
+      // 아르페지오: 16분으로 화음을 오르내림(마디 앞 절반), 뒤 절반은 정해 둔 멜로디
       const sc = mood.minor ? PENTA_MIN : PENTA_MAJ;
-      if (pos === 0) {   // 마디 첫 박: 화음을 짧게 깔아 준다
-        [r, r + third, r + 7].forEach(n => tone(n - 12, t, eighth * 7, { type: 'triangle', gain: 0.03, attack: 0.05 }));
+      if (pos < 8) {
+        const n = [0, 1, 2, 1][pos % 4], up = pos >= 4 ? 12 : 0;
+        tone(chord[n] + 12 + up, t, s16 * 1.1, { type: 'triangle', gain: 0.03, attack: 0.003, toEcho: true });
+      } else if (pos % 2 === 0) {
+        const m = motif[(pos - 8) / 2 + (bar % 2) * 4];
+        if (m !== null && m !== undefined) tone(mood.root + 12 + sc[(m + (bar % 4 === 2 ? 1 : 0)) % sc.length], t, s16 * 2.2, { type: 'square', gain: 0.032, attack: 0.004, toEcho: true });
       }
-      // 드럼: 1·3박 킥(마지막 칸에 한 번 더), 2·4박 스네어, 8분 하이햇(뒷박 강하게)
-      if (pos === 0 || pos === 4 || (pos === 7 && bar % 2 === 1)) kick(t, dr);
-      if (pos === 2 || pos === 6) hiss(t, 0.22 * dr, 0.16, 'bandpass', 1800, 0.8);
-      hiss(t, (pos % 2 ? 0.07 : 0.035) * dr, 0.045, 'highpass', 7500);
-      // 통통 튀는 베이스(8분음표, 으뜸음과 5도를 오가며)
-      const bn = [0, 0, 12, 0, 7, 0, 12, 7][pos];
-      tone(r - 24 + bn, t, eighth * 0.9, { type: 'sawtooth', gain: 0.07, attack: 0.005 });
-      // 멜로디: 정해 둔 모양을 되풀이하고, 4마디째는 한 옥타브 위로
-      const m = motif[pos];
-      if (m !== null && m !== undefined) {
-        const n = mood.root + sc[(m + (bar % 4 === 2 ? 1 : 0)) % sc.length] + (bar % 4 === 3 ? 12 : 0);
-        tone(n, t, eighth * 1.6, { type: 'square', gain: 0.035, attack: 0.005, toEcho: true });
-      }
-      nextT += eighth; step++;
+      nextT += s16; step++;
     }
   }
 
