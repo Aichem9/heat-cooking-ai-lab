@@ -81,6 +81,7 @@
     $('goal-label').textContent = goal().label;
     $('goal-text').textContent = goal().text;
     App.pdfRefresh?.();
+    App.onNav?.(cur);   // 단계별 배경 음악
   }
   function go(id) {
     if (!App.steps.includes(id)) return;
