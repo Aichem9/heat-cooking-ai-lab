@@ -19,6 +19,12 @@ export async function rpc(fn, args) {
   });
   const text = await res.text();
   if (!res.ok) {
+    // 교사가 학생(또는 수업)을 지운 뒤 그 기기에 남은 접속 정보로 요청하면 외래키 오류(23503)가 난다.
+    // DB 오류(502)가 아니라 '다시 입장'(401)으로 돌려보내, 학생 화면이 입장 화면으로 돌아가게 한다.
+    if ((text.includes('23503') || /foreign key constraint/.test(text)) && /(student_id|class_id)/.test(text)) {
+      console.warn('stale student token', fn);
+      throw new HttpError(401, '선생님이 기록을 정리했거나 수업이 바뀌었습니다. 다시 입장해 주세요.');
+    }
     console.error('rpc error', fn, res.status, text.slice(0, 300));
     throw new HttpError(502, '데이터베이스 요청에 실패했습니다.');
   }
