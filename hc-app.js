@@ -70,7 +70,7 @@
       const s = STEP[id], st = App.progress[id];
       const badge = st === 'done' ? '<span class="text-[10px] font-bold text-emerald-700">✓ 완료</span>' : st === 'started' ? '<span class="text-[10px] font-bold text-amber-700">진행 중</span>' : '<span class="text-[10px] text-slate-400">시작 전</span>';
       return `<button data-go="${id}" class="step-btn ${cur === id ? 'on' : ''} text-left bg-white rounded-xl border border-[#e2ddd2] p-2.5" style="--c:${COLOR(s)}">
-        <div class="flex items-center gap-1"><span class="text-[11px] font-extrabold" style="color:${COLOR(s)}">미션 ${s.no}</span><span class="text-[10px] text-slate-400">${s.period}</span><span class="ml-auto">${badge}</span></div>
+        <div class="flex items-center gap-1">${chips(s.mods)}<span class="text-[11px] font-extrabold ml-0.5" style="color:${COLOR(s)}">미션 ${s.no}</span><span class="text-[10px] text-slate-400">${s.period}</span><span class="ml-auto">${badge}</span></div>
         <div class="text-sm font-bold leading-snug mt-1">${s.emoji} ${s.title}</div></button>`;
     }).join('');
     $('steps-nav').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
@@ -85,7 +85,7 @@
     cur = id;
     document.querySelectorAll('[data-step]').forEach(s => s.classList.toggle('hidden', s.dataset.step !== id));
     const sec = document.querySelector(`[data-step="${id}"]`), s = STEP[id];
-    sec.querySelector('[data-head-meta]').innerHTML = `<div class="text-xs font-bold opacity-90">미션 ${s.no} · ${s.period}</div><h2 class="text-lg md:text-xl font-extrabold">${s.emoji} ${s.title}</h2><p class="text-sm mt-1 opacity-95">🎯 ${s.goal}</p>${s.next ? `<p class="text-xs mt-0.5 opacity-80">➡️ ${s.next}</p>` : ''}`;
+    sec.querySelector('[data-head-meta]').innerHTML = `<div class="text-xs font-bold opacity-90 flex flex-wrap items-center gap-1">미션 ${s.no} · ${s.period} · 모듈 ${s.mods.map(m => `<span class="mchip" style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5)">${m}</span> ${H.MODULES[m].name}`).join(' → ')} · AI 개념: ${s.concept}</div><h2 class="text-lg md:text-xl font-extrabold">${s.emoji} ${s.title}</h2><p class="text-sm mt-1 opacity-95">🎯 ${s.goal}</p>${s.next ? `<p class="text-xs mt-0.5 opacity-80">➡️ ${s.next}</p>` : ''}`;
     renderNav();
     App.onStepChange(id);
     requestAnimationFrame(() => ({ a: drawA, b: drawB, bc: drawBC, c: drawC, f: fillF }[id] || (() => {}))());

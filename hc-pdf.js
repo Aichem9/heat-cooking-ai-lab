@@ -83,7 +83,7 @@
     head.style.cssText = 'padding:14px 18px;border-bottom:2px solid #1F2D4D;background:#fff;font-size:12px;color:#1F2D4D';
     const now = new Date();
     head.innerHTML = `<div style="font-size:16px;font-weight:800">AI 발열 설계자 — 활동 기록</div>
-      <div style="margin-top:4px">미션 ${s.no} · ${esc(s.period)} · ${esc(s.title)}</div>
+      <div style="margin-top:4px">미션 ${s.no} · ${esc(s.period)} · 모듈 ${s.mods.map(m => `${m} ${esc(H.MODULES[m].name)}`).join(' → ')} · ${esc(s.title)}</div>
       <div style="margin-top:2px;color:#475569">${w.title ? `수업: ${esc(w.title)} · ` : ''}${w.school ? `${esc(w.school)} · ` : ''}${w.no ? `학번 ${esc(w.no)} · ` : ''}${w.label ? `이름표: ${esc(w.label)} · ` : ''}내려받은 때: ${now.toLocaleString('ko-KR')}</div>`;
     sec.prepend(head);
     const oldW = sec.style.width, oldMax = sec.style.maxWidth;
