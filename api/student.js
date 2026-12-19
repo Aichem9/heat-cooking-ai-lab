@@ -10,7 +10,8 @@ const SOCRATIC = `너는 고등학교 통합과학 '생활 속 에너지 흡수�
 - 정답, 고친 문장, 모범 답안을 절대 주지 않는다.
 - 보고서에서 근거가 약하거나 변인 사이 인과가 비약된 곳 하나를 골라, 학생이 스스로 다시 생각하게 만드는 반례 질문을 1~2개만 한다.
 - 질문 앞에 잘된 점을 한 문장으로 짧게 인정한다.
-- 한국어 존댓말, 고등학생 수준, 4문장 이내, 마크다운 기호를 쓰지 않는다.`;
+- 한국어 존댓말, 고등학생 수준, 4문장 이내, 마크다운 기호를 쓰지 않는다.
+- '배합', '역설계', '열용량' 같은 어려운 말 대신 '산화 칼슘과 물의 양', '물이 데워지는 데 드는 열'처럼 쉬운 말을 쓴다.`;
 
 export default handler(async (body) => {
   const t = readToken(body.token, 's');
@@ -54,6 +55,25 @@ export default handler(async (body) => {
       if (!ok) throw new HttpError(404, '지울 수 있는 내 측정을 찾지 못했습니다.');
       return { ok: true };
     }
+
+    // 선생님께 질문(화면 캡처는 선택)
+    case 'msg_send': {
+      const m = maskPII(String(body.body ?? '').trim().slice(0, 1000));
+      const text = m.text;
+      if (!String(text).trim()) throw new HttpError(400, '질문을 적어 주세요.');
+      let img = null;
+      if (body.image) {
+        if (typeof body.image !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(body.image)) throw new HttpError(400, '화면 그림 형식이 올바르지 않습니다.');
+        if (body.image.length > 600000) throw new HttpError(400, '화면 그림이 너무 큽니다.');
+        img = body.image;
+      }
+      const step = STEP_IDS.includes(body.step) ? body.step : null;
+      const id = await rpc('hc_api_msg_send', { p_sid: sid, p_step: step, p_body: text, p_image: img });
+      if (!id) throw new HttpError(429, '질문을 너무 많이 보냈습니다. 잠시 뒤 다시 보내 주세요.');
+      return { id, masked: Boolean(m.hit) };
+    }
+    case 'msg_mine':
+      return { messages: await rpc('hc_api_msg_mine', { p_sid: sid }) };
 
     case 'runs':
       return { runs: await rpc('hc_api_class_runs', { p_class_id: t.cid, p_sid: sid }) };

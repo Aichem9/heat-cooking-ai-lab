@@ -504,3 +504,69 @@ grant execute on function public.hc_api_teacher_register, public.hc_api_teacher_
   public.hc_api_progress, public.hc_api_save_run, public.hc_api_run_delete, public.hc_api_class_runs, public.hc_api_save_event, public.hc_api_save_report,
   public.hc_api_count_reports_today, public.hc_api_my_state, public.hc_api_teacher_data, public.hc_api_queue_decide, public.hc_api_save_review,
   public.hc_api_misc_answers, public.hc_api_misc_save to anon, authenticated;
+-- 학생 질문(화면 캡처 선택) ↔ 교사 답변
+create table if not exists public.hc_messages (
+  id bigint generated always as identity primary key,
+  student_id bigint not null references public.hc_students(id) on delete cascade,
+  step text,
+  body text not null,
+  image text,
+  reply text,
+  replied_at timestamptz,
+  seen_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists hc_messages_student on public.hc_messages(student_id);
+alter table public.hc_messages enable row level security;
+revoke all on public.hc_messages from anon, authenticated;
+
+create or replace function public.hc_api_msg_send(p_secret text, p_sid bigint, p_step text, p_body text, p_image text)
+returns bigint language plpgsql security definer set search_path = public as $$
+declare v_id bigint;
+begin
+  perform public._check_secret(p_secret);
+  if (select count(*) from public.hc_messages where student_id = p_sid and created_at > now() - interval '1 hour') >= 20 then return null; end if;
+  insert into public.hc_messages(student_id, step, body, image) values (p_sid, p_step, p_body, p_image) returning id into v_id;
+  update public.hc_students set last_seen = now() where id = p_sid;
+  return v_id;
+end $$;
+
+create or replace function public.hc_api_msg_mine(p_secret text, p_sid bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v jsonb;
+begin
+  perform public._check_secret(p_secret);
+  v := coalesce((select jsonb_agg(m order by m.created_at desc) from (select id, step, body, (image is not null) as has_image, reply, replied_at, seen_at, created_at from public.hc_messages where student_id = p_sid order by created_at desc limit 30) m), '[]'::jsonb);
+  update public.hc_messages set seen_at = now() where student_id = p_sid and reply is not null and seen_at is null;
+  return v;
+end $$;
+
+create or replace function public.hc_api_msg_list(p_secret text, p_class_id uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform public._check_secret(p_secret);
+  return coalesce((select jsonb_agg(x order by x.created_at desc) from (
+    select m.id, m.student_id, m.step, m.body, (m.image is not null) as has_image, m.reply, m.replied_at, m.created_at, s.school, s.student_no
+    from public.hc_messages m join public.hc_students s on s.id = m.student_id where s.class_id = p_class_id order by m.created_at desc limit 200) x), '[]'::jsonb);
+end $$;
+
+create or replace function public.hc_api_msg_image(p_secret text, p_class_id uuid, p_mid bigint)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  perform public._check_secret(p_secret);
+  return (select m.image from public.hc_messages m join public.hc_students s on s.id = m.student_id where m.id = p_mid and s.class_id = p_class_id);
+end $$;
+
+create or replace function public.hc_api_msg_reply(p_secret text, p_class_id uuid, p_mid bigint, p_reply text)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  perform public._check_secret(p_secret);
+  update public.hc_messages m set reply = p_reply, replied_at = now(), seen_at = null
+    from public.hc_students s where s.id = m.student_id and m.id = p_mid and s.class_id = p_class_id;
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+
+revoke all on function public.hc_api_msg_send(text,bigint,text,text,text), public.hc_api_msg_mine(text,bigint), public.hc_api_msg_list(text,uuid), public.hc_api_msg_image(text,uuid,bigint), public.hc_api_msg_reply(text,uuid,bigint,text) from public;
+grant execute on function public.hc_api_msg_send(text,bigint,text,text,text), public.hc_api_msg_mine(text,bigint), public.hc_api_msg_list(text,uuid), public.hc_api_msg_image(text,uuid,bigint), public.hc_api_msg_reply(text,uuid,bigint,text) to anon, authenticated;

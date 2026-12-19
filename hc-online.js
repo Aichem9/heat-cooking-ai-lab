@@ -161,7 +161,9 @@
   function logout(msg) {
     localStorage.removeItem(LS_T); localStorage.removeItem(LS_S);
     token = null; who = null;
-    $('pl-user')?.remove(); $('gb-fab')?.remove(); $('gb-panel')?.remove();
+    $('pl-user')?.remove(); $('gb-fab')?.remove(); $('gb-panel')?.remove(); $('qa-fab')?.remove(); $('qa-panel')?.remove();
+    if (msgTimer) { clearInterval(msgTimer); msgTimer = null; }
+    localStorage.removeItem(LS_SEEN);
     if (!$('pl-overlay')) buildOverlay();
     if (msg) $('pl-err').textContent = msg;
   }
@@ -267,6 +269,61 @@
     } catch (e) { $('gb-list').textContent = e.message; }
   }
 
+  // ================= 선생님께 질문(수업 모드만) =================
+  const LS_SEEN = 'hclab_msg_seen';
+  let msgTimer = null;
+  function msgUi() {
+    if (LOCAL || $('qa-fab')) return;
+    const fab = document.createElement('button');
+    fab.id = 'qa-fab';
+    fab.className = 'fixed bottom-20 right-5 z-40 px-4 py-3 rounded-full shadow-xl bg-white border-2 border-[#c2410c] text-[#c2410c] text-sm font-bold';
+    fab.innerHTML = '🙋 선생님께 질문 <span id="qa-badge" class="hidden ml-1 px-1.5 rounded-full bg-[#c2410c] text-white text-xs">0</span>';
+    document.body.appendChild(fab);
+    const p = document.createElement('aside');
+    p.id = 'qa-panel';
+    p.className = 'hidden fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col';
+    p.innerHTML = `<div class="px-4 py-3 bg-[#c2410c] text-white flex items-center gap-2"><b>🙋 선생님께 질문</b><button id="qa-close" class="ml-auto text-xs px-2 py-1 rounded bg-white/15">닫기</button></div>
+      <div class="p-4 space-y-3 overflow-y-auto flex-1 text-sm">
+        <p class="text-xs text-slate-500">어려운 곳을 적어 보내면 선생님이 답해 줍니다. 이름·연락처는 쓰지 않습니다.</p>
+        <textarea id="qa-text" rows="3" maxlength="1000" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="예: 미션 3 그래프에서 주황 점이 무엇인지 모르겠어요."></textarea>
+        <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="qa-shot" checked> 지금 보고 있는 미션 화면을 함께 보냅니다</label>
+        <div class="flex items-center gap-2"><button id="qa-send" class="px-4 py-2 rounded-xl bg-[#c2410c] text-white font-bold">보내기</button><span id="qa-msg" class="text-xs text-slate-600"></span></div>
+        <div class="text-xs font-bold text-slate-500 pt-2">내 질문과 선생님 답</div>
+        <div id="qa-list" class="space-y-2"></div>
+      </div>`;
+    document.body.appendChild(p);
+    fab.onclick = () => { p.classList.remove('hidden'); loadMsgs(true); };
+    $('qa-close').onclick = () => p.classList.add('hidden');
+    $('qa-send').onclick = async () => {
+      const text = $('qa-text').value.trim();
+      if (!text) { $('qa-msg').textContent = '질문을 적어 주세요.'; return; }
+      $('qa-send').disabled = true; $('qa-msg').textContent = '보내는 중입니다…';
+      try {
+        let image = null;
+        if ($('qa-shot').checked) { p.classList.add('hidden'); try { image = await App.capture?.(); } catch (_) {} p.classList.remove('hidden'); }
+        const cur = [...document.querySelectorAll('section[data-step]')].find(x => !x.classList.contains('hidden'))?.dataset.step;
+        const d = await App.api('student', { action: 'msg_send', body: text, image, step: cur });
+        $('qa-text').value = ''; $('qa-msg').textContent = '보냈습니다. 답이 오면 버튼에 숫자가 뜹니다.' + (d.masked ? ' (개인정보로 보이는 글은 가렸습니다.)' : '');
+        loadMsgs(true);
+      } catch (e) { $('qa-msg').textContent = e.message; }
+      finally { $('qa-send').disabled = false; }
+    };
+    msgTimer = setInterval(() => loadMsgs(false), 30000);
+    loadMsgs(false);
+  }
+  async function loadMsgs(open) {
+    if (!token) return;
+    try {
+      const { messages = [] } = await App.api('student', { action: 'msg_mine' });
+      let seen = []; try { seen = JSON.parse(localStorage.getItem(LS_SEEN) || '[]'); } catch (_) {}
+      const unread = messages.filter(m => m.reply && !seen.includes(m.id));
+      if (open) { localStorage.setItem(LS_SEEN, JSON.stringify(messages.filter(m => m.reply).map(m => m.id).slice(0, 100))); }
+      const n = open ? 0 : unread.length;
+      $('qa-badge').textContent = n; $('qa-badge').classList.toggle('hidden', !n);
+      $('qa-list').innerHTML = messages.map(m => `<div class="rounded-xl border border-slate-200 p-3 text-xs"><div class="text-slate-400">${fmt(m.created_at)}${m.step ? ` · 미션 ${H.STEPS.find(s => s.id === m.step)?.no || ''}` : ''}${m.has_image ? ' · 📷 화면 함께 보냄' : ''}</div><p class="mt-1 whitespace-pre-line">${esc(m.body)}</p>${m.reply ? `<p class="mt-2 p-2 rounded-lg bg-amber-50 text-amber-900 whitespace-pre-line"><b>선생님</b> ${esc(m.reply)}</p>` : '<p class="mt-1 text-slate-400">답을 기다리는 중입니다.</p>'}</div>`).join('') || '<p class="text-xs text-slate-400">아직 보낸 질문이 없습니다.</p>';
+    } catch (_) {}
+  }
+
   async function onIn() {
     if (!$('pl-user')) {
       const u = document.createElement('div');
@@ -296,6 +353,7 @@
     }
     try { await App.loadState(); await App.loadRuns(); } catch (e) { console.warn(e); }
     App.render();
+    msgUi();
   }
 
   privacyBar();

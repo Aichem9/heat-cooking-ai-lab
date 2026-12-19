@@ -121,7 +121,15 @@ export default handler(async (body) => {
 
   switch (body.action) {
     case 'data':
-      return { cls: pubClass(c), me: pubTeacher(me), ...(await rpc('hc_api_teacher_data', { p_class_id: c.id })) };
+      return { cls: pubClass(c), me: pubTeacher(me), ...(await rpc('hc_api_teacher_data', { p_class_id: c.id })), messages: await rpc('hc_api_msg_list', { p_class_id: c.id }) };
+    case 'msg_image':
+      return { image: await rpc('hc_api_msg_image', { p_class_id: c.id, p_mid: Number(body.id) }) };
+    case 'msg_reply': {
+      const text = String(body.reply ?? '').trim().slice(0, 1000);
+      if (!text) throw new HttpError(400, '답을 적어 주세요.');
+      if (!(await rpc('hc_api_msg_reply', { p_class_id: c.id, p_mid: Number(body.id), p_reply: text }))) throw new HttpError(404, '질문을 찾을 수 없습니다.');
+      return { ok: true };
+    }
 
     case 'settings': {
       const p = {};

@@ -201,7 +201,18 @@
         </div>
       </section>
 
-      <section class="grid grid-cols-2 md:grid-cols-5 gap-3" id="stats"></section>
+      <section class="space-y-1">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3" id="stats"></div>
+        <p class="text-[11px] text-slate-500">'명'은 학생 수(같은 학생은 한 번만 셈), '건'은 저장·제출한 횟수(같은 학생이 다시 저장·제출한 것도 모두 셈)입니다.</p>
+      </section>
+
+      <!-- 학생 질문 -->
+      <section class="card p-5 space-y-3 border-2" style="border-color:#c2410c">
+        <div class="flex flex-wrap items-center gap-2"><h2 class="font-bold">🙋 학생 질문</h2><span id="msg-count" class="px-2 py-0.5 rounded-full text-xs font-bold"></span>
+          <span class="text-[11px] text-slate-500">학생이 활동 중에 보낸 질문입니다. 화면 그림을 함께 보낸 질문은 [화면 보기]로 확인합니다. 답은 학생 화면에 바로 보입니다. 30초마다 자동으로 새로 읽습니다.</span></div>
+        <div id="msgs" class="space-y-2"></div>
+        <details class="text-xs"><summary class="cursor-pointer text-slate-600">답한 질문 보기</summary><div id="msgs-done" class="space-y-1 mt-2"></div></details>
+      </section>
 
       <!-- 진행 현황 -->
       <section class="card p-5 space-y-3">
@@ -210,6 +221,7 @@
           <span class="text-[11px] text-slate-500 flex items-center gap-1"><span class="cell" style="background:#3D8B6E"></span>완료 <span class="cell ml-2" style="background:#3D8B6E55;outline:1px dashed #3D8B6E"></span>진행 중 <span class="cell ml-2 bg-slate-100"></span>시작 전 (칸 색은 모듈 색)</span>
           <button id="refresh" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs">새로고침</button>
           <label class="text-xs flex items-center gap-1"><input type="checkbox" id="auto"> 30초마다 자동</label>
+          <span class="text-[11px] text-slate-500">학번을 누르면 그 학생의 입력값·그래프·답을 볼 수 있습니다.</span>
           <input id="filter" placeholder="학교·학번으로 찾기" class="ml-auto px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
           <button id="del-stu" class="px-3 py-1.5 rounded-xl border border-rose-300 text-rose-700 text-xs font-bold">고른 학생 삭제</button>
         </div>
@@ -231,7 +243,7 @@
       <section class="card p-5 space-y-3 border-2" style="border-color:#2E6DB4">
         <div class="flex flex-wrap items-center gap-2"><span class="mchip" style="background:#2E6DB4">E</span><h2 class="font-bold">AI 오개념 분류 리포트</h2>
           <select id="mr-src" class="ml-auto px-2 py-1.5 rounded-lg border border-slate-300 text-xs">
-            <option value="e">E 흡열·발열 진단 응답</option><option value="c">C 편향 AI 설명</option><option value="f">F 보고서 과학적 설명</option></select>
+            <option value="e">미션 1 흡열·발열 내 생각</option><option value="c">미션 5 두 AI 비교 설명</option><option value="f">미션 6 보고서 과학적 설명</option></select>
           <button id="mr-go" class="px-3 py-1.5 rounded-xl text-white text-xs font-bold" style="background:#2E6DB4">분류 리포트 만들기</button></div>
         <p class="text-[11px] text-slate-500">학생마다 가장 최근 응답 1건만, 학교·학번을 빼고 AI에 보냅니다. 결과는 저장되어 수업 전후를 비교할 수 있습니다. 3명 이상 응답해야 만듭니다.</p>
         <div id="diag-tally" class="text-xs"></div>
@@ -244,13 +256,18 @@
           <a href="guide.html" target="_blank" class="ml-2 text-xs underline text-[#2f6e57]">학생용 센서 실험 안내(인쇄)</a>
           <button id="csv-runs" class="ml-auto px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">CSV 내려받기(온도 기록 포함)</button></div>
         <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-2 px-2 text-left">시각</th><th>학교</th><th>학번</th><th>모둠</th><th>종류</th><th>산화 칼슘(g)</th><th>물(g)</th><th>최고 온도</th><th>목표 온도 이상 유지</th></tr></thead><tbody id="runs" class="divide-y divide-slate-100 text-center"></tbody></table>
+          <table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-2 px-2 text-left">시각</th><th>학교</th><th>학번</th><th>모둠</th><th>종류</th><th>산화 칼슘(g)</th><th>물(g)</th><th>최고 온도</th><th>목표 온도 유지 시간</th></tr></thead><tbody id="runs" class="divide-y divide-slate-100 text-center"></tbody></table>
         </div>
       </section>
 
       <section class="card p-5 space-y-3 border-2 !border-[#1F2D4D]">
         <div class="flex items-center gap-2"><span class="mchip" style="background:#1F2D4D">F</span><h2 class="font-bold">설계 보고서 · 고친 기록 · 루브릭 확인</h2>
           <button id="csv-rep" class="ml-auto px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">CSV 내려받기</button></div>
+        <details class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs" open><summary class="cursor-pointer font-bold">📏 루브릭 수준별 판단 기준과 예시</summary><div id="rub-guide" class="mt-2 overflow-x-auto"></div></details>
+        <div class="flex flex-wrap items-center gap-2 text-xs"><span class="font-bold">항목별로 모아 보기</span>
+          <select id="cmp-field" class="px-2 py-1 rounded-lg border border-slate-300"><option value="">(학생별로 보기)</option><option value="evidence">이 양을 고른 근거</option><option value="science">과학적 설명</option><option value="safety">안전 수칙</option><option value="limits">AI 결과의 한계</option></select>
+          <span class="text-slate-500">한 항목에 대한 모든 학생의 최근 답을 나란히 놓고 비교하며 수준을 정할 수 있습니다.</span></div>
+        <div id="cmp" class="hidden"></div>
         <div id="reps" class="space-y-2"></div>
       </section>
 
@@ -277,6 +294,13 @@
       </details>
     </div>
   </main>
+  <!-- 학생 활동 자세히 보기 -->
+  <div id="stu-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-start justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-5xl bg-white rounded-2xl shadow-2xl my-6">
+      <div class="px-5 py-3 border-b flex items-center gap-2"><b id="stu-title"></b><span class="text-[11px] text-slate-500">학생 화면에서 입력한 값, 그래프, 답, 고친 기록입니다. 대시보드가 새로 읽힐 때 함께 바뀝니다.</span><button id="stu-close" class="ml-auto px-3 py-1 rounded-lg border border-slate-300 text-xs">닫기</button></div>
+      <div id="stu-body" class="p-5 space-y-4 text-xs"></div>
+    </div>
+  </div>
 <script src="hc-core.js"></script>
 <script>
 (function () {
@@ -286,15 +310,29 @@
   const n1 = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? '-' : Number(v).toFixed(1));
   const STEP = Object.fromEntries(H.STEPS.map(s => [s.id, s]));
   const chips = (mods) => mods.map(m => `<span class="mchip" style="background:${H.MODULES[m].color}">${m}</span>`).join('<span class="text-slate-400">→</span>');
-  const RUB = { data: '배합비 근거(데이터)', verify: 'AI 결과 검증', science: '과학 개념(반응열·기화)', safety: '안전·AI 한계' };
+  const RUB = { data: '산화 칼슘과 물의 양 근거(데이터)', verify: 'AI 결과 검증', science: '과학 개념(반응열·기화)', safety: '안전·AI 한계' };
+  // 수준별 판단 기준(노력 필요·보통·잘함)과 예시 답
+  const RUBC = {
+    data: ['양만 적고 근거가 없거나, 근거가 데이터와 관계없음', '측정값·AI 예측·확인 실험 가운데 한 가지 수치만 근거로 듦', '측정값·AI 예측·확인 실험 가운데 두 가지 이상의 수치를 들어 그 양을 고른 까닭을 설명함',
+      '예(잘함): "AI는 산화 칼슘 22 g, 물 18 g이면 95 ℃ 이상을 4.6분 유지한다고 예측했고, 가상 실험에서도 4.5분 유지해 목표 4분을 넘었다."'],
+    verify: ['AI 예측을 그대로 받아들이고 확인하지 않음', 'AI 예측과 실험 결과를 비교했지만 차이의 까닭은 쓰지 않음', 'AI 예측과 실험 결과를 비교하고, 차이가 난 까닭(열 손실, 학습 데이터 범위 등)까지 설명함',
+      '예(잘함): "AI는 최고 108.7 ℃를 예측했지만 실제는 100 ℃였다. 물이 끓어 기화에 열이 쓰이는 것을 AI가 데이터로만 배워서 생긴 차이다."'],
+    science: ['과학 개념이 없거나 오개념이 있음(예: 물이 열을 냄)', '반응열, 물의 양(열용량), 물의 기화 가운데 1~2가지만 바르게 씀', '발열 반응의 반응열, 물의 양에 따른 온도 변화, 100 ℃에서의 기화를 모두 바르게 연결함',
+      '예(잘함): "산화 칼슘과 물이 반응할 때 나오는 열이 물을 데운다. 물이 많으면 같은 열로 데울 물이 많아 최고 온도가 낮고, 물이 적으면 100 ℃에서 물이 기화해 온도가 더 오르지 않는다."'],
+    safety: ['안전 수칙이나 AI 한계를 형식적으로만 적음', '안전 수칙(보호구, 수증기 화상)과 AI 한계 가운데 하나만 구체적으로 씀', '구체적인 안전 수칙과 함께, AI가 배운 데이터 범위 밖에서는 예측을 믿기 어렵다는 한계를 씀',
+      '예(잘함): "보안경·장갑·실험복을 착용하고 뚜껑을 열 때 수증기에 데지 않게 한다. AI는 물이 많은 조건을 적게 배웠으므로 그 범위의 예측은 확인 실험이 필요하다."']
+  };
   const LV = ['', '노력 필요', '보통', '잘함'];
-  const SRC = { e: 'E 흡열·발열 진단', c: 'C 편향 AI 설명', f: 'F 보고서 과학적 설명' };
+  const SRC = { e: '미션 1 흡열·발열 내 생각', c: '미션 5 두 AI 비교 설명', f: '미션 6 보고서 과학적 설명' };
   const KIND = { note: '메모', link: '링크', run: '측정 데이터', model: 'AI 모델 결과', design: '추천 배합·재현', report: '보고서 초안' };
   const TK = 'hclab_teacher_token';
   let token = sessionStorage.getItem(TK) || '', me = null, classes = [], classId = null, data = null, timer = null;
   const goalOf = () => H.GOALS[data?.cls?.goal] || H.GOALS.ramen;
   function describe(e) {
     const d = e.data || {};
+    if (d.kind === 'interpret') return `그래프 해석: ${d.text || ''}`;
+    if (d.kind === 'predict') return `AI 예측 시도: 산화 칼슘 ${d.m} g, 물 ${d.w} g → 최고 ${n1(d.tmax)}℃, 유지 ${n1(d.hold)}분`;
+    if (d.kind === 'compare') return `AI 예측과 실험 비교(산화 칼슘 ${d.m} g·물 ${d.w} g, ${d.success ? '목표 달성' : '목표 미달'}): ${d.text || ''}`;
     if (e.step === 'e') return `열의 출처: ${d.q1 || '-'} (${d.q1why || ''}) · 물을 늘리면: ${d.q2 || '-'} (${d.q2why || ''}) · 생활 예: ${d.q3 || ''}`;
     if (e.step === 'b') return `${['', '평면', '곡면 2차', '곡면 3차'][d.deg] || ''} · 데이터 ${d.n}개(실측 ${d.n_real}) · 평균 오차 최고 온도 ${n1(d.mae_train?.tmax)}℃/유지 ${n1(d.mae_train?.hold)}분${d.mae_test ? ` · 평가용 ${n1(d.mae_test.tmax)}℃/${n1(d.mae_test.hold)}분` : ''}`;
     if (e.step === 'bc') return `${d.pick?.why || ''} 산화 칼슘 ${d.pick?.m} g·물 ${d.pick?.w} g · 예측 ${n1(d.pred?.tmax)}℃/${n1(d.pred?.hold)}분 → 재현(${d.how === 'real' ? '실측' : '가상'}) ${n1(d.actual?.tmax)}℃/${n1(d.actual?.hold)}분 · ${d.success ? '목표 달성' : '목표 미달'}`;
@@ -375,6 +413,7 @@
     classId = id; data = null;
     show('dash'); $('new-banner').classList.toggle('hidden', !isNew);
     await load(true);
+    $('auto').checked = true; $('auto').onchange({ target: $('auto') });
     if (isNew) saveImage(true);
   }
   async function load(full) {
@@ -431,7 +470,14 @@
     const P = {}; progress.forEach(p => { (P[p.student_id] ||= {})[p.step] = p; });
     const pending = reports.filter(r => r.q_status === 'pending');
     const stat = (label, v) => `<div class="card p-4"><div class="text-xs text-slate-500">${label}</div><div class="text-2xl font-bold mono">${v}</div></div>`;
-    $('stats').innerHTML = stat('들어온 학생(동의)', `${students.length}`) + stat('측정(실측/가상/재현)', `${runs.filter(r => r.source === 'real').length}/${runs.filter(r => r.source === 'sim').length}/${runs.filter(r => r.source === 'verify').length}`) + stat('보고서 제출', reports.length) + stat('AI 질문 검토 대기', pending.length) + stat('루브릭 확인', reviews.length);
+    const uniq = (arr) => new Set(arr.map(x => x.student_id)).size;
+    const stat2 = (label, big, small) => `<div class="card p-4"><div class="text-xs text-slate-500">${label}</div><div class="text-2xl font-bold">${big}</div>${small ? `<div class="text-[11px] text-slate-500 mt-0.5">${small}</div>` : ''}</div>`;
+    const repStu = uniq(reports);
+    $('stats').innerHTML = stat2('들어온 학생(동의)', `${students.length}명`, '')
+      + stat2('측정을 저장한 학생', `${uniq(runs)}명`, `저장 횟수: 직접 측정 ${runs.filter(r => r.source === 'real').length}건 · 가상 실험 ${runs.filter(r => r.source === 'sim').length}건 · 확인 실험 ${runs.filter(r => r.source === 'verify').length}건`)
+      + stat2('보고서를 낸 학생', `${repStu}명`, `제출 ${reports.length}건(다시 제출 포함)`)
+      + stat2('AI 질문 검토 대기', `${pending.length}건`, '')
+      + stat2('루브릭으로 확인한 학생', `${reviews.length}명`, `보고서를 낸 ${repStu}명 가운데`);
 
     // 모둠 목록
     $('g-list').innerHTML = groups.map(x => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50">${esc(x.name)} <span class="text-slate-500">${students.filter(s => s.group_id === x.id).length}명</span>
@@ -462,8 +508,12 @@
       const latest = Object.values(my).sort((a, b) => new Date(b.started_at) - new Date(a.started_at))[0];
       const now = latest ? `${chips(STEP[latest.step]?.mods || [])} ${STEP[latest.step]?.title || latest.step}${latest.status === 'done' ? ' ✓' : ''}` : '<span class="text-slate-400">-</span>';
       const gsel = isGroup ? `<td class="px-1"><select data-asg="${s.id}" class="px-1 py-0.5 rounded border border-slate-300"><option value="">개인</option>${groups.map(x => `<option value="${x.id}" ${s.group_id === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></td>` : '';
-      return `<tr><td class="py-1.5 px-2 text-center"><input type="checkbox" class="chk" value="${s.id}"></td><td class="px-2">${esc(s.school)}</td><td class="px-2 mono">${esc(s.student_no)}</td>${gsel}${cells}<td class="px-2 whitespace-nowrap">${now}</td><td class="px-2 text-center whitespace-nowrap">${fmt(s.last_seen)}</td></tr>`;
+      return `<tr><td class="py-1.5 px-2 text-center"><input type="checkbox" class="chk" value="${s.id}"></td><td class="px-2">${esc(s.school)}</td><td class="px-2 mono"><button data-stu="${s.id}" class="underline text-[#1F2D4D] font-bold" title="이 학생 활동 자세히 보기">${esc(s.student_no)}</button></td>${gsel}${cells}<td class="px-2 whitespace-nowrap">${now}</td><td class="px-2 text-center whitespace-nowrap">${fmt(s.last_seen)}</td></tr>`;
     }).join('') || `<tr><td colspan="${steps.length + 6}" class="py-4 text-center text-slate-400">아직 들어온 학생이 없습니다. 학생에게 수업 코드나 접속 주소를 알려 줍니다.</td></tr>`;
+    $('mx').querySelectorAll('[data-stu]').forEach(b => b.onclick = () => openStudent(Number(b.dataset.stu)));
+    if (stuOpen) renderStudent();
+    renderMsgs();
+    $('rub-guide').innerHTML = `<table class="w-full bg-white rounded-lg overflow-hidden"><thead class="bg-slate-100"><tr><th class="p-1.5 text-left w-40">평가 요소</th><th class="p-1.5 text-left">노력 필요</th><th class="p-1.5 text-left">보통</th><th class="p-1.5 text-left">잘함</th></tr></thead><tbody>${Object.entries(RUB).map(([k, lab]) => `<tr class="border-t align-top"><td class="p-1.5 font-bold">${lab}</td><td class="p-1.5">${RUBC[k][0]}</td><td class="p-1.5">${RUBC[k][1]}</td><td class="p-1.5">${RUBC[k][2]}<div class="text-slate-500 mt-1">${esc(RUBC[k][3])}</div></td></tr>`).join('')}</tbody></table>`;
     $('mx').querySelectorAll('[data-asg]').forEach(sel => sel.onchange = async () => {
       try { await call('group_assign', { studentId: Number(sel.dataset.asg), groupId: sel.value ? Number(sel.value) : null }); load(); } catch (e) { alert(e.message); }
     });
@@ -499,13 +549,21 @@
     const V = Object.fromEntries(reviews.map(v => [v.student_id, v]));
     const open = new Set([...document.querySelectorAll('#reps details[open]')].map(d => d.dataset.sid));
     const QS = { pending: '<span class="text-amber-700">검토 대기</span>', approved: '<span class="text-emerald-700">승인됨</span>', rejected: '<span class="text-slate-500">보내지 않음</span>', none: '' };
+    const repCard = (r, no, latest) => `<div class="rounded-lg border ${latest ? 'border-[#1F2D4D] border-2' : 'border-slate-200'} p-2 bg-white"><div class="font-bold">${latest ? '<span class="px-1.5 py-0.5 rounded bg-[#1F2D4D] text-white mr-1">평가 대상(최근 제출)</span>' : ''}${no}번째 제출 · ${fmt(r.created_at)} · 산화 칼슘 ${esc(r.body?.cao)} g, 물 ${esc(r.body?.water)} g ${QS[r.q_status] || ''}</div>
+          <p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body?.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body?.science)}</p><p class="mt-1 whitespace-pre-line"><b>안전</b> ${esc(r.body?.safety)}</p><p class="mt-1 whitespace-pre-line"><b>AI 한계</b> ${esc(r.body?.limits)}</p>
+          ${r.ai_question ? `<p class="mt-1 p-1.5 rounded bg-[#E4E7EE] whitespace-pre-line"><b>학생에게 간 질문</b> ${esc(r.ai_question)}</p>` : ''}</div>`;
+    // 항목별로 모아 보기
+    const cf = $('cmp-field').value;
+    $('cmp').classList.toggle('hidden', !cf); $('reps').classList.toggle('hidden', Boolean(cf));
+    if (cf) {
+      const key = { evidence: 'data', science: 'science', safety: 'safety', limits: 'safety' }[cf];
+      $('cmp').innerHTML = `<table class="w-full text-xs border border-slate-200 rounded-xl overflow-hidden"><thead class="bg-slate-50"><tr><th class="p-1.5 text-left w-28">학번</th><th class="p-1.5 text-left">최근 제출 답</th><th class="p-1.5 w-44">${RUB[key]} 현재 수준</th></tr></thead><tbody>${students.filter(st => R[st.id] && pass(st)).map(st => `<tr class="border-t align-top"><td class="p-1.5 mono">${esc(st.student_no)}</td><td class="p-1.5 whitespace-pre-line">${esc(R[st.id][0].body?.[cf]) || '<span class="text-slate-400">(비어 있음)</span>'}</td><td class="p-1.5 text-center">${LV[V[st.id]?.rubric?.[key]] || '<span class="text-slate-400">확인 전</span>'}</td></tr>`).join('')}</tbody></table>`;
+    }
     $('reps').innerHTML = students.filter(s => R[s.id] && pass(s)).map(s => {
       const list = R[s.id], v = V[s.id] || {};
-      return `<details data-sid="${s.id}" class="border border-slate-200 rounded-xl p-3 text-xs" ${open.has(String(s.id)) ? 'open' : ''}><summary class="cursor-pointer">${esc(s.school)} <b class="mono">${esc(s.student_no)}</b> · 제출 ${list.length}회 · 최근 ${fmt(list[0].created_at)} ${V[s.id] ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">확인함</span>' : '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">확인 전</span>'}</summary>
-        <div class="grid lg:grid-cols-2 gap-3 mt-2"><div class="space-y-2">${list.map((r, i) => `<div class="rounded-lg border border-slate-200 p-2"><div class="font-bold">${list.length - i}번째 제출 · ${fmt(r.created_at)} · ${esc(H.GOALS[r.body?.goal]?.label || '')} · 산화 칼슘 ${esc(r.body?.cao)} g, 물 ${esc(r.body?.water)} g ${QS[r.q_status] || ''}</div>
-          <p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body?.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body?.science)}</p><p class="mt-1 whitespace-pre-line"><b>안전</b> ${esc(r.body?.safety)}</p><p class="mt-1 whitespace-pre-line"><b>AI 한계</b> ${esc(r.body?.limits)}</p>
-          ${r.ai_question ? `<p class="mt-1 p-1.5 rounded bg-[#E4E7EE] whitespace-pre-line"><b>학생에게 간 질문</b> ${esc(r.ai_question)}</p>` : ''}</div>`).join('')}</div>
-          <div class="space-y-2 rounded-xl bg-slate-50 p-3"><div class="font-bold">루브릭 (교사 확인)</div>${Object.entries(RUB).map(([k, lab]) => `<div class="flex items-center gap-2"><span class="w-36">${lab}</span>${[1, 2, 3].map(n => `<label class="flex items-center gap-0.5"><input type="radio" name="rb-${s.id}-${k}" value="${n}" ${v.rubric?.[k] === n ? 'checked' : ''}>${LV[n]}</label>`).join('')}</div>`).join('')}
+      return `<details data-sid="${s.id}" class="border border-slate-200 rounded-xl p-3 text-xs" ${open.has(String(s.id)) ? 'open' : ''}><summary class="cursor-pointer">${esc(s.school)} <b class="mono">${esc(s.student_no)}</b> · 제출 ${list.length}건 · 최근 ${fmt(list[0].created_at)} ${V[s.id] ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">확인함</span>' : '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">확인 전</span>'}</summary>
+        <div class="grid lg:grid-cols-2 gap-3 mt-2"><div class="space-y-2">${repCard(list[0], list.length, true)}${list.length > 1 ? `<details class="rounded-lg bg-slate-50 p-2"><summary class="cursor-pointer text-slate-600">이전 제출 ${list.length - 1}건 보기(고친 과정)</summary><div class="space-y-2 mt-2">${list.slice(1).map((r, i) => repCard(r, list.length - 1 - i, false)).join('')}</div></details>` : ''}</div>
+          <div class="space-y-2 rounded-xl bg-slate-50 p-3"><div class="font-bold">루브릭 (교사 확인)</div>${Object.entries(RUB).map(([k, lab]) => `<div class="flex flex-wrap items-center gap-2"><span class="w-40 font-bold">${lab}</span>${[1, 2, 3].map(n => `<label class="flex items-center gap-0.5" title="${esc(RUBC[k][n - 1])}"><input type="radio" name="rb-${s.id}-${k}" value="${n}" ${v.rubric?.[k] === n ? 'checked' : ''}>${LV[n]}</label>`).join('')}<div class="w-full text-[11px] text-slate-500 pl-1">잘함: ${RUBC[k][2]}</div></div>`).join('')}
             <textarea data-cm="${s.id}" rows="3" class="w-full px-2 py-1.5 rounded-lg border border-slate-300" placeholder="학생에게 보일 한마디">${esc(v.comment || '')}</textarea>
             <div class="flex items-center gap-2"><button data-rv="${s.id}" class="px-3 py-1.5 rounded-lg bg-[#1F2D4D] text-white font-bold">확인 저장</button><span data-rvmsg="${s.id}" class="text-slate-600">${v.reviewed_at ? `저장 ${fmt(v.reviewed_at)}` : ''}</span></div></div></div></details>`;
     }).join('') || '<p class="text-xs text-slate-400">아직 제출한 보고서가 없습니다.</p>';
@@ -524,6 +582,66 @@
 
     $('evs').innerHTML = events.filter(pass).map(x => `<tr><td class="py-1.5 px-2 whitespace-nowrap">${fmt(x.created_at)}</td><td class="text-center">${esc(x.school)}</td><td class="mono text-center">${esc(x.student_no)}</td><td class="text-center whitespace-nowrap">${chips(STEP[x.step]?.mods || [])}</td><td class="px-2">${esc(describe(x))}</td></tr>`).join('') || '<tr><td colspan="5" class="py-3 text-center text-slate-400">아직 기록이 없습니다.</td></tr>';
   }
+
+  // ---------- 학생 활동 자세히 보기 ----------
+  let stuOpen = null;
+  function openStudent(sid) { stuOpen = sid; $('stu-modal').classList.remove('hidden'); renderStudent(); }
+  $('stu-close').onclick = () => { stuOpen = null; $('stu-modal').classList.add('hidden'); };
+  $('stu-modal').onclick = (e) => { if (e.target.id === 'stu-modal') $('stu-close').onclick(); };
+  function miniChart(cv, series, thr) {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 300, h = 140;
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    const X = (t) => 28 + t / 30 * (w - 36), Y = (T) => 8 + (110 - T) / 110 * (h - 26);
+    g.strokeStyle = '#e5e7eb'; g.fillStyle = '#64748b'; g.font = '9px monospace';
+    [0, 50, 100].forEach(T => { g.beginPath(); g.moveTo(28, Y(T)); g.lineTo(w - 8, Y(T)); g.stroke(); g.fillText(T, 4, Y(T) + 3); });
+    [0, 10, 20, 30].forEach(t => g.fillText(t + '분', X(t) - 6, h - 4));
+    g.strokeStyle = '#c2410c'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(28, Y(thr)); g.lineTo(w - 8, Y(thr)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = '#3D8B6E'; g.lineWidth = 2; g.beginPath(); (series || []).forEach((p, i) => (i ? g.lineTo(X(p.t), Y(p.T)) : g.moveTo(X(p.t), Y(p.T)))); g.stroke();
+  }
+  function renderStudent() {
+    const s = data.students.find(x => x.id === stuOpen);
+    if (!s) { $('stu-close').onclick(); return; }
+    const g = goalOf(), P = {}; data.progress.filter(p => p.student_id === s.id).forEach(p => { P[p.step] = p; });
+    $('stu-title').textContent = `${s.school} ${s.student_no}`;
+    const ev = data.events.filter(e => e.student_id === s.id), runs = data.runs.filter(r => r.student_id === s.id), reps = data.reports.filter(r => r.student_id === s.id);
+    const msgs = (data.messages || []).filter(m => m.student_id === s.id);
+    const block = (id, inner) => { const st = STEP[id]; if (!st) return ''; const p = P[id]; return `<div class="rounded-xl border border-slate-200 p-3"><div class="flex items-center gap-2"><b>미션 ${st.no} ${st.emoji} ${st.title}</b><span class="ml-auto ${p?.status === 'done' ? 'text-emerald-700 font-bold' : 'text-slate-400'}">${p?.status === 'done' ? `완료 ${fmt(p.done_at)}` : p?.status === 'started' ? `진행 중(시작 ${fmt(p.started_at)})` : '시작 전'}</span></div><div class="mt-2 space-y-1">${inner || '<span class="text-slate-400">기록 없음</span>'}</div></div>`; };
+    const evs = (id) => ev.filter(e => e.step === id).map(e => `<div class="border-l-2 border-slate-200 pl-2"><span class="text-slate-400">${fmt(e.created_at)}</span> ${esc(describe(e))}</div>`).join('');
+    const runCards = (src) => runs.filter(r => src.includes(r.source)).map(r => { const sm = H.summarize(r.series || [], g.thr); return `<div class="rounded-lg border border-slate-200 p-2"><div>${{ real: '직접 측정', sim: '가상 실험', verify: '확인 실험' }[r.source]} · 산화 칼슘 ${r.cao_g} g, 물 ${r.water_g} g → 최고 ${n1(sm.tmax)} ℃, ${g.thr} ℃ 유지 ${n1(sm.hold)}분 <span class="text-slate-400">${fmt(r.created_at)}</span></div><div class="text-[10px] text-slate-500 mono break-all">${(r.series || []).map(p => p.T).join(', ')}</div><canvas data-run="${r.id}" height="140"></canvas></div>`; }).join('');
+    $('stu-body').innerHTML = (msgs.length ? `<div class="rounded-xl border-2 border-[#c2410c]/40 p-3"><b>🙋 이 학생의 질문</b>${msgs.map(m => `<div class="mt-1">${fmt(m.created_at)} · ${esc(m.body)} ${m.reply ? `<span class="text-emerald-700">→ ${esc(m.reply)}</span>` : '<span class="text-amber-700">(답 전)</span>'}</div>`).join('')}</div>` : '')
+      + block('e', evs('e')) + block('a', runCards(['real', 'sim']) + evs('a')) + block('b', evs('b')) + block('bc', runCards(['verify']) + evs('bc')) + block('c', evs('c'))
+      + block('f', reps.map((r, i) => `<div class="border-l-2 border-slate-200 pl-2"><b>${reps.length - i}번째 제출</b> ${fmt(r.created_at)} · 산화 칼슘 ${esc(r.body?.cao)} g, 물 ${esc(r.body?.water)} g<div class="whitespace-pre-line">근거: ${esc(r.body?.evidence)}\n과학적 설명: ${esc(r.body?.science)}</div>${r.ai_question ? `<div class="text-[#1F2D4D]">AI 질문: ${esc(r.ai_question)}</div>` : ''}</div>`).join(''));
+    requestAnimationFrame(() => document.querySelectorAll('#stu-body [data-run]').forEach(cv => { const r = runs.find(x => String(x.id) === cv.dataset.run); if (r) miniChart(cv, r.series, g.thr); }));
+  }
+
+  // ---------- 학생 질문 ----------
+  function renderMsgs() {
+    const ms = data.messages || [], open = ms.filter(m => !m.reply), doneM = ms.filter(m => m.reply);
+    $('msg-count').className = `px-2 py-0.5 rounded-full text-xs font-bold ${open.length ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-500'}`;
+    $('msg-count').textContent = `답 전 ${open.length}건`;
+    const keep = {}; document.querySelectorAll('[data-mtext]').forEach(t => { keep[t.dataset.mtext] = t.value; });
+    const stepLab = (id) => STEP[id] ? `미션 ${STEP[id].no}` : '';
+    $('msgs').innerHTML = open.slice().reverse().map(m => `<div class="rounded-xl border border-orange-200 bg-orange-50/50 p-3 text-xs grid lg:grid-cols-2 gap-3">
+      <div><div>${esc(m.school)} <button data-stu="${m.student_id}" class="mono font-bold underline">${esc(m.student_no)}</button> · ${stepLab(m.step)} · ${fmt(m.created_at)}</div><p class="mt-1 text-sm whitespace-pre-line">${esc(m.body)}</p>
+        ${m.has_image ? `<button data-mimg="${m.id}" class="mt-1 px-2 py-1 rounded border border-slate-300 bg-white">📷 화면 보기</button><div data-mimgbox="${m.id}" class="mt-1"></div>` : ''}</div>
+      <div class="space-y-1.5"><textarea data-mtext="${m.id}" rows="3" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white" placeholder="학생에게 보낼 답">${esc(keep[m.id] || '')}</textarea>
+        <div class="flex gap-2 items-center"><button data-mok="${m.id}" class="px-3 py-1.5 rounded-lg bg-[#c2410c] text-white font-bold">답 보내기</button><span data-mmsg="${m.id}" class="text-slate-600"></span></div></div></div>`).join('') || '<p class="text-xs text-slate-400">답할 질문이 없습니다.</p>';
+    $('msgs-done').innerHTML = doneM.slice(0, 50).map(m => `<div class="border border-slate-200 rounded-lg p-2">${esc(m.student_no)} · ${stepLab(m.step)} · ${fmt(m.created_at)}<p class="mt-1 whitespace-pre-line">${esc(m.body)}</p><p class="mt-1 text-emerald-800 whitespace-pre-line">답: ${esc(m.reply)}</p></div>`).join('') || '<p class="text-slate-400">아직 없습니다.</p>';
+    $('msgs').querySelectorAll('[data-stu]').forEach(b => b.onclick = () => openStudent(Number(b.dataset.stu)));
+    $('msgs').querySelectorAll('[data-mimg]').forEach(b => b.onclick = async () => {
+      const box = document.querySelector(`[data-mimgbox="${b.dataset.mimg}"]`);
+      box.textContent = '불러오는 중…';
+      try { const d = await call('msg_image', { id: Number(b.dataset.mimg) }); box.innerHTML = d.image ? `<img src="${d.image}" class="max-w-full rounded-lg border border-slate-300 cursor-zoom-in" onclick="window.open().document.write('<img src=&quot;'+this.src+'&quot;>')">` : '그림이 없습니다.'; }
+      catch (e) { box.textContent = e.message; }
+    });
+    $('msgs').querySelectorAll('[data-mok]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.mok, t = document.querySelector(`[data-mtext="${id}"]`).value.trim();
+      if (!t) return;
+      try { await call('msg_reply', { id: Number(id), reply: t }); load(); } catch (e) { document.querySelector(`[data-mmsg="${id}"]`).textContent = e.message; }
+    });
+  }
+  $('cmp-field').onchange = () => render();
 
   function postText(p) {
     const b = p.body || {};

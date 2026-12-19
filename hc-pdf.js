@@ -138,5 +138,22 @@
   };
   App.pdfRefresh = refresh; // hc-app.js의 renderNav가 단계 상태를 그릴 때마다 부른다
   refresh();
+  // 선생님께 질문할 때 지금 보고 있는 미션 화면을 작은 그림(JPEG)으로 찍는다
+  App.capture = async () => {
+    const sec = [...document.querySelectorAll('section[data-step]')].find(x => !x.classList.contains('hidden'));
+    if (!sec) return null;
+    await loadLibs();
+    const restore = swapFields(sec);
+    try {
+      const c = await window.html2canvas(sec, { scale: 1, backgroundColor: '#ffffff', logging: false, ignoreElements: el => el.hasAttribute && el.hasAttribute('data-pdf-skip') });
+      const k = Math.min(1, 900 / c.width), maxH = 1600;
+      const out = document.createElement('canvas');
+      out.width = Math.round(c.width * k); out.height = Math.min(maxH, Math.round(c.height * k));
+      out.getContext('2d').drawImage(c, 0, 0, c.width, out.height / k, 0, 0, out.width, out.height);
+      let q = 0.6, url = out.toDataURL('image/jpeg', q);
+      while (url.length > 550000 && q > 0.25) { q -= 0.1; url = out.toDataURL('image/jpeg', q); }
+      return url;
+    } finally { restore(); }
+  };
   App.pdfStep = (id) => download(id, document.querySelector(`section[data-step="${id}"] [data-pdf-bar]`));
 })();
