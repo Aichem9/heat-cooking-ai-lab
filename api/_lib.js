@@ -151,12 +151,20 @@ export function maskDeep(v) {
   return { value: walk(v), hit };
 }
 
+// Claude 5.x 모델은 생각(thinking)이 기본으로 켜져 있고, 생각한 토큰도 max_tokens에 들어간다.
+// 짧은 답만 필요하므로 생각을 끄고, 모델이 끄기를 받지 않으면 생각할 여유를 더 주어 다시 묻는다.
 export async function callClaude({ apiKey, model, system, user, maxTokens = 700 }) {
-  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+  const ask = (extra) => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] })
+    body: JSON.stringify({ model, system, messages: [{ role: 'user', content: user }], ...extra })
   });
+  let resp = await ask({ max_tokens: maxTokens, thinking: { type: 'disabled' } });
+  if (resp.status === 400) {
+    const t = await resp.clone().text();
+    if (/thinking/i.test(t)) resp = await ask({ max_tokens: maxTokens + 8000, output_config: { effort: 'low' } });
+    if (resp.status === 400 && /effort|output_config/i.test(await resp.clone().text())) resp = await ask({ max_tokens: maxTokens + 8000 });
+  }
   if (!resp.ok) {
     const t = (await resp.text()).slice(0, 300);
     console.error('anthropic', resp.status, t);
@@ -168,7 +176,12 @@ export async function callClaude({ apiKey, model, system, user, maxTokens = 700 
     throw new HttpError(502, why);
   }
   const data = await resp.json();
-  return (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
+  const text = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
+  if (!text) {
+    console.error('anthropic empty', data.stop_reason, model);
+    throw new HttpError(502, 'AI가 답을 끝까지 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+  }
+  return text;
 }
 
 // ---------- AI 발열 설계자 공통 상수 ----------

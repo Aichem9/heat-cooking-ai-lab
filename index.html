@@ -87,8 +87,8 @@
               <p class="text-[11px] text-slate-500">위 질량 칸에는 계획값이 아니라 저울로 실제로 잰 값을 넣습니다.</p>
               <label id="a-drop" class="block rounded-xl border-2 border-dashed border-[#3D8B6E]/60 bg-white p-4 text-center cursor-pointer hover:bg-[#E6F2EC]">
                 <input id="a-file" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden">
-                <div class="text-sm font-bold text-[#2f6e57]">📄 센서 결과 CSV 올리기</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">눌러서 고르거나 파일을 여기로 끌어다 놓습니다 (SPARKvue, Graphical Analysis, MBL, 엑셀 CSV)</div>
+                <div id="a-drop-title" class="text-sm font-bold text-[#2f6e57]">📄 센서 결과 CSV 올리기</div>
+                <div id="a-drop-sub" class="text-[11px] text-slate-500 mt-0.5">눌러서 고르거나 파일을 여기로 끌어다 놓습니다 (SPARKvue, Graphical Analysis, MBL, 엑셀 CSV)</div>
               </label>
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
                 <span class="text-slate-500">양식 받기:</span>
@@ -113,7 +113,8 @@
                 <button id="a-plot" class="mt-1 w-full py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">그래프로 확인</button></details>
             </div>
             <div data-apane="sim" class="hidden space-y-2">
-              <p class="text-xs text-slate-500">가상 실험은 반응열(산화 칼슘 1 g당 약 1,160 J), 물의 열용량과 기화열, 컵 밖으로 빠져나가는 열을 계산하고 센서 잡음을 넣습니다.</p>
+              <p class="text-xs text-slate-500">가상 실험은 반응열(산화 칼슘 1 g당 약 1,160 J), 물의 열용량과 기화열, 컵 밖으로 빠져나가는 열을 계산합니다. 실제 실험처럼 같은 질량이어도 매번 조금씩 다르게 나옵니다.</p>
+              <p class="text-[11px] text-rose-700">⚠ 계산으로 구한 값이라 실제와 다를 수 있습니다. 특히 물이 아주 적으면 실제로는 100 ℃보다 훨씬 뜨거워져 화상 위험이 있습니다.</p>
               <button id="a-sim" class="w-full py-2 rounded-xl text-white text-sm font-bold" style="background:#3D8B6E">가상 실험 실행</button>
             </div>
             <div id="a-sum" class="text-sm"></div>
@@ -124,7 +125,7 @@
           <div class="lg:col-span-3 space-y-2">
             <canvas id="a-chart" height="280"></canvas>
             <div class="text-xs font-bold text-slate-600 flex items-center gap-2">학급 데이터 <span id="a-count" class="font-normal text-slate-500"></span> <button id="a-reload" class="ml-auto px-2 py-0.5 rounded border border-slate-300 font-normal">새로고침</button></div>
-            <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-1.5">출처</th><th>산화 칼슘(g)</th><th>물(g)</th><th>최고 온도</th><th>목표 온도 이상 유지</th></tr></thead><tbody id="a-runs" class="divide-y divide-slate-100 text-center"></tbody></table></div>
+            <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-1.5">출처</th><th>산화 칼슘(g)</th><th>물(g)</th><th>최고 온도</th><th>목표 온도 유지 시간</th><th></th></tr></thead><tbody id="a-runs" class="divide-y divide-slate-100 text-center"></tbody></table></div>
           </div>
         </div>
       </div>
@@ -141,6 +142,7 @@
               <div id="b-data" class="text-sm"></div>
               <div data-share class="hidden text-xs space-x-2"><label><input type="radio" name="b-scope" value="class" checked> 학급 전체</label><label><input type="radio" name="b-scope" value="group"> 우리 모둠 측정만</label></div>
               <button id="b-aug" class="w-full py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:opacity-50">가상 실험 데이터 10개 보태기 (0/30)</button>
+              <button id="b-unaug" class="hidden w-full py-1 rounded-lg text-[11px] text-slate-600 underline">↩ 보탠 가상 데이터 지우기</button>
               <p id="b-warn" class="text-[11px] text-rose-700"></p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3 space-y-2">

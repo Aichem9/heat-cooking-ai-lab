@@ -409,7 +409,7 @@
   }
   function renderMisc(r, src, when) {
     if (!r) return '';
-    if (r.raw) return `<div class="rounded-xl bg-[#E3EDF8] p-3 text-sm whitespace-pre-line">${esc(r.raw)}</div>`;
+    if (r.raw) return `<div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm">AI 답이 중간에 끊겨 표로 정리하지 못했습니다. <b>[분류 리포트 만들기]</b>를 다시 눌러 주세요.<details class="mt-1 text-xs text-slate-500"><summary class="cursor-pointer">AI가 보낸 원문 보기</summary><div class="whitespace-pre-line">${esc(r.raw)}</div></details></div>`;
     const n = r.n || 1, types = Array.isArray(r.types) ? r.types : [];
     const bar = (k, label, color) => `<div class="flex items-center gap-2"><span class="w-40 text-xs">${label}</span><div class="flex-1 h-4 bg-slate-100 rounded overflow-hidden"><div class="h-full" style="width:${Math.round((k || 0) / n * 100)}%;background:${color}"></div></div><span class="mono text-xs w-16 text-right">${k || 0}명 (${Math.round((k || 0) / n * 100)}%)</span></div>`;
     return `<div class="rounded-xl bg-[#E3EDF8] p-4 space-y-2"><div class="text-xs text-slate-600">${SRC[src] || src} · 응답 ${n}명${when ? ` · ${fmt(when)}` : ''}</div>

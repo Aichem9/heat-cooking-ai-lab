@@ -357,6 +357,17 @@ begin
   return v_id;
 end $$;
 
+-- 학생이 잘못 저장한 내 측정 지우기(자기 것만)
+create or replace function public.hc_api_run_delete(p_secret text, p_sid bigint, p_rid bigint)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  perform public._check_secret(p_secret);
+  delete from public.hc_runs where id = p_rid and student_id = p_sid;
+  get diagnostics n = row_count;
+  return n > 0;
+end $$;
+
 -- 학급 측정값(식별 정보 없이) + 내 것/우리 모둠 것 표시
 create or replace function public.hc_api_class_runs(p_secret text, p_class_id uuid, p_sid bigint)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -483,13 +494,13 @@ revoke all on function public.hc_api_teacher_register, public.hc_api_teacher_get
   public.hc_api_purge_expired, public.hc_api_class_create, public.hc_api_class_get, public.hc_api_class_list, public.hc_api_class_update,
   public.hc_api_class_delete, public.hc_api_groups, public.hc_api_group_make, public.hc_api_group_edit, public.hc_api_group_assign,
   public.hc_api_group_posts, public.hc_api_group_post, public.hc_api_group_post_delete, public.hc_api_student_join, public.hc_api_student_delete,
-  public.hc_api_progress, public.hc_api_save_run, public.hc_api_class_runs, public.hc_api_save_event, public.hc_api_save_report,
+  public.hc_api_progress, public.hc_api_save_run, public.hc_api_run_delete, public.hc_api_class_runs, public.hc_api_save_event, public.hc_api_save_report,
   public.hc_api_count_reports_today, public.hc_api_my_state, public.hc_api_teacher_data, public.hc_api_queue_decide, public.hc_api_save_review,
   public.hc_api_misc_answers, public.hc_api_misc_save from public;
 grant execute on function public.hc_api_teacher_register, public.hc_api_teacher_get, public.hc_api_teacher_update, public.hc_api_teacher_delete,
   public.hc_api_purge_expired, public.hc_api_class_create, public.hc_api_class_get, public.hc_api_class_list, public.hc_api_class_update,
   public.hc_api_class_delete, public.hc_api_groups, public.hc_api_group_make, public.hc_api_group_edit, public.hc_api_group_assign,
   public.hc_api_group_posts, public.hc_api_group_post, public.hc_api_group_post_delete, public.hc_api_student_join, public.hc_api_student_delete,
-  public.hc_api_progress, public.hc_api_save_run, public.hc_api_class_runs, public.hc_api_save_event, public.hc_api_save_report,
+  public.hc_api_progress, public.hc_api_save_run, public.hc_api_run_delete, public.hc_api_class_runs, public.hc_api_save_event, public.hc_api_save_report,
   public.hc_api_count_reports_today, public.hc_api_my_state, public.hc_api_teacher_data, public.hc_api_queue_decide, public.hc_api_save_review,
   public.hc_api_misc_answers, public.hc_api_misc_save to anon, authenticated;

@@ -57,12 +57,16 @@
     const box = (el, text, extra = '') => {
       const cs = getComputedStyle(el), d = document.createElement('div');
       d.textContent = text;
-      d.style.cssText = `white-space:pre-wrap;word-break:break-word;border:${cs.border};border-radius:${cs.borderRadius};padding:${cs.padding};font-size:${cs.fontSize};font-family:${cs.fontFamily};font-weight:400;line-height:1.5;background:#fff;color:#111;margin-top:${cs.marginTop};min-height:${el.tagName === 'TEXTAREA' ? '2.2em' : 'auto'};${extra}`;
+      d.style.cssText = `box-sizing:border-box;white-space:pre-wrap;word-break:break-word;border:${cs.border};border-radius:${cs.borderRadius};padding:${cs.padding};font-size:${cs.fontSize};font-family:${cs.fontFamily};font-weight:400;line-height:1.5;background:#fff;color:#111;margin-top:${cs.marginTop};min-height:${el.tagName === 'TEXTAREA' ? '2.2em' : 'auto'};${extra}`;
       el.after(d); el.style.display = 'none';
       undo.push(() => { d.remove(); el.style.display = ''; });
     };
     sec.querySelectorAll('textarea').forEach(t => { if (t.offsetParent !== null) box(t, t.value || ' '); });
     sec.querySelectorAll('select').forEach(x => { if (x.offsetParent !== null) box(x, x.selectedOptions[0]?.textContent || ''); });
+    // 숫자·글 입력 칸도 html2canvas가 글자 아래쪽을 잘라 그리므로 같은 크기의 글 상자로 바꾼다
+    sec.querySelectorAll('input[type=number],input[type=text],input:not([type])').forEach(x => { if (x.offsetParent !== null) box(x, x.value || ' ', `width:${x.offsetWidth}px;font-family:ui-monospace,monospace;`); });
+    // 그래프 제목과 그래프가 겹쳐 보이지 않게 잠시 간격을 둔다
+    sec.querySelectorAll('canvas').forEach(c => { const m = c.style.marginTop; c.style.marginTop = '6px'; undo.push(() => { c.style.marginTop = m; }); });
     sec.querySelectorAll('details').forEach(d => {
       if (d.querySelector('#f-hist') || d.closest('#f-hist')) { const o = d.open; d.open = true; undo.push(() => { d.open = o; }); }
     });
@@ -71,7 +75,7 @@
 
   async function download(id, bar, auto = false) {
     const msg = bar.querySelector('[data-pdf-msg]'), btn = bar.querySelector('[data-pdf-go]');
-    btn.disabled = true; msg.textContent = 'PDF를 만드는 중이다…';
+    btn.disabled = true; msg.textContent = 'PDF를 만드는 중입니다…';
     const sec = document.querySelector(`section[data-step="${id}"]`), s = STEP[id];
     const w = App.pdfWho?.() || who() || {};
     const head = document.createElement('div');
@@ -88,6 +92,8 @@
     const restore = () => { restore0(); sec.style.width = oldW; sec.style.maxWidth = oldMax; };
     try {
       await loadLibs();
+      if (document.fonts?.ready) await document.fonts.ready;
+      App.redraw?.(id);                                         // 800px 폭에 맞춰 그래프를 다시 그려 잘리지 않게
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const canvas = await window.html2canvas(sec, {
         scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false,
@@ -119,6 +125,7 @@
       msg.textContent = e.message || 'PDF를 만들지 못했습니다.';
     } finally {
       head.remove(); restore(); btn.disabled = false;
+      requestAnimationFrame(() => App.redraw?.(id));          // 화면 폭으로 되돌린 그래프
     }
   }
 

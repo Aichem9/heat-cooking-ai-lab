@@ -188,7 +188,7 @@ export default handler(async (body) => {
       if (!ai.apiKey) throw new HttpError(400, '저장된 API 키가 없습니다. 내 계정 설정에서 등록해 주세요.');
       const answers = await rpc('hc_api_misc_answers', { p_class_id: c.id, p_source: body.source });
       if (answers.length < 3) throw new HttpError(400, `응답이 3개 이상 모여야 분류할 수 있습니다(지금 ${answers.length}개).`);
-      const text = await callClaude({ apiKey: ai.apiKey, model: ai.model, system: miscSystem(src), user: answers.slice(0, 80).map((a, i) => `${i + 1}. ${src.line(a)}`).join('\n'), maxTokens: 1400 });
+      const text = await callClaude({ apiKey: ai.apiKey, model: ai.model, system: miscSystem(src), user: answers.slice(0, 80).map((a, i) => `${i + 1}. ${src.line(a)}`).join('\n'), maxTokens: 3000 });
       const result = parseJson(text) || { raw: text };
       result.n = Math.min(answers.length, 80);
       const id = await rpc('hc_api_misc_save', { p_class_id: c.id, p_source: body.source, p_n: result.n, p_result: result, p_model: ai.model });

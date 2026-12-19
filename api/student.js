@@ -49,6 +49,12 @@ export default handler(async (body) => {
       return { id };
     }
 
+    case 'run_delete': {
+      const ok = await rpc('hc_api_run_delete', { p_sid: sid, p_rid: Number(body.id) });
+      if (!ok) throw new HttpError(404, '지울 수 있는 내 측정을 찾지 못했습니다.');
+      return { ok: true };
+    }
+
     case 'runs':
       return { runs: await rpc('hc_api_class_runs', { p_class_id: t.cid, p_sid: sid }) };
 

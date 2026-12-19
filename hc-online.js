@@ -25,7 +25,7 @@
 
   // ================= 교사 체험 모드: 서버에 아무것도 저장하지 않는다 =================
   const demo = {
-    progress: {}, runs: [], reports: [], posts: [], seq: 1,
+    progress: {}, runs: [], reports: [], posts: [], events: [], seq: 1,
     steps: (qs.get('steps') || '').split(',').filter(x => H.STEP_IDS.includes(x)),
     goal: H.GOALS[qs.get('goal')] ? qs.get('goal') : 'ramen',
     mode: !ANON && qs.get('mode') === 'group' ? 'group' : 'individual',
@@ -34,10 +34,10 @@
   if (!demo.steps.length) demo.steps = H.STEP_IDS.slice();
   const ANON_KEY = `hclab_anon_${demo.steps.join(',')}_${demo.goal}`, ANON_LABEL = 'hclab_anon_label';
   function anonLoad() {
-    try { const d = JSON.parse(localStorage.getItem(ANON_KEY) || 'null'); if (d) Object.assign(demo, { progress: d.progress || {}, runs: d.runs || [], reports: d.reports || [], seq: d.seq || 1 }); } catch (_) {}
+    try { const d = JSON.parse(localStorage.getItem(ANON_KEY) || 'null'); if (d) Object.assign(demo, { progress: d.progress || {}, runs: d.runs || [], reports: d.reports || [], events: d.events || [], seq: d.seq || 1 }); } catch (_) {}
   }
   function anonSave() {
-    try { localStorage.setItem(ANON_KEY, JSON.stringify({ progress: demo.progress, runs: demo.runs, reports: demo.reports, seq: demo.seq })); }
+    try { localStorage.setItem(ANON_KEY, JSON.stringify({ progress: demo.progress, runs: demo.runs, reports: demo.reports, events: demo.events.slice(0, 30), seq: demo.seq })); }
     catch (_) { /* 저장 공간이 모자라도 활동은 계속한다 */ }
   }
   function anonClear() {
@@ -49,18 +49,19 @@
   }
   async function demoApi(path, b) {
     const r = await demoCore(path, b);
-    if (ANON && ['progress', 'run', 'event', 'report'].includes(b.action)) anonSave();
+    if (ANON && ['progress', 'run', 'run_delete', 'event', 'report'].includes(b.action)) anonSave();
     return r;
   }
   async function demoCore(path, b) {
     await new Promise(r => setTimeout(r, ANON ? 30 : 120));
     const now = new Date().toISOString();
     switch (b.action) {
-      case 'state': return { title: ANON ? '익명 모드' : '교사 체험 모드', steps: demo.steps, goal: demo.goal, progress: Object.entries(demo.progress).map(([step, status]) => ({ step, status })), reports: demo.reports, review: null, group: demo.mode === 'group' ? { id: 1, name: '체험 모둠' } : null, work: { mode: demo.mode, lock: false, groups: [{ id: 1, name: '체험 모둠', n: 1 }] }, ai: { ready: demo.ai, enabled: demo.ai, review: false, remaining: 99, limit: 99 } };
+      case 'state': return { title: ANON ? '익명 모드' : '교사 체험 모드', steps: demo.steps, goal: demo.goal, progress: Object.entries(demo.progress).map(([step, status]) => ({ step, status })), reports: demo.reports, events: demo.events, review: null, group: demo.mode === 'group' ? { id: 1, name: '체험 모둠' } : null, work: { mode: demo.mode, lock: false, groups: [{ id: 1, name: '체험 모둠', n: 1 }] }, ai: { ready: demo.ai, enabled: demo.ai, review: false, remaining: 99, limit: 99 } };
       case 'progress': if (demo.progress[b.step] !== 'done') demo.progress[b.step] = b.status; return { ok: true };
       case 'run': demo.runs.push({ id: 100 + demo.seq++, source: b.source, cao_g: b.cao, water_g: b.water, series: b.series, mine: true, mygroup: true, created_at: now }); return { id: demo.seq };
       case 'runs': return { runs: demo.runs };
-      case 'event': return { id: demo.seq++ };
+      case 'event': demo.events.unshift({ id: demo.seq, step: b.step, data: b.data, created_at: now }); return { id: demo.seq++ };
+      case 'run_delete': demo.runs = demo.runs.filter(r => !(r.mine && r.id === b.id)); return { ok: true };
       case 'report': {
         const q = b.ask && demo.ai ? '[체험 모드 예시 질문] 근거를 잘 정리했습니다. 그런데 물을 지금보다 두 배로 넣으면 최고 온도와 유지 시간은 어떻게 달라질까? 그 까닭을 반응열과 물의 열용량으로 설명할 수 있을까?' : null;
         demo.reports.unshift({ id: demo.seq++, body: b.report, q_status: q ? 'approved' : 'none', ai_question: q, created_at: now });
@@ -178,6 +179,7 @@
     work = st.work || work; myGroup = st.group || null;
     App.group = myGroup; App.workMode = work.mode;
     App.renderReports(st.reports || [], st.review, st.ai);
+    App.restoreEvents?.(st.events);
     if (who && st.title && who.title !== st.title) { who.title = st.title; localStorage.setItem(LS_S, JSON.stringify(who)); $('pl-title') && ($('pl-title').textContent = st.title); }
     renderGroupUi();
     return st;

@@ -70,7 +70,8 @@
   }
   // 학생이 붙여 넣은 온도 목록(30초 간격) → 시계열
   function parseSeries(text, interval = 0.5) {
-    const nums = String(text).split(/[\s,;\t]+/).map(Number).filter(Number.isFinite);
+    // 빈칸(끝에 남은 쉼표 등)은 0 ℃로 읽지 않고 뺀다
+    const nums = String(text).split(/[\s,;\t]+/).filter(x => x !== '').map(Number).filter(Number.isFinite);
     return nums.slice(0, 120).map((T, i) => ({ t: +(i * interval).toFixed(2), T }));
   }
 
@@ -203,9 +204,13 @@
       lo: { m: Math.min(...rows.map(r => r.m)), w: Math.min(...rows.map(r => r.w)) },
       hi: { m: Math.max(...rows.map(r => r.m)), w: Math.max(...rows.map(r => r.w)) } };
   }
-  function predict(model, m, w) {
+  // thr를 주면 최고 온도가 목표 온도보다 낮을 때 유지 시간을 0분으로 맞춘다(두 출력이 서로 어긋나지 않게)
+  function predict(model, m, w, thr) {
     const x = feats(m, w, model.deg), dot = (wv) => wv.reduce((s, v, i) => s + v * x[i], 0);
-    return { tmax: dot(model.wTmax), hold: Math.max(0, dot(model.wHold)) };
+    const tmax = dot(model.wTmax);
+    let hold = Math.max(0, dot(model.wHold));
+    if (thr != null && tmax < thr) hold = 0;
+    return { tmax, hold };
   }
   function mae(model, rows) {
     if (!rows.length) return { tmax: null, hold: null };
@@ -226,7 +231,7 @@
     const cand = [];
     for (let m = GRID.m0; m <= GRID.m1; m += GRID.dm) for (let w = GRID.w0; w <= GRID.w1; w += GRID.dw) {
       if (rows && !nearData(rows, m, w)) continue;
-      const p = predict(model, m, w);
+      const p = predict(model, m, w, goal.thr);
       const okHold = p.hold >= goal.minHold + 0.5, okMax = goal.maxT == null || p.tmax <= goal.maxT - 1;
       if (okHold && okMax) cand.push({ m, w, ...p, margin: Math.min(p.hold - goal.minHold, goal.maxT == null ? 99 : goal.maxT - p.tmax) });
     }
