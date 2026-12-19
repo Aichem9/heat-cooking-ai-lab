@@ -29,8 +29,8 @@
       bar.setAttribute('data-pdf-bar', '');
       bar.setAttribute('data-pdf-skip', '');
       bar.className = 'hidden border-t border-emerald-200 bg-emerald-50 px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs';
-      bar.innerHTML = `<span class="font-bold text-emerald-800">✓ 이 활동을 마쳤습니다.</span>
-        <button type="button" data-pdf-go class="ml-auto px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-800 bg-white font-bold">📄 활동 기록 PDF 다시 받기</button>
+      bar.innerHTML = `<span class="font-bold text-emerald-800">✓ 이 미션을 마쳤습니다. 답을 다 고친 뒤 PDF를 받아 선생님께 냅니다.</span>
+        <button type="button" data-pdf-go class="ml-auto px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">📄 활동 기록 PDF 받기</button>
         <button type="button" data-next class="hidden px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold"></button>
         <span data-pdf-msg class="w-full text-emerald-800"></span>`;
       bar.querySelector('[data-pdf-go]').onclick = () => download(id, bar);
@@ -47,7 +47,7 @@
       bar.classList.toggle('hidden', App.progress?.[id] !== 'done');
       const n = nextOf(id), nb = bar.querySelector('[data-next]');
       nb.classList.toggle('hidden', !n);
-      if (n) nb.textContent = `다음 활동: ${STEP[n].period} ${STEP[n].title} →`;
+      if (n) { nb.textContent = `다음: 미션 ${STEP[n].no} ${STEP[n].title} →`; nb.className = 'px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-800 bg-white font-bold'; }
     });
   }
 
@@ -83,7 +83,7 @@
     head.style.cssText = 'padding:14px 18px;border-bottom:2px solid #1F2D4D;background:#fff;font-size:12px;color:#1F2D4D';
     const now = new Date();
     head.innerHTML = `<div style="font-size:16px;font-weight:800">AI 발열 설계자 — 활동 기록</div>
-      <div style="margin-top:4px">${esc(s.period)} · 모듈 ${s.mods.map(m => `${m} ${esc(H.MODULES[m].name)}`).join(' → ')} · ${esc(s.title)}</div>
+      <div style="margin-top:4px">미션 ${s.no} · ${esc(s.period)} · ${esc(s.title)}</div>
       <div style="margin-top:2px;color:#475569">${w.title ? `수업: ${esc(w.title)} · ` : ''}${w.school ? `${esc(w.school)} · ` : ''}${w.no ? `학번 ${esc(w.no)} · ` : ''}${w.label ? `이름표: ${esc(w.label)} · ` : ''}내려받은 때: ${now.toLocaleString('ko-KR')}</div>`;
     sec.prepend(head);
     const oldW = sec.style.width, oldMax = sec.style.maxWidth;
@@ -117,7 +117,7 @@
         pdf.text(`${p + 1} / ${pages}`, 210 - M, 297 - 6, { align: 'right' });
       }
       const tag = w.no || w.label;
-      const name = `AI발열설계자_${safeName(s.period)}_${safeName(s.title)}${tag ? '_' + safeName(tag) : ''}.pdf`;
+      const name = `AI발열설계자_미션${s.no}_${safeName(s.title)}${tag ? '_' + safeName(tag) : ''}.pdf`;
       pdf.save(name);
       msg.textContent = `PDF 저장: ${name}`;
     } catch (e) {
@@ -130,11 +130,11 @@
   }
 
   addBars();
-  // 활동을 처음 마치면 PDF를 바로 내려받는다(AI 사용 여부와 상관없이 브라우저 안에서 만든다)
+  // 미션을 마치면 PDF 받기 줄을 보여 준다. 답을 고친 뒤의 화면을 받도록 학생이 직접 누른다(검토 의견 반영)
   App.onStepDone = (id) => {
     refresh();
     const bar = document.querySelector(`section[data-step="${id}"] [data-pdf-bar]`);
-    if (bar) setTimeout(() => download(id, bar, true), 300);   // 결과 문구가 화면에 그려진 뒤 찍는다
+    if (bar) { bar.querySelector('[data-pdf-msg]').textContent = ''; bar.animate?.([{ background: '#a7f3d0' }, { background: '#ecfdf5' }], 900); }
   };
   App.pdfRefresh = refresh; // hc-app.js의 renderNav가 단계 상태를 그릴 때마다 부른다
   refresh();

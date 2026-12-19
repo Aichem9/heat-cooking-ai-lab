@@ -240,7 +240,7 @@
     $('gb-fab').textContent = myGroup ? `👥 ${myGroup.name} 자료실` : '👥 모둠 고르기';
     $('gb-name').textContent = myGroup ? myGroup.name : '모둠 없음';
     $('gb-pick').innerHTML = work.lock
-      ? `<p class="text-slate-500">선생님이 모둠을 정해 두었습니다. ${myGroup ? '' : '아직 배정되지 않았습니다. 선생님께 말씀드립니다.'}</p>`
+      ? `<p class="text-slate-600">나의 모둠: <b>${myGroup ? esc(myGroup.name) : '아직 배정되지 않음'}</b></p>`
       : `<div class="font-bold text-slate-600">내 모둠 고르기</div><div class="flex flex-wrap gap-1">${work.groups.map(g => `<button data-g="${g.id}" class="px-2 py-1 rounded-lg border ${myGroup?.id === g.id ? 'bg-[#1F2D4D] text-white border-[#1F2D4D]' : 'border-slate-300'}">${esc(g.name)} <span class="opacity-60">${g.n}명</span></button>`).join('') || '<span class="text-slate-400">선생님이 아직 모둠을 만들지 않았습니다.</span>'}${myGroup ? '<button data-g="" class="px-2 py-1 rounded-lg border border-slate-300 text-slate-500">개인으로</button>' : ''}</div>`;
     $('gb-pick').querySelectorAll('[data-g]').forEach(b => b.onclick = async () => {
       try { await App.api('student', { action: 'set_group', groupId: b.dataset.g ? Number(b.dataset.g) : null }); await App.loadState(); await App.loadRuns(); loadBoard(); }
@@ -289,7 +289,7 @@
         $('an-label').value = localStorage.getItem(ANON_LABEL) || '';
         $('an-label').onchange = () => { const v = $('an-label').value.trim().slice(0, 30); v ? localStorage.setItem(ANON_LABEL, v) : localStorage.removeItem(ANON_LABEL); };
         $('an-clear').onclick = () => {
-          if (!confirm('이 기기에 남은 활동 기록과 이름표를 모두 지웁니다. 내려받은 PDF는 지워지지 않습니다. 지울까?')) return;
+          if (!confirm('이 기기에 남은 활동 기록과 이름표를 모두 지웁니다. 내려받은 PDF는 지워지지 않습니다. 지울까요?')) return;
           anonClear(); localStorage.removeItem(ANON_LABEL); location.reload();
         };
       }

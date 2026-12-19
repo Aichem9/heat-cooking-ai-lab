@@ -12,192 +12,242 @@
     canvas { display: block; width: 100%; }
     .card { background: #fff; border-radius: 1rem; border: 1px solid #e2ddd2; }
     .step-btn { transition: transform .15s, box-shadow .15s; }
-    .step-btn.on { box-shadow: 0 0 0 3px var(--c); transform: translateY(-1px); }
-    .mchip { display: inline-flex; align-items: center; justify-content: center; min-width: 1.4rem; height: 1.4rem; border-radius: .35rem; color: #fff; font-weight: 800; font-size: .75rem; padding: 0 .3rem; }
+    .step-btn.on { box-shadow: 0 0 0 3px var(--c); transform: translateY(-2px); }
     .sec-head { background: var(--c); color: #fff; }
     input[type=range] { accent-color: #4F3D8F; }
     .tab.on { background: #1e2a3a; color: #fff; }
+    .num { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 999px; color: #fff; font-weight: 800; font-size: .75rem; flex-shrink: 0; }
+    .tile { border-radius: .9rem; padding: .7rem .9rem; background: #f8fafc; border: 1px solid #e2e8f0; }
+    .tile b { font-size: 1.4rem; }
+    .robot { border-radius: 1rem; padding: .8rem 1rem; }
+    @keyframes steam { 0% { transform: translateY(0) scale(1); opacity: .8; } 100% { transform: translateY(-34px) scale(1.6); opacity: 0; } }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .ramen { position: relative; display: inline-block; font-size: 3.2rem; animation: bob 1.2s ease-in-out infinite; }
+    .ramen i { position: absolute; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #cbd5e1; animation: steam 1.6s ease-out infinite; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
   <header class="bg-[#13243d] text-white">
     <div class="max-w-7xl mx-auto px-4 py-4" id="head-box">
-      <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-        <span class="px-2 py-0.5 rounded bg-white/15 border border-white/20">한국과학창의재단 과학교과 연계 AI 교수·학습 자료</span>
-        <span class="px-2 py-0.5 rounded bg-amber-400/20 border border-amber-300/40 text-amber-100">모듈형 AI-과학탐구 · 고등학교 통합과학2</span>
-        <span class="px-2 py-0.5 rounded bg-sky-400/20 border border-sky-300/40 text-sky-100 mono">[10통과2-01-05]</span>
-      </div>
-      <h1 class="text-xl md:text-2xl font-bold mt-1.5">AI 발열 설계자</h1>
-      <p class="text-xs text-slate-300 mt-0.5">불 없이 산화 칼슘과 물의 발열 반응으로 음식을 익히려면 얼마나 섞어야 할까? 측정 데이터로 AI를 학습시켜 배합비를 찾고, AI가 틀리는 까닭을 반응열과 물의 기화로 설명합니다.</p>
+      <div class="text-[11px] text-slate-300">한국과학창의재단 과학교과 연계 AI 교수·학습 자료</div>
+      <h1 class="text-xl md:text-2xl font-bold mt-0.5">AI 발열 설계자</h1>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
-    <!-- 조리 목표 + 모듈 범례 -->
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="card px-4 py-2.5 text-sm"><span class="text-xs font-bold text-slate-500 mr-2">이번 수업의 조리 목표</span><b id="goal-label">-</b> <span id="goal-text" class="mono text-[#c2410c] font-bold"></span></div>
-      <div class="flex flex-wrap gap-1.5 text-[11px]" id="legend"></div>
-    </div>
+    <!-- 오늘의 미션(이야기) -->
+    <section id="mission" class="rounded-2xl p-5 md:p-6 text-white" style="background:linear-gradient(120deg,#c2410c,#E39B2E)">
+      <div class="flex flex-wrap items-center gap-4">
+        <div id="goal-emoji" class="text-5xl md:text-6xl">🍜</div>
+        <div class="flex-1 min-w-[16rem]">
+          <div class="text-xs font-bold text-amber-100">오늘의 미션 · 불 없이 데우는 발열 도시락 만들기</div>
+          <h2 class="text-xl md:text-2xl font-extrabold leading-snug mt-1">불 없이 산화 칼슘과 물의 발열 반응으로 <span id="goal-ask">라면을 끓이려면</span>, 둘을 얼마나 섞어야 할까요?</h2>
+          <p id="goal-story" class="text-sm text-amber-50 mt-1.5"></p>
+        </div>
+        <div class="rounded-xl bg-white/15 border border-white/30 px-4 py-3 text-center">
+          <div class="text-[11px] text-amber-100">성공 조건 · <span id="goal-label">라면 끓이기</span></div>
+          <div id="goal-text" class="text-lg font-extrabold mono"></div>
+        </div>
+      </div>
+    </section>
 
-    <!-- 모듈 단계 이동 -->
+    <!-- 미션 이동 -->
     <nav class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2" id="steps-nav"></nav>
-    <p id="steps-empty" class="hidden text-sm text-slate-500">선생님이 아직 이 수업의 모듈을 고르지 않았습니다.</p>
+    <p id="steps-empty" class="hidden text-sm text-slate-500">선생님이 아직 이 수업의 미션을 고르지 않았습니다.</p>
 
-    <!-- ===================== E 진단 ===================== -->
+    <!-- ===================== 미션 1 (E) ===================== -->
     <section data-step="e" class="hidden card overflow-hidden">
-      <div class="sec-head px-5 py-3" style="--c:#2E6DB4"><div class="text-[11px] opacity-90" data-head-meta></div><h2 class="text-lg font-bold">흡열·발열 오개념 진단</h2></div>
+      <div class="sec-head px-5 py-4" style="--c:#2E6DB4"><div data-head-meta></div></div>
       <div class="p-5 space-y-4 text-sm">
-        <p class="text-xs text-slate-500">정답을 맞히는 시험이 아닙니다. 지금 생각을 그대로 씁니다.<span data-online> 이름 없이 모아 선생님이 수업 도입에 씁니다.</span></p>
+        <p class="text-xs text-slate-500">정답을 맞히는 시험이 아닙니다. 지금 내 생각을 그대로 적어 주세요.<span data-online> 이름 없이 모아 선생님이 수업에 씁니다.</span></p>
         <div class="space-y-2">
-          <div class="font-bold">1. 산화 칼슘에 물을 부으면 뜨거워집니다. 이 열은 어디에서 왔을까?</div>
+          <div class="font-bold">1. 산화 칼슘에 물을 부으면 뜨거워집니다. 이 열은 어디에서 왔을까요?</div>
           <div class="grid sm:grid-cols-2 gap-1.5" data-q="q1"></div>
-          <textarea id="e-q1why" rows="2" maxlength="400" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="그렇게 생각한 까닭"></textarea>
+          <textarea id="e-q1why" rows="2" maxlength="400" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="그렇게 생각한 까닭을 적어 주세요."></textarea>
         </div>
         <div class="space-y-2">
-          <div class="font-bold">2. 산화 칼슘의 양은 그대로 두고 물을 더 많이 넣으면 최고 온도는 어떻게 될까?</div>
+          <div class="font-bold">2. 산화 칼슘의 양은 그대로 두고 물을 더 많이 넣으면 최고 온도는 어떻게 될까요?</div>
           <div class="grid sm:grid-cols-2 gap-1.5" data-q="q2"></div>
-          <textarea id="e-q2why" rows="2" maxlength="400" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="그렇게 생각한 까닭"></textarea>
+          <textarea id="e-q2why" rows="2" maxlength="400" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="그렇게 생각한 까닭을 적어 주세요."></textarea>
         </div>
         <div class="space-y-2">
-          <div class="font-bold">3. 생활 속에서 열을 내거나(발열) 흡수하는(흡열) 예를 하나 들고, 열이 어느 쪽에서 어느 쪽으로 이동하는지 씁니다.</div>
+          <div class="font-bold">3. 생활 속에서 열을 내거나(발열) 열을 흡수하는(흡열) 예를 하나 들고, 열이 어디에서 어디로 이동하는지 적어 주세요.</div>
           <textarea id="e-q3" rows="2" maxlength="400" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="예: 냉찜질팩을 손에 대면 …"></textarea>
         </div>
         <div class="flex items-center gap-3"><button id="e-send" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#2E6DB4">제출하기</button><span id="e-msg" class="text-xs text-slate-600"></span></div>
       </div>
     </section>
 
-    <!-- ===================== A 발열 측정 ===================== -->
+    <!-- ===================== 미션 2 (A) ===================== -->
     <section data-step="a" class="hidden card overflow-hidden">
-      <div class="sec-head px-5 py-3" style="--c:#3D8B6E"><div class="text-[11px] opacity-90" data-head-meta></div><h2 class="text-lg font-bold">산화 칼슘과 물의 발열 측정</h2></div>
+      <div class="sec-head px-5 py-4" style="--c:#3D8B6E"><div data-head-meta></div></div>
       <div class="p-5 space-y-4">
-        <div class="rounded-xl border-2 border-rose-200 bg-rose-50 p-3 text-xs text-rose-900 leading-relaxed"><b>안전</b> 산화 칼슘은 물과 격렬히 발열하고 강염기성입니다. 보안경·장갑·실험복을 착용하고, 산화 칼슘 25 g이 넘는 실험은 선생님이 시연합니다. 직접 실험이 어려우면 '가상 실험'으로 같은 데이터를 만듭니다.</div>
-        <details id="a-guide" class="rounded-xl border-2 border-[#3D8B6E]/40 bg-[#E6F2EC]/60 p-4" open>
-          <summary class="cursor-pointer font-bold text-[#2f6e57]">🌡️ 온도 센서 실험 안내 — 7단계를 순서대로 체크합니다 <a href="guide.html" target="_blank" class="ml-2 text-xs font-normal underline">인쇄용 보기</a> <a href="samples/sample_sparkvue.csv" download class="ml-2 text-xs font-normal underline">연습용 CSV 받기</a></summary>
+        <div class="rounded-xl border-2 border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900"><b>⚠ 안전</b> 산화 칼슘은 물과 격렬히 반응하고 강염기이므로 <b>보안경, 장갑, 실험복</b>을 꼭 착용합니다.</div>
+        <details id="a-guide" class="rounded-xl border-2 border-[#3D8B6E]/40 bg-[#E6F2EC]/60 p-4">
+          <summary class="cursor-pointer font-bold text-[#2f6e57]">🌡️ 실험 순서 보기 (7단계) <a href="guide.html" target="_blank" class="ml-2 text-xs font-normal underline">인쇄용 보기</a></summary>
           <div id="a-guide-body" class="mt-3"></div>
         </details>
-        <div class="text-xs text-slate-600">조마다 산화 칼슘과 물의 질량을 다르게 정합니다. 예: <span id="a-suggest" class="font-bold"></span></div>
-        <div class="flex gap-2 text-sm"><button class="tab on px-3 py-1.5 rounded-lg border border-slate-300 font-bold" data-atab="real">실제 측정값 입력</button><button class="tab px-3 py-1.5 rounded-lg border border-slate-300 font-bold" data-atab="sim">가상 실험</button></div>
+        <div class="text-xs text-slate-600">조마다 산화 칼슘과 물의 양을 다르게 정합니다. 예: <span id="a-suggest" class="font-bold"></span></div>
+        <div class="flex gap-2 text-sm"><button class="tab on px-3 py-1.5 rounded-lg border border-slate-300 font-bold" data-atab="real">직접 측정한 값 넣기</button><button class="tab px-3 py-1.5 rounded-lg border border-slate-300 font-bold" data-atab="sim">가상 실험</button></div>
         <div class="grid lg:grid-cols-5 gap-5">
           <div class="lg:col-span-2 space-y-3">
             <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-600">
-              <label>산화 칼슘(g)<input id="a-cao" type="number" min="1" max="80" step="0.1" value="15" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-base mono"></label>
-              <label>물(g)<input id="a-water" type="number" min="1" max="400" step="1" value="30" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-base mono"></label>
+              <label>🧪 산화 칼슘의 질량(g)<input id="a-cao" type="number" min="1" max="80" step="0.1" value="15" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-base mono"></label>
+              <label>💧 물의 질량(g)<input id="a-water" type="number" min="1" max="400" step="1" value="30" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-base mono"></label>
             </div>
-            <div data-apane="real" class="space-y-2">
-              <p class="text-[11px] text-slate-500">위 질량 칸에는 계획값이 아니라 저울로 실제로 잰 값을 넣습니다.</p>
-              <label id="a-drop" class="block rounded-xl border-2 border-dashed border-[#3D8B6E]/60 bg-white p-4 text-center cursor-pointer hover:bg-[#E6F2EC]">
-                <input id="a-file" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden">
-                <div id="a-drop-title" class="text-sm font-bold text-[#2f6e57]">📄 센서 결과 CSV 올리기</div>
-                <div id="a-drop-sub" class="text-[11px] text-slate-500 mt-0.5">눌러서 고르거나 파일을 여기로 끌어다 놓습니다 (SPARKvue, Graphical Analysis, MBL, 엑셀 CSV)</div>
-              </label>
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-                <span class="text-slate-500">양식 받기:</span>
-                <a href="samples/template_temperature.csv" download="온도측정_빈양식.csv" class="font-bold text-[#2f6e57] underline">📥 빈 양식(온도계로 직접 잴 때)</a>
-                <a href="samples/sample_sparkvue.csv" download="센서결과_예시.csv" class="text-[#2f6e57] underline">📥 센서 결과 예시</a>
-                <span class="text-slate-400">엑셀에서 열어 온도 칸을 채운 뒤 CSV로 저장해 올립니다.</span>
+            <div data-apane="real" class="space-y-3">
+              <p class="text-[11px] text-slate-500">질량 칸에는 계획한 값이 아니라 저울로 측정한 값을 넣습니다.</p>
+              <div class="rounded-xl border border-slate-200 p-3 space-y-1.5">
+                <div class="text-xs font-bold text-slate-700">방법 1. 온도를 30초마다 직접 측정해 적어 보세요</div>
+                <textarea id="a-temps" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 mono text-sm" placeholder="예: 20.1, 35.4, 52.8, 68.0, 79.5"></textarea>
+                <p class="text-[11px] text-slate-500">물을 부은 순간부터 30초마다 측정한 온도를 순서대로, 쉼표나 띄어쓰기로 나누어 적습니다.</p>
+                <button id="a-plot" class="w-full py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">그래프로 확인</button>
               </div>
-              <div id="a-csv" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 text-xs">
-                <div class="font-bold text-slate-700" id="a-csv-name"></div>
-                <div class="grid grid-cols-2 gap-2">
-                  <label class="font-bold text-slate-600">시간 열<select id="a-tcol" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 font-normal"></select></label>
-                  <label class="font-bold text-slate-600">온도 열<select id="a-Tcol" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 font-normal"></select></label>
-                  <label class="font-bold text-slate-600">시간 단위<select id="a-unit" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 font-normal"><option value="s">초</option><option value="min">분</option><option value="ms">밀리초</option></select></label>
-                  <label class="font-bold text-slate-600">물 부은 시각(초)<input id="a-start" type="number" step="1" min="0" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 mono font-normal"></label>
+              <div class="rounded-xl border border-slate-200 p-3 space-y-1.5">
+                <div class="text-xs font-bold text-slate-700">방법 2. 온도 센서 결과 파일 올리기</div>
+                <label id="a-drop" class="block rounded-xl border-2 border-dashed border-[#3D8B6E]/60 bg-white p-3 text-center cursor-pointer hover:bg-[#E6F2EC]">
+                  <input id="a-file" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden">
+                  <div id="a-drop-title" class="text-sm font-bold text-[#2f6e57]">📄 온도 센서 결과(CSV) 올리기</div>
+                  <div id="a-drop-sub" class="text-[11px] text-slate-500 mt-0.5">눌러서 고르거나 파일을 여기로 끌어다 놓습니다</div>
+                </label>
+                <div id="a-csv" class="hidden space-y-1 text-xs">
+                  <div class="font-bold text-slate-700" id="a-csv-name"></div>
+                  <ul id="a-csv-warn" class="list-disc pl-4 text-amber-800 space-y-0.5"></ul>
+                  <details class="rounded-lg bg-slate-50 p-2"><summary class="cursor-pointer text-slate-500">그래프가 이상하면 여기서 고칩니다</summary>
+                    <div class="grid grid-cols-2 gap-2 mt-2">
+                      <label class="font-bold text-slate-600">시간 열<select id="a-tcol" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 font-normal"></select></label>
+                      <label class="font-bold text-slate-600">온도 열<select id="a-Tcol" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 font-normal"></select></label>
+                      <label class="font-bold text-slate-600">시간 단위<select id="a-unit" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 font-normal"><option value="s">초</option><option value="min">분</option><option value="ms">밀리초</option></select></label>
+                      <label class="font-bold text-slate-600">물 부은 시각(초)<input id="a-start" type="number" step="1" min="0" class="mt-0.5 w-full px-2 py-1 rounded border border-slate-300 mono font-normal"></label>
+                    </div>
+                    <button id="a-auto" class="mt-2 px-2 py-1 rounded border border-slate-300 bg-white">물 부은 시각 자동으로 찾기</button>
+                    <div id="a-csv-info" class="text-slate-500 mt-1"></div>
+                  </details>
                 </div>
-                <div class="flex items-center gap-2"><button id="a-auto" class="px-2 py-1 rounded border border-slate-300 bg-white">물 부은 시각 자동으로 찾기</button><span class="text-slate-500">그래프의 세로 점선이 물 부은 시각입니다.</span></div>
-                <div id="a-csv-info" class="text-slate-600"></div>
-                <ul id="a-csv-warn" class="list-disc pl-4 text-amber-800 space-y-0.5"></ul>
               </div>
-              <details class="text-xs"><summary class="cursor-pointer text-slate-600">CSV가 없으면: 30초마다 잰 온도를 직접 붙여 넣기</summary>
-                <textarea id="a-temps" rows="5" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 mono text-sm" placeholder="물을 부은 순간부터 30초마다: 20.1 35.4 52.8 68.0 79.5 …"></textarea>
-                <button id="a-plot" class="mt-1 w-full py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">그래프로 확인</button></details>
             </div>
             <div data-apane="sim" class="hidden space-y-2">
-              <p class="text-xs text-slate-500">가상 실험은 반응열(산화 칼슘 1 g당 약 1,160 J), 물의 열용량과 기화열, 컵 밖으로 빠져나가는 열을 계산합니다. 실제 실험처럼 같은 질량이어도 매번 조금씩 다르게 나옵니다.</p>
+              <p class="text-xs text-slate-500">가상 실험은 반응열, 물이 데워지고 끓는 데 드는 열, 컵 밖으로 빠져나가는 열을 계산합니다. 실제 실험처럼 같은 질량이어도 매번 조금씩 다르게 나옵니다.</p>
               <p class="text-[11px] text-rose-700">⚠ 계산으로 구한 값이라 실제와 다를 수 있습니다. 특히 물이 아주 적으면 실제로는 100 ℃보다 훨씬 뜨거워져 화상 위험이 있습니다.</p>
               <button id="a-sim" class="w-full py-2 rounded-xl text-white text-sm font-bold" style="background:#3D8B6E">가상 실험 실행</button>
             </div>
             <div id="a-sum" class="text-sm"></div>
-            <button id="a-save" class="w-full py-2 rounded-xl text-white text-sm font-bold disabled:opacity-40" style="background:#3D8B6E" disabled>학급 데이터로 저장</button>
-            <button id="a-share" data-share class="hidden w-full py-1.5 rounded-xl border border-[#1F2D4D] text-[#1F2D4D] text-xs font-bold disabled:opacity-40" disabled>👥 이 측정을 모둠에 공유</button>
+            <button id="a-save" class="w-full py-2 rounded-xl text-white text-sm font-bold disabled:opacity-40" style="background:#3D8B6E" disabled>우리 반 데이터로 저장</button>
             <p id="a-msg" class="text-xs text-slate-600"></p>
           </div>
           <div class="lg:col-span-3 space-y-2">
             <canvas id="a-chart" height="280"></canvas>
-            <div class="text-xs font-bold text-slate-600 flex items-center gap-2">학급 데이터 <span id="a-count" class="font-normal text-slate-500"></span> <button id="a-reload" class="ml-auto px-2 py-0.5 rounded border border-slate-300 font-normal">새로고침</button></div>
+            <div class="text-xs font-bold text-slate-600 flex items-center gap-2">우리 반 데이터 <span id="a-count" class="font-normal text-slate-500"></span> <button id="a-reload" class="ml-auto px-2 py-0.5 rounded border border-slate-300 font-normal">새로고침</button></div>
             <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-1.5">출처</th><th>산화 칼슘(g)</th><th>물(g)</th><th>최고 온도</th><th>목표 온도 유지 시간</th><th></th></tr></thead><tbody id="a-runs" class="divide-y divide-slate-100 text-center"></tbody></table></div>
           </div>
         </div>
+        <div class="rounded-xl border-2 border-[#3D8B6E]/40 bg-[#E6F2EC]/50 p-4 space-y-2 text-sm">
+          <div class="font-bold text-[#2f6e57]">그래프 해석하기: 온도가 올라갔다가 다시 내려가는 까닭은 무엇일까요?</div>
+          <textarea id="a-why" rows="2" maxlength="800" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="반응이 일어나는 동안과 반응이 끝난 뒤를 나누어 생각해 봅니다."></textarea>
+          <div class="flex items-center gap-3"><button id="a-why-save" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#3D8B6E">해석 저장</button><span id="a-why-msg" class="text-xs text-slate-600">측정을 1번 이상 저장하고 해석을 적으면 미션이 끝납니다.</span></div>
+        </div>
       </div>
     </section>
 
-    <!-- ===================== B 회귀 학습 ===================== -->
+    <!-- ===================== 미션 3 (B) ===================== -->
     <section data-step="b" class="hidden card overflow-hidden">
-      <div class="sec-head px-5 py-3" style="--c:#4F3D8F"><div class="text-[11px] opacity-90" data-head-meta></div><h2 class="text-lg font-bold">다중 출력 회귀 학습: [산화 칼슘, 물] → [최고 온도, 유지 시간]</h2></div>
+      <div class="sec-head px-5 py-4" style="--c:#4F3D8F"><div data-head-meta></div></div>
       <div class="p-5 space-y-4">
+        <div class="rounded-2xl bg-[#ECE9F6] p-4">
+          <div class="flex flex-wrap items-center justify-center gap-3 text-sm font-bold">
+            <div class="space-y-1.5"><div class="bg-white rounded-xl px-3 py-2 shadow-sm">🧪 산화 칼슘의 질량</div><div class="bg-white rounded-xl px-3 py-2 shadow-sm">💧 물의 질량</div></div>
+            <div class="text-2xl text-[#4F3D8F]">→</div>
+            <div class="text-center"><div class="text-5xl">🤖</div><div class="text-xs text-[#4F3D8F]">AI</div></div>
+            <div class="text-2xl text-[#4F3D8F]">→</div>
+            <div class="space-y-1.5"><div class="bg-white rounded-xl px-3 py-2 shadow-sm">🔥 최고 온도</div><div class="bg-white rounded-xl px-3 py-2 shadow-sm">⏱️ 목표 온도 유지 시간</div></div>
+          </div>
+          <p class="text-xs text-center text-slate-600 mt-2">AI는 우리 반 실험 데이터를 보고 두 질량과 두 결과 사이의 관계를 배웁니다. 이처럼 두 값을 한꺼번에 예측하는 AI를 <b>다중 출력 회귀</b> 모델이라고 합니다.</p>
+        </div>
         <div class="grid lg:grid-cols-3 gap-4">
           <div class="space-y-3 text-sm">
             <div class="rounded-xl border border-slate-200 p-3 space-y-2">
-              <div class="text-xs font-bold text-slate-600">1. 학습 데이터</div>
+              <div class="flex items-center gap-2 font-bold"><span class="num" style="background:#4F3D8F">1</span>학습 데이터 확인하기</div>
               <div id="b-data" class="text-sm"></div>
-              <div data-share class="hidden text-xs space-x-2"><label><input type="radio" name="b-scope" value="class" checked> 학급 전체</label><label><input type="radio" name="b-scope" value="group"> 우리 모둠 측정만</label></div>
+              <div data-share class="hidden text-xs space-x-2"><label><input type="radio" name="b-scope" value="class" checked> 우리 반 전체</label><label><input type="radio" name="b-scope" value="group"> 우리 모둠 측정만</label></div>
+              <p class="text-[11px] text-slate-500">직접 측정한 데이터만으로는 AI가 배우기에 수가 적습니다. 부족하면 가상 실험 데이터를 보탭니다.</p>
               <button id="b-aug" class="w-full py-1.5 rounded-lg border border-slate-300 text-xs font-bold disabled:opacity-50">가상 실험 데이터 10개 보태기 (0/30)</button>
               <button id="b-unaug" class="hidden w-full py-1 rounded-lg text-[11px] text-slate-600 underline">↩ 보탠 가상 데이터 지우기</button>
-              <p id="b-warn" class="text-[11px] text-rose-700"></p>
+              <p id="b-warn" class="text-[11px] text-amber-700"></p>
             </div>
             <div class="rounded-xl border border-slate-200 p-3 space-y-2">
-              <div class="text-xs font-bold text-slate-600">2. 모델 모양</div>
-              <label class="flex items-center gap-2"><input type="radio" name="b-deg" value="1"> 평면(1차)</label>
-              <label class="flex items-center gap-2"><input type="radio" name="b-deg" value="2"> 곡면(2차)</label>
-              <label class="flex items-center gap-2"><input type="radio" name="b-deg" value="3" checked> 곡면(3차)</label>
-              <label class="flex items-center gap-2 text-xs"><input type="checkbox" id="b-hold" checked> 데이터의 20%는 학습에 쓰지 않고 평가용으로 남기기</label>
+              <div class="flex items-center gap-2 font-bold"><span class="num" style="background:#4F3D8F">2</span>AI 학습시키기</div>
+              <p class="text-[11px] text-slate-500">데이터 5개 중 1개는 학습에 쓰지 않고 남겨 둡니다. AI가 <b>처음 보는 문제</b>로 실력을 확인하려는 것입니다.</p>
+              <input type="checkbox" id="b-hold" checked class="hidden">
               <button id="b-train" class="w-full py-2 rounded-xl text-white text-sm font-bold" style="background:#4F3D8F">AI 학습시키기</button>
-              <button id="b-share" data-share class="hidden w-full py-1.5 rounded-xl border border-[#1F2D4D] text-[#1F2D4D] text-xs font-bold disabled:opacity-40" disabled>👥 모델 결과를 모둠에 공유</button>
+              <button id="b-share" data-share class="hidden w-full py-1.5 rounded-xl border border-[#1F2D4D] text-[#1F2D4D] text-xs font-bold disabled:opacity-40" disabled>👥 학습 결과를 모둠에 공유</button>
             </div>
           </div>
-          <div class="lg:col-span-2 space-y-2">
+          <div class="lg:col-span-2 space-y-3">
             <div id="b-res" class="text-sm"></div>
-            <div class="grid sm:grid-cols-2 gap-3">
-              <div><div class="text-xs font-bold text-slate-600">최고 온도: 예측 vs 실제</div><canvas id="b-c1" height="220"></canvas></div>
-              <div><div class="text-xs font-bold text-slate-600">목표 온도 이상 유지 시간: 예측 vs 실제</div><canvas id="b-c2" height="220"></canvas></div>
+            <div class="rounded-xl border border-slate-200 p-3 space-y-2">
+              <div class="flex items-center gap-2 font-bold text-sm"><span class="num" style="background:#4F3D8F">3</span>그래프로 AI 실력 확인하기</div>
+              <p class="text-xs text-slate-600">점 하나가 실험 하나입니다. <b>가로</b>는 실제 결과, <b>세로</b>는 AI의 예측입니다. 점이 회색 대각선 위에 있으면 AI가 정확히 맞힌 것이고, 대각선에서 멀수록 많이 틀린 것입니다. <span class="text-[#c2410c] font-bold">주황 점</span>은 AI가 학습하지 않은(처음 보는) 실험입니다.</p>
+              <div id="b-read" class="text-xs rounded-lg bg-amber-50 text-amber-900 px-3 py-2 hidden"></div>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div><div class="text-xs font-bold text-slate-600">🔥 최고 온도</div><canvas id="b-c1" height="220"></canvas></div>
+                <div><div class="text-xs font-bold text-slate-600">⏱️ 목표 온도 유지 시간</div><canvas id="b-c2" height="220"></canvas></div>
+              </div>
             </div>
-            <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 flex flex-wrap items-end gap-3 text-sm">
-              <label class="text-xs font-bold text-slate-600">산화 칼슘(g)<input id="b-pm" type="number" value="20" class="mt-1 w-24 px-2 py-1.5 rounded-lg border border-slate-300 mono block"></label>
-              <label class="text-xs font-bold text-slate-600">물(g)<input id="b-pw" type="number" value="40" class="mt-1 w-24 px-2 py-1.5 rounded-lg border border-slate-300 mono block"></label>
-              <button id="b-pred" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">예측하기</button>
-              <span id="b-pout" class="text-sm"></span>
+            <div class="rounded-xl border-2 border-[#4F3D8F]/40 bg-[#ECE9F6]/50 p-3 space-y-2 text-sm">
+              <div class="flex items-center gap-2 font-bold"><span class="num" style="background:#4F3D8F">4</span>AI에게 예측시키기</div>
+              <div class="flex flex-wrap items-end gap-3">
+                <label class="text-xs font-bold text-slate-600">🧪 산화 칼슘(g)<input id="b-pm" type="number" value="20" class="mt-1 w-24 px-2 py-1.5 rounded-lg border border-slate-300 mono block"></label>
+                <label class="text-xs font-bold text-slate-600">💧 물(g)<input id="b-pw" type="number" value="40" class="mt-1 w-24 px-2 py-1.5 rounded-lg border border-slate-300 mono block"></label>
+                <button id="b-pred" class="px-4 py-2 rounded-lg text-white text-sm font-bold" style="background:#4F3D8F">예측하기</button>
+              </div>
+              <p id="b-range" class="text-[11px] text-slate-500"></p>
+              <div id="b-pout" class="text-sm"></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================== B→C 역설계·재현 ===================== -->
+    <!-- ===================== 미션 4 (B→C) ===================== -->
     <section data-step="bc" class="hidden card overflow-hidden">
-      <div class="sec-head px-5 py-3" style="--c:linear-gradient(90deg,#4F3D8F,#E39B2E)"><div class="text-[11px] opacity-90" data-head-meta></div><h2 class="text-lg font-bold">목표 조건으로 배합비 찾기(역설계)와 재현 검증</h2></div>
+      <div class="sec-head px-5 py-4" style="--c:linear-gradient(90deg,#4F3D8F,#E39B2E)"><div data-head-meta></div></div>
       <div class="p-5 space-y-4">
         <p id="bc-model" class="text-xs text-slate-600"></p>
         <div class="grid lg:grid-cols-5 gap-5">
           <div class="lg:col-span-3 space-y-2">
-            <div class="text-xs font-bold text-slate-600">AI 배합 지도: 색이 진할수록 목표 온도 이상 오래 유지(예측). 테두리 칸은 목표를 만족하는 배합, 회색은 학습 자료가 없어 추천하지 않는 곳. 지도를 눌러 배합을 고를 수 있습니다.</div>
+            <div class="flex items-center gap-2 font-bold text-sm"><span class="num" style="background:#4F3D8F">1</span>AI 예측 지도 읽기</div>
+            <ul class="text-xs text-slate-600 space-y-0.5 pl-1">
+              <li><span style="color:#4F3D8F">■</span> <b>색이 진할수록</b> 목표 온도를 더 오래 유지할 것으로 예측한 양입니다.</li>
+              <li><span class="text-[#E39B2E] font-bold">□ 주황 테두리 칸</span>은 목표를 달성할 것으로 예측한 양입니다.</li>
+              <li><span class="text-slate-400">■</span> <b>회색 칸</b>은 학습 데이터가 부족해 AI가 예측하지 않는 곳입니다.</li>
+              <li>👆 원하는 칸을 누르면 그 칸의 산화 칼슘과 물의 양을 고를 수 있습니다.</li>
+            </ul>
+            <div id="bc-read" class="text-xs rounded-lg bg-amber-50 text-amber-900 px-3 py-2"></div>
             <canvas id="bc-map" height="360" class="cursor-crosshair"></canvas>
           </div>
           <div class="lg:col-span-2 space-y-3 text-sm">
-            <button id="bc-find" class="w-full py-2 rounded-xl text-white font-bold" style="background:#4F3D8F">목표를 넣어 AI에게 배합 추천받기</button>
+            <div class="flex items-center gap-2 font-bold"><span class="num" style="background:#4F3D8F">2</span>AI에게 추천받기</div>
+            <button id="bc-find" class="w-full py-2 rounded-xl text-white font-bold" style="background:#4F3D8F">수업 목표에 맞는 산화 칼슘과 물의 양 추천받기</button>
             <div id="bc-cands" class="space-y-1.5"></div>
             <div id="bc-pick" class="text-sm"></div>
             <div class="rounded-xl border-2 p-3 space-y-2" style="border-color:#E39B2E">
-              <div class="text-xs font-bold" style="color:#b45309">재현 검증: 고른 배합으로 실제로 해 봅니다</div>
-              <div class="flex gap-2 text-xs"><button class="tab on px-2 py-1 rounded border border-slate-300 font-bold" data-vtab="sim">가상 실험으로 재현</button><button class="tab px-2 py-1 rounded border border-slate-300 font-bold" data-vtab="real">실제 측정값 입력</button></div>
+              <div class="flex items-center gap-2 font-bold"><span class="num" style="background:#E39B2E">3</span>고른 양으로 실험해 확인하기</div>
+              <div class="flex gap-2 text-xs"><button class="tab on px-2 py-1 rounded border border-slate-300 font-bold" data-vtab="sim">가상 실험으로 확인</button><button class="tab px-2 py-1 rounded border border-slate-300 font-bold" data-vtab="real">직접 측정한 값 넣기</button></div>
               <div id="bc-real" class="hidden space-y-1.5">
-                <label class="block rounded-lg border-2 border-dashed border-[#E39B2E]/60 bg-white p-2 text-center text-xs cursor-pointer"><input id="bc-file" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden"><b>📄 재현 실험 CSV 올리기</b></label>
-                <div class="text-[11px]"><a href="samples/template_temperature.csv" download="재현실험_빈양식.csv" class="font-bold underline" style="color:#b45309">📥 빈 양식 받기</a> <span class="text-slate-400">— A 단계와 같은 양식입니다.</span></div>
+                <textarea id="bc-temps" rows="3" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 mono text-xs" placeholder="예: 20.1, 35.4, 52.8, 68.0 (물을 부은 순간부터 30초마다)"></textarea>
+                <label class="block rounded-lg border-2 border-dashed border-[#E39B2E]/60 bg-white p-2 text-center text-xs cursor-pointer"><input id="bc-file" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden"><b>📄 또는 온도 센서 결과(CSV) 올리기</b></label>
                 <div id="bc-csv-info" class="text-[11px] text-slate-600"></div>
-                <textarea id="bc-temps" rows="3" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 mono text-xs" placeholder="또는 물을 부은 순간부터 30초마다 잰 온도"></textarea>
               </div>
-              <button id="bc-verify" class="w-full py-2 rounded-xl text-white font-bold disabled:opacity-40" style="background:#E39B2E" disabled>재현하고 목표와 비교</button>
+              <button id="bc-verify" class="w-full py-2 rounded-xl text-white font-bold disabled:opacity-40" style="background:#E39B2E" disabled>실험하고 목표와 비교하기</button>
+              <p class="text-[11px] text-slate-500">유지 시간은 30초마다 측정한 온도 가운데 목표 온도 이상인 시간을 더해 구합니다.</p>
+              <div id="bc-anim" class="hidden text-center pt-6"></div>
               <div id="bc-vres" class="text-sm"></div>
-              <button id="bc-share" data-share class="hidden w-full py-1.5 rounded-xl border border-[#1F2D4D] text-[#1F2D4D] text-xs font-bold disabled:opacity-40" disabled>👥 고른 배합과 재현 결과를 모둠에 공유</button>
+              <button id="bc-share" data-share class="hidden w-full py-1.5 rounded-xl border border-[#1F2D4D] text-[#1F2D4D] text-xs font-bold disabled:opacity-40" disabled>👥 고른 양과 실험 결과를 모둠에 공유</button>
+            </div>
+            <div class="rounded-xl border border-slate-200 p-3 space-y-2">
+              <div class="flex items-center gap-2 font-bold"><span class="num" style="background:#E39B2E">4</span>AI 예측과 비교해 적기</div>
+              <textarea id="bc-diff" rows="3" maxlength="800" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="AI가 예측한 최고 온도·유지 시간과 실험 결과는 어떻게 달랐나요? 왜 그랬을까요?"></textarea>
+              <div class="flex items-center gap-3"><button id="bc-save" class="px-4 py-2 rounded-xl text-white font-bold disabled:opacity-40" style="background:#E39B2E" disabled>비교 기록 저장</button><span id="bc-msg" class="text-xs text-slate-600"></span></div>
             </div>
           </div>
         </div>
@@ -205,42 +255,57 @@
       </div>
     </section>
 
-    <!-- ===================== C 데이터 편향 ===================== -->
+    <!-- ===================== 미션 5 (C) ===================== -->
     <section data-step="c" class="hidden card overflow-hidden">
-      <div class="sec-head px-5 py-3" style="--c:#E39B2E"><div class="text-[11px] opacity-90" data-head-meta></div><h2 class="text-lg font-bold">물이 적은 조건만 배운 AI</h2></div>
+      <div class="sec-head px-5 py-4" style="--c:#E39B2E"><div data-head-meta></div></div>
       <div class="p-5 space-y-4">
-        <p class="text-sm text-slate-700">AI-1은 <b>물이 적은 조건(물 질량이 산화 칼슘의 2배 미만)</b>의 데이터만 배우고, AI-2는 <b>모든 조건</b>을 배웁니다. 산화 칼슘의 양을 정하고 물을 늘려 가며 두 AI의 최고 온도 예측을 실제(가상 실험)와 비교합니다.</p>
-        <div class="flex flex-wrap items-center gap-3 text-sm">
-          <label class="font-bold text-slate-600 text-xs flex items-center gap-2">산화 칼슘 <input id="c-m" type="range" min="10" max="40" value="25" class="w-40"> <span id="c-mv" class="mono">25</span> g</label>
-          <button id="c-run" class="px-3 py-1.5 rounded-lg text-white text-xs font-bold" style="background:#E39B2E">두 AI 학습·비교</button>
-          <span id="c-err" class="text-sm"></span>
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div class="flex items-start gap-3"><div class="text-4xl">🤖</div><div class="robot bg-rose-50 border border-rose-200"><b class="text-rose-700">1번 AI</b> "나는 <b>물이 적은 조건</b>의 실험 데이터만 배웠어요." <div class="text-[11px] text-slate-500 mt-0.5">물의 질량이 산화 칼슘 질량의 2배보다 적은 경우</div></div></div>
+          <div class="flex items-start gap-3"><div class="text-4xl">🤖</div><div class="robot bg-[#ECE9F6] border border-[#c9c1e6]"><b style="color:#4F3D8F">2번 AI</b> "나는 물이 <b>적은 조건부터 많은 조건까지</b> 다양한 실험 데이터를 배웠어요."</div></div>
         </div>
+        <p class="text-sm text-slate-700">산화 칼슘의 양은 그대로 두고 <b>물의 양을 조금씩 늘려</b> 보세요. 두 AI가 예측한 최고 온도를 가상 실험 결과와 비교하면 어떤 차이가 나타날까요?</p>
+        <div class="flex flex-wrap items-center gap-4 text-sm">
+          <button id="c-run" class="px-4 py-2 rounded-lg text-white text-sm font-bold" style="background:#E39B2E">두 AI 학습시키기</button>
+          <label class="font-bold text-slate-600 text-xs flex items-center gap-2">🧪 산화 칼슘 <select id="c-m" class="px-2 py-1 rounded border border-slate-300 mono"><option>15</option><option>20</option><option selected>25</option><option>30</option></select> g</label>
+          <label class="font-bold text-slate-600 text-xs flex items-center gap-2">💧 물의 양 <input id="c-w" type="range" min="16" max="200" step="2" value="40" class="w-48"> <span id="c-wv" class="mono">40</span> g</label>
+        </div>
+        <div id="c-err" class="text-sm"></div>
         <canvas id="c-chart" height="300"></canvas>
         <div class="rounded-xl border-2 border-amber-200 bg-amber-50 p-4 space-y-2 text-sm">
-          <div class="font-bold text-amber-900">AI-1이 물이 많은 조건에서도 100 ℃ 가까운 과열을 예측한 까닭은 무엇일까?</div>
+          <div class="font-bold text-amber-900">Q. 물의 양이 많아졌을 때 1번 AI가 2번 AI보다 온도를 정확하게 예측하지 못한 까닭은 무엇일까요?</div>
           <div id="c-opts" class="space-y-1.5"></div>
-          <label class="block text-xs font-bold text-slate-700">물이 적은 조건에서 온도가 100 ℃ 근처에서 더 오르지 않은 까닭을 반응열과 물의 기화로 설명합니다
+          <label class="block text-xs font-bold text-slate-700 pt-1">물이 적은 조건에서 온도가 약 100 ℃에 이른 뒤 더 크게 오르지 않는 까닭을 반응열과 물의 기화로 설명해 봅시다.
             <textarea id="c-exp" rows="3" maxlength="1500" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
           <div class="flex items-center gap-3"><button id="c-save" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#E39B2E">답 확인하고 저장</button><span id="c-msg" class="text-xs"></span></div>
+          <div id="c-ref" class="hidden rounded-lg bg-white border border-amber-200 p-3 text-xs leading-relaxed"></div>
         </div>
       </div>
     </section>
 
-    <!-- ===================== F 설계 보고서 ===================== -->
+    <!-- ===================== 미션 6 (F) ===================== -->
     <section data-step="f" class="hidden card overflow-hidden">
-      <div class="sec-head px-5 py-3" style="--c:#1F2D4D"><div class="text-[11px] opacity-90" data-head-meta></div><h2 class="text-lg font-bold">발열 도시락 설계 보고서</h2></div>
+      <div class="sec-head px-5 py-4" style="--c:#1F2D4D"><div data-head-meta></div></div>
       <div class="p-5 grid lg:grid-cols-2 gap-5">
         <div class="space-y-3 text-sm">
-          <p class="text-xs text-slate-500"><span data-ai>AI는 정답 대신 근거가 약한 곳을 되묻는 질문을 합니다. 질문을 읽고 보고서를 고쳐 다시 냅니다. </span><span data-online>고친 기록은 모두 남고 선생님이 루브릭으로 확인합니다. <b>이름·연락처는 쓰지 않습니다.</b></span></p>
-          <div class="grid grid-cols-3 gap-2 text-xs font-bold text-slate-600">
-            <label>조리 목표<select id="f-goal" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 font-normal"></select></label>
-            <label>산화 칼슘(g)<input id="f-cao" type="number" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 mono font-normal"></label>
-            <label>물(g)<input id="f-water" type="number" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 mono font-normal"></label>
+          <div data-ai class="rounded-xl bg-[#E4E7EE] p-3 text-xs space-y-1">
+            <div class="font-bold text-sm text-[#1F2D4D]">🤖 AI와 함께 보고서 수정하기</div>
+            <ol class="list-decimal pl-5 space-y-0.5">
+              <li>AI가 보고서에서 부족하거나 설명이 필요한 부분을 질문합니다.</li>
+              <li>질문을 확인하고 부족한 내용을 보완하여 보고서를 수정합니다.</li>
+              <li>수정한 보고서를 다시 제출합니다.</li>
+              <li data-online>선생님은 평가 기준표(루브릭)를 바탕으로 보고서를 평가합니다.</li>
+            </ol>
           </div>
-          <label class="block text-xs font-bold text-slate-600">데이터·AI 근거(측정값, AI 예측, 재현 결과)<textarea id="f-evidence" rows="3" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
-          <label class="block text-xs font-bold text-slate-600">과학적 설명(반응열, 열용량, 물의 기화)<textarea id="f-science" rows="3" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
+          <p class="text-xs text-rose-700 font-bold">※ 보고서 작성 시 이름, 연락처 등 개인정보는 입력하지 않습니다.</p>
+          <div class="grid grid-cols-3 gap-2 text-xs font-bold text-slate-600">
+            <div>목표<div id="f-goal-view" class="mt-1 px-2 py-2 rounded-lg bg-slate-50 border border-slate-200 font-normal"></div><select id="f-goal" class="hidden"></select></div>
+            <label>🧪 산화 칼슘(g)<input id="f-cao" type="number" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 mono font-normal"></label>
+            <label>💧 물(g)<input id="f-water" type="number" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 mono font-normal"></label>
+          </div>
+          <label class="block text-xs font-bold text-slate-600">이 양을 고른 근거(측정값, AI 예측, 확인 실험 결과)<textarea id="f-evidence" rows="3" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
+          <label class="block text-xs font-bold text-slate-600">과학적 설명(반응열, 물이 데워지는 데 드는 열, 물의 기화)<textarea id="f-science" rows="3" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
           <label class="block text-xs font-bold text-slate-600">안전 수칙<textarea id="f-safety" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
-          <label class="block text-xs font-bold text-slate-600">AI 결과의 한계<textarea id="f-limits" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
+          <label class="block text-xs font-bold text-slate-600">AI 결과를 믿을 수 있는 범위와 한계<textarea id="f-limits" rows="2" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
           <div class="flex flex-wrap items-center gap-2">
             <p id="f-noai" class="hidden w-full rounded-lg bg-slate-100 text-slate-700 text-xs p-2">🔒 이 수업은 AI를 쓰지 않습니다. 보고서는 선생님만 봅니다.</p>
             <button id="f-ask" class="px-4 py-2 rounded-xl text-white font-bold disabled:opacity-40" style="background:#1F2D4D">제출하고 AI 질문 받기</button>
@@ -257,8 +322,8 @@
         </div>
       </div>
     </section>
+    <div id="legend" class="hidden"></div>
   </main>
-  <footer class="max-w-7xl mx-auto px-4 pb-8 text-[11px] text-slate-500">AI-과학탐구 모듈 연구 시뮬레이션 프로토타입 · 2022 개정 통합과학2 [10통과2-01-05] (중학교 연계 [9과16-06]) · 가상 실험 수치는 스타이로폼 컵 조건을 본뜬 모델 값입니다.</footer>
 
   <script src="hc-core.js"></script>
   <script src="hc-guide.js"></script>

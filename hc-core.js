@@ -10,21 +10,28 @@
     F: { name: '형성평가', color: '#1F2D4D', light: '#E4E7EE' }
   };
   // 개발 우선순위 문서(1순위 AI 발열 설계자)의 차시 구성 그대로
+  // 5차시 구성은 그대로 두고, 학생에게는 '미션'으로 보여 준다(라면 미션 하나로 이어지는 이야기)
   const STEPS = [
-    { id: 'e',  mods: ['E'],      period: '1차시 도입', title: '흡열·발열 오개념 진단', concept: '사전 개념 진단' },
-    { id: 'a',  mods: ['A'],      period: '1차시',      title: '산화 칼슘과 물의 발열 측정', concept: '변인과 특성' },
-    { id: 'b',  mods: ['B'],      period: '2차시',      title: '다중 출력 회귀 학습', concept: '다중 출력 회귀' },
-    { id: 'bc', mods: ['B', 'C'], period: '3차시',      title: '목표 조건으로 배합비 찾기와 재현 검증', concept: '역설계(목표로 조건 찾기)' },
-    { id: 'c',  mods: ['C'],      period: '4차시',      title: '물이 적은 조건만 배운 AI', concept: '데이터 편향, 학습 범위 밖 예측' },
-    { id: 'f',  mods: ['F'],      period: '5차시',      title: '발열 도시락 설계 보고서', concept: 'AI 결과 해석과 한계' }
+    { id: 'e',  mods: ['E'],      no: 1, period: '1차시', title: '흡열과 발열, 내 생각은?', emoji: '🤔', concept: '사전 개념 확인',
+      goal: '산화 칼슘에 물을 부으면 왜 뜨거워지는지 지금 내 생각을 적습니다.', next: '내 생각은 미션 5에서 다시 확인합니다.' },
+    { id: 'a',  mods: ['A'],      no: 2, period: '1차시',      title: '직접 실험하고 온도 측정하기', emoji: '🌡️', concept: '변인과 측정',
+      goal: '산화 칼슘과 물의 양을 바꾸어 온도가 어떻게 변하는지 측정합니다.', next: '측정한 값은 미션 3에서 AI를 가르치는 데이터가 됩니다.' },
+    { id: 'b',  mods: ['B'],      no: 3, period: '2차시',      title: 'AI에게 최고 온도와 유지 시간 예측시키기', emoji: '🤖', concept: '다중 출력 회귀(두 값을 한꺼번에 예측)',
+      goal: '우리 반 실험 데이터로 AI를 학습시켜 최고 온도와 유지 시간을 예측하게 합니다.', next: '학습한 AI는 미션 4에서 라면을 끓일 양을 찾는 데 씁니다.' },
+    { id: 'bc', mods: ['B', 'C'], no: 4, period: '3차시',      title: 'AI로 목표에 맞는 산화 칼슘과 물의 양 찾기', emoji: '🍜', concept: '목표로 조건 찾기',
+      goal: 'AI가 추천한 양으로 실험해 정말 목표 온도를 유지하는지 확인합니다.', next: '찾은 양은 미션 6의 발열 도시락 설계에 씁니다.' },
+    { id: 'c',  mods: ['C'],      no: 5, period: '4차시',      title: '두 AI의 예측과 실제 결과 비교하기', emoji: '⚖️', concept: '데이터 편향, 배우지 않은 조건의 예측',
+      goal: '다른 데이터를 배운 두 AI의 예측을 비교하고 AI가 틀리는 까닭을 설명합니다.', next: '알게 된 AI의 한계를 미션 6 보고서에 씁니다.' },
+    { id: 'f',  mods: ['F'],      no: 6, period: '5차시',      title: '나만의 발열 도시락 설계하기', emoji: '🍱', concept: 'AI 결과 해석과 한계',
+      goal: '찾은 산화 칼슘과 물의 양, 근거, 안전 수칙을 담아 발열 도시락 설계 보고서를 씁니다.', next: '' }
   ];
   const STEP_IDS = STEPS.map(s => s.id);
 
   // 조리 목표(교사가 수업마다 고름). 수치는 수업용 예시이며 출처 확인 후 바꿔 쓴다.
   const GOALS = {
-    ramen: { id: 'ramen', label: '라면 끓이기', thr: 95, minHold: 4, maxT: null, text: '95 ℃ 이상 4분' },
-    egg:   { id: 'egg',   label: '반숙란 익히기', thr: 70, minHold: 10, maxT: 85, text: '70 ℃ 이상 10분, 최고 85 ℃ 이하(완숙 방지)' },
-    warm:  { id: 'warm',  label: '도시락 데우기', thr: 60, minHold: 10, maxT: null, text: '60 ℃ 이상 10분' }
+    ramen: { id: 'ramen', label: '라면 끓이기', thr: 95, minHold: 4, maxT: null, text: '95 ℃ 이상 4분', emoji: '🍜', ask: '라면을 끓이려면', story: '라면을 끓이려면 물이 95 ℃ 이상인 채로 4분이 지나야 합니다.' },
+    egg:   { id: 'egg',   label: '반숙란 익히기', thr: 70, minHold: 10, maxT: 85, text: '70 ℃ 이상 10분, 최고 85 ℃ 이하(완숙 방지)', emoji: '🥚', ask: '반숙란을 익히려면', story: '반숙란을 만들려면 70 ℃ 이상을 10분 동안 유지하되 85 ℃를 넘으면 안 됩니다.' },
+    warm:  { id: 'warm',  label: '도시락 데우기', thr: 60, minHold: 10, maxT: null, text: '60 ℃ 이상 10분', emoji: '🍱', ask: '도시락을 데우려면', story: '도시락을 데우려면 60 ℃ 이상을 10분 동안 유지해야 합니다.' }
   };
 
   // ---------- 발열 시뮬레이터 ----------

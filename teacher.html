@@ -404,7 +404,7 @@
     const on = new Set(data.cls.steps);
     $('m-steps').innerHTML = H.STEPS.map(s => { const c = H.MODULES[s.mods[0]]; return `<label class="flex items-start gap-2 rounded-xl border-2 p-2.5 cursor-pointer" style="border-color:${c.color}33;background:${c.light}">
       <input type="checkbox" class="m-chk mt-1" value="${s.id}" ${on.has(s.id) ? 'checked' : ''}>
-      <span><span class="flex items-center gap-1">${chips(s.mods)} <span class="text-[11px] text-slate-500 ml-1">${s.period}</span></span><span class="block text-sm font-bold mt-0.5">${s.title}</span><span class="block text-[11px] text-slate-600">AI 개념: ${s.concept}</span></span></label>`; }).join('');
+      <span><span class="flex items-center gap-1">${chips(s.mods)} <span class="text-[11px] text-slate-500 ml-1">${s.period}</span></span><span class="block text-sm font-bold mt-0.5">미션 ${s.no} ${s.title}</span><span class="block text-[11px] text-slate-600">AI 개념: ${s.concept}</span></span></label>`; }).join('');
     $('m-goal').innerHTML = Object.values(H.GOALS).map(g => `<option value="${g.id}" ${g.id === data.cls.goal ? 'selected' : ''}>${g.label} — ${g.text}</option>`).join('');
   }
   function renderMisc(r, src, when) {
@@ -444,7 +444,7 @@
       const s = STEP[id], c = H.MODULES[s.mods[0]];
       const done = students.filter(st => P[st.id]?.[id]?.status === 'done').length, started = students.filter(st => P[st.id]?.[id]?.status === 'started').length;
       const pct = students.length ? Math.round(done / students.length * 100) : 0;
-      return `<div class="rounded-xl border p-2.5" style="border-color:${c.color}55;background:${c.light}"><div class="flex items-center gap-1">${chips(s.mods)}<span class="text-[10px] text-slate-500 ml-auto">${s.period}</span></div><div class="text-xs font-bold mt-1 leading-snug">${s.title}</div>
+      return `<div class="rounded-xl border p-2.5" style="border-color:${c.color}55;background:${c.light}"><div class="flex items-center gap-1">${chips(s.mods)}<span class="text-[10px] text-slate-500 ml-auto">${s.period}</span></div><div class="text-xs font-bold mt-1 leading-snug">미션 ${s.no} ${s.title}</div>
         <div class="mt-1.5 h-2 rounded-full bg-white overflow-hidden"><div class="h-full" style="width:${pct}%;background:${c.color}"></div></div><div class="text-[11px] mt-1">완료 <b>${done}</b> · 진행 중 <b>${started}</b> / ${students.length}명</div></div>`;
     }).join('') || '<p class="text-xs text-slate-400">고른 모듈 단계가 없습니다.</p>';
 
@@ -587,7 +587,7 @@
   // ---------- 익명 모드 링크 ----------
   const anonLink = (steps, goal) => `${location.origin}/?anon=1&steps=${steps.join(',')}&goal=${goal}`;
   function renderAnon() {
-    $('an-steps').innerHTML = H.STEPS.map(s => { const c = H.MODULES[s.mods[0]]; return `<label class="flex items-start gap-2 rounded-xl border-2 p-2 cursor-pointer text-xs" style="border-color:${c.color}33;background:${c.light}"><input type="checkbox" data-an="${s.id}" checked class="mt-0.5"><span><b>${s.period}</b> · ${s.mods.join('→')} · ${s.title}</span></label>`; }).join('');
+    $('an-steps').innerHTML = H.STEPS.map(s => { const c = H.MODULES[s.mods[0]]; return `<label class="flex items-start gap-2 rounded-xl border-2 p-2 cursor-pointer text-xs" style="border-color:${c.color}33;background:${c.light}"><input type="checkbox" data-an="${s.id}" checked class="mt-0.5"><span><b>${s.period}</b> · 미션 ${s.no} ${s.title}</span></label>`; }).join('');
     $('an-goal').innerHTML = Object.values(H.GOALS).map(g => `<option value="${g.id}">${g.label} — ${g.text}</option>`).join('');
     const upd = () => {
       const steps = [...document.querySelectorAll('[data-an]:checked')].map(x => x.dataset.an);
