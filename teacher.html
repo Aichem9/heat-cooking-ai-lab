@@ -417,7 +417,13 @@
     if (isNew) saveImage(true);
   }
   async function load(full) {
-    try { data = await call('data'); render(full); } catch (e) { $('s-msg').textContent = e.message; }
+    try {
+      data = await call('data');
+      // 학생은 학교, 학번 순서로 늘어놓는다(숫자는 크기대로: 2번 < 10번)
+      const byNo = (a, b) => String(a.school || '').localeCompare(String(b.school || ''), 'ko') || String(a.student_no || '').localeCompare(String(b.student_no || ''), 'ko', { numeric: true });
+      (data.students || []).sort(byNo);
+      render(full);
+    } catch (e) { $('s-msg').textContent = e.message; }
   }
   function studentLink() { return `${location.origin}/?code=${data.cls.code}`; }
   function demoLink() { const c = data.cls; return `./?demo=1&steps=${c.steps.join(',')}&goal=${c.goal}&mode=${c.workMode}&ai=${c.ai.enabled && c.ai.hasKey ? 1 : 0}`; }
