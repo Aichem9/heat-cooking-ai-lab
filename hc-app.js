@@ -110,7 +110,7 @@
 
   // ================= E 진단 =================
   const EQ = {
-    q1: ['산화 칼슘과 물이 반응하면서 에너지를 내놓아서', '물이 원래 가지고 있던 열이 모여서', '주변 공기의 열을 빨아들여서', '잘 모르겠다'],
+    q1: ['발열팩 속 물질이 물과 반응하면서 에너지를 내놓아서', '물이 원래 가지고 있던 열이 모여서', '주변 공기의 열을 빨아들여서', '잘 모르겠다'],
     q2: ['더 높이 오른다', '덜 오른다', '변하지 않는다', '잘 모르겠다']
   };
   Object.entries(EQ).forEach(([q, opts]) => {
@@ -142,8 +142,9 @@
   };
 
   // ================= A 발열 측정 =================
-  const SUGGEST = [[10, 20], [10, 40], [15, 30], [15, 60], [20, 40], [20, 80]];
-  $('a-suggest').innerHTML = SUGGEST.map((s, i) => `${i + 1}조 산화 칼슘 ${s[0]} g / 물 ${s[1]} g`).join(', ');
+  const SUGGEST = [[1, 150], [1, 300], [2, 200], [2, 400], [3, 300], [3, 500]];
+  $('a-suggest').innerHTML = SUGGEST.map((s, i) => `${i + 1}조 발열팩 ${s[0]}개 / 데울 물 ${s[1]} g`).join(', ');
+  const cond = (m, w) => `발열팩 ${m}개, 데울 물 ${w} g`;
   let aTab = 'real', aSeries = null, aBad = false;
   document.querySelectorAll('[data-atab]').forEach(b => b.onclick = () => {
     aTab = b.dataset.atab; aSeries = null; $('a-save').disabled = true; $('a-sum').innerHTML = '';
@@ -160,7 +161,7 @@
     const bad = series.filter(p => p.T > 110 || p.T < -10);
     $('a-sum').innerHTML = `최고 온도 <b class="mono">${f1(s.tmax)} ℃</b> · ${goal().thr} ℃ 유지 시간 <b class="mono">${f1(s.hold)}분</b>`
       + (bad.length ? `<div class="mt-1 text-rose-700 text-xs font-bold">⚠ ${bad.length}개 값이 110 ℃보다 높거나 -10 ℃보다 낮습니다(예: ${bad[0].T} ℃). 입력한 온도를 다시 확인해 주세요. 이대로는 저장되지 않습니다.</div>` : '')
-      + (!bad.length && s.tmax >= 98 ? '<div class="mt-1 text-[11px] text-slate-500">100 ℃ 가까이에서는 반응열이 물을 끓이는 데 쓰여 온도가 더 오르지 않습니다. 이때는 최고 온도보다 유지 시간을 비교합니다.</div>' : '');
+      + (!bad.length && s.tmax >= 92 ? '<div class="mt-1 text-[11px] text-slate-500">바깥 물이 약 100 ℃에서 끓으므로 데울 물은 100 ℃를 넘기 어렵습니다. 이때는 최고 온도보다 유지 시간을 비교합니다.</div>' : '');
     if (bad.length) { aBad = true; $('a-save').disabled = true; drawA(); return; }
     aBad = false;
     $('a-save').disabled = false; drawA();
@@ -237,13 +238,16 @@
   };
   $('a-save').onclick = async () => {
     if (!aSeries || aBad) return;
+    const pk = Number($('a-cao').value), wv = Number($('a-water').value);
+    if (!(Number.isInteger(pk) && pk >= 1 && pk <= 3)) { $('a-msg').textContent = '발열팩 수는 1~3개 사이의 정수로 넣어 주세요.'; return; }
+    if (!(wv >= 50 && wv <= 600)) { $('a-msg').textContent = '데울 물의 질량은 50~600 g 사이로 넣어 주세요.'; return; }
     try {
       await App.api('student', { action: 'run', source: aTab === 'real' ? 'real' : 'sim', cao: Number($('a-cao').value), water: Number($('a-water').value), series: aSeries });
       $('a-msg').textContent = '💾 우리 반 데이터로 저장했습니다. 잘못 저장했으면 오른쪽 표의 [지우기]를 누릅니다.'; $('a-save').disabled = true;
       // 모둠 활동이면 내 측정을 모둠 자료실에도 바로 올린다
       if (App.workMode === 'group' && App.group) {
         const s = H.summarize(aSeries, goal().thr), m = Number($('a-cao').value), w = Number($('a-water').value);
-        App.share('run', `측정: 산화 칼슘 ${m} g, 물 ${w} g`, { cao: m, water: w, tmax: f1(s.tmax), hold: f1(s.hold), source: aTab === 'real' ? 'real' : 'sim' }).then(() => { $('a-msg').textContent += ' 모둠 자료실에도 올렸습니다.'; }).catch(() => {});
+        App.share('run', `측정: ${cond(m, w)}`, { cao: m, water: w, tmax: f1(s.tmax), hold: f1(s.hold), source: aTab === 'real' ? 'real' : 'sim' }).then(() => { $('a-msg').textContent += ' 모둠 자료실에도 올렸습니다.'; }).catch(() => {});
       }
       await App.loadRuns(); aCheckDone();
     } catch (e) { $('a-msg').textContent = e.message; }
@@ -330,7 +334,7 @@
         <div class="grid grid-cols-2 gap-2 mt-2"><div class="tile">🔥 처음 보는 실험에서 최고 온도는 평균<br><b class="mono">${f1(E.tmax)} ℃</b> 틀렸습니다</div><div class="tile">⏱️ 유지 시간은 평균<br><b class="mono">${f1(E.hold)}분</b> 틀렸습니다</div></div>`;
       lastB = r; drawB(r);
       await App.api('student', { action: 'event', step: 'b', data: { goal: App.goal, deg, n: r.rows.length, n_real: nReal, mae_train: r.mTrain, mae_test: r.test.length ? r.mTest : null } }).catch(() => {});
-      $('b-pout').innerHTML = '<span class="text-[#4F3D8F] font-bold">이제 4번에서 산화 칼슘과 물의 양을 넣고 AI에게 예측시켜 봅니다.</span>';
+      $('b-pout').innerHTML = '<span class="text-[#4F3D8F] font-bold">이제 4번에서 발열팩 수와 데울 물의 양을 넣고 AI에게 예측시켜 봅니다.</span>';
     } catch (e) { $('b-res').textContent = e.message; }
   };
   $('b-share').onclick = async () => {
@@ -342,7 +346,7 @@
     if (!App.model) { $('b-pout').textContent = $('b-res').textContent ? 'AI를 다시 학습시킨 뒤 예측합니다.' : '먼저 AI를 학습시켜 주세요.'; return; }
     const m = Number($('b-pm').value), w = Number($('b-pw').value), p = H.predict(App.model, m, w, goal().thr);
     const inRange = H.nearData(App.modelRows, m, w);
-    const R = App.model.lo && App.model.hi ? `산화 칼슘 ${Math.round(App.model.lo.m)}~${Math.round(App.model.hi.m)} g, 물 ${Math.round(App.model.lo.w)}~${Math.round(App.model.hi.w)} g` : '';
+    const R = App.model.lo && App.model.hi ? `발열팩 ${Math.round(App.model.lo.m)}~${Math.round(App.model.hi.m)}개, 데울 물 ${Math.round(App.model.lo.w)}~${Math.round(App.model.hi.w)} g` : '';
     const okGoal = H.ok(goal(), p);
     $('b-pout').innerHTML = `<div class="grid grid-cols-2 gap-2"><div class="tile">🔥 예측 최고 온도<br><b class="mono">${f1(p.tmax)} ℃</b></div><div class="tile">⏱️ ${goal().thr} ℃ 이상 유지 시간<br><b class="mono">${f1(p.hold)}분</b></div></div>`
       + (inRange ? `<div class="text-xs mt-1 ${okGoal ? 'text-emerald-700' : 'text-slate-600'}">${okGoal ? `${goal().emoji} 이 양이면 목표(${goal().text})를 달성할 것으로 예측합니다.` : `목표(${goal().text})에는 못 미칠 것으로 예측합니다.`}</div>`
@@ -355,7 +359,7 @@
   function drawB(r = lastB) {
     if (cur !== 'b') return;
     const rows = bData(), nReal = rows.filter(x => x.source === 'real').length;
-    $('b-range').textContent = rows.length ? `예측을 믿을 수 있는 범위: 산화 칼슘 ${Math.min(...rows.map(x => x.m))}~${Math.max(...rows.map(x => x.m))} g, 물 ${Math.min(...rows.map(x => x.w))}~${Math.max(...rows.map(x => x.w))} g 안에서 데이터가 있는 곳` : '';
+    $('b-range').textContent = rows.length ? `예측을 믿을 수 있는 범위: 발열팩 ${Math.min(...rows.map(x => x.m))}~${Math.max(...rows.map(x => x.m))}개, 데울 물 ${Math.min(...rows.map(x => x.w))}~${Math.max(...rows.map(x => x.w))} g 안에서 데이터가 있는 곳` : '';
     const wantGroup = document.querySelector('input[name=b-scope]:checked')?.value === 'group';
     $('b-data').innerHTML = (bScope() === 'group' ? `<div class="text-[11px] font-bold text-indigo-700">${esc(App.group.name)} 측정만 쓰는 중</div>` : wantGroup ? '<div class="text-[11px] font-bold text-amber-700">아직 모둠이 정해지지 않아 학급 전체 데이터를 씁니다.</div>' : '') + `직접 측정 <b>${nReal}</b>개 · 우리 반 가상 실험 <b>${rows.filter(x => x.source === 'sim' && !aug.includes(x)).length}</b>개 · 보탠 가상 실험 <b>${aug.length}</b>개`;
     $('b-warn').textContent = nReal ? '' : '직접 측정한 데이터가 아직 없습니다. 직접 측정한 값이 있으면 앞 활동(온도 측정)에서 넣어 주세요.';
@@ -376,7 +380,7 @@
     if (t0) {
       const p0 = H.predict(r.model, t0.m, t0.w, goal().thr);
       $('b-read').classList.remove('hidden');
-      $('b-read').innerHTML = `🔎 <b>큰 주황 점 읽기</b>: 산화 칼슘 ${t0.m} g, 물 ${t0.w} g 실험입니다. 실제 최고 온도는 <b>${f1(t0.tmax)} ℃</b>(가로), AI 예측은 <b>${f1(p0.tmax)} ℃</b>(세로)로 ${f1(Math.abs(p0.tmax - t0.tmax))} ℃ 차이가 납니다.`;
+      $('b-read').innerHTML = `🔎 <b>큰 주황 점 읽기</b>: ${cond(t0.m, t0.w)} 실험입니다. 실제 최고 온도는 <b>${f1(t0.tmax)} ℃</b>(가로), AI 예측은 <b>${f1(p0.tmax)} ℃</b>(세로)로 ${f1(Math.abs(p0.tmax - t0.tmax))} ℃ 차이가 납니다.`;
     } else $('b-read').classList.add('hidden');
   }
 
@@ -401,9 +405,10 @@
     if (!ok) return;
     const cv = $('bc-map'), { ctx, w, h } = setupCanvas(cv), g = goal(), G = H.GRID;
     const L = 46, R = 86, T = 10, B = 32, pw = w - L - R, ph = h - T - B;
-    const X = (m) => L + (m - G.m0) / (G.m1 - G.m0) * pw, Y = (wt) => T + (G.w1 - wt) / (G.w1 - G.w0) * ph;
+    const nx = Math.round((G.m1 - G.m0) / G.dm) + 1, ny = Math.round((G.w1 - G.w0) / G.dw) + 1;   // 칸이 지도 안에 꼭 들어가게 칸 가운데에 놓는다
+    const X = (m) => L + ((m - G.m0) / G.dm + 0.5) * pw / nx, Y = (wt) => T + ((G.w1 - wt) / G.dw + 0.5) * ph / ny;
     ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
-    const cw = pw / ((G.m1 - G.m0) / G.dm + 1) + 0.6, chh = ph / ((G.w1 - G.w0) / G.dw + 1) + 0.6;
+    const cw = pw / nx + 0.6, chh = ph / ny + 0.6;
     const maxHold = 25;
     for (let m = G.m0; m <= G.m1; m += G.dm) for (let wt = G.w0; wt <= G.w1; wt += G.dw) {
       const near = H.nearData(App.modelRows, m, wt), p = H.predict(App.model, m, wt, g.thr);
@@ -417,10 +422,10 @@
     (App.cands || []).forEach((c, i) => { ctx.fillStyle = '#E39B2E'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(c.m), Y(c.w), 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Pretendard'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), X(c.m), Y(c.w) + 4); });
     if (pick) { ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(pick.m), Y(pick.w), 13, 0, 7); ctx.stroke(); }
     ctx.fillStyle = '#475569'; ctx.font = '10px ui-monospace'; ctx.textAlign = 'center';
-    for (let m = 5; m <= 40; m += 5) ctx.fillText(String(m), X(m), h - B + 13);
-    ctx.textAlign = 'right'; for (let wt = 20; wt <= 200; wt += 20) ctx.fillText(String(wt), L - 5, Y(wt) + 3);
-    ctx.font = 'bold 10px Pretendard'; ctx.textAlign = 'center'; ctx.fillText('산화 칼슘(g)', L + pw / 2, h - 3);
-    ctx.save(); ctx.translate(11, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('물(g)', 0, 0); ctx.restore();
+    for (let m = G.m0; m <= G.m1; m += G.dm) ctx.fillText(`${m}개`, X(m), h - B + 13);
+    ctx.textAlign = 'right'; for (let wt = 100; wt <= G.w1; wt += 100) ctx.fillText(String(wt), L - 5, Y(wt) + 3);
+    ctx.font = 'bold 10px Pretendard'; ctx.textAlign = 'center'; ctx.fillText('발열팩 수(개)', L + pw / 2, h - 3);
+    ctx.save(); ctx.translate(11, T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('데울 물(g)', 0, 0); ctx.restore();
     // 범례
     const lx = w - R + 10; ctx.textAlign = 'left'; ctx.font = '10px Pretendard';
     for (let i = 0; i <= 5; i++) { ctx.fillStyle = `rgba(79,61,143,${0.08 + 0.85 * i / 5})`; ctx.fillRect(lx, T + 10 + i * 16, 14, 14); ctx.fillStyle = '#334155'; ctx.fillText(`${Math.round(maxHold * i / 5)}분`, lx + 18, T + 21 + i * 16); }
@@ -430,16 +435,17 @@
     ctx.fillStyle = '#334155'; ctx.fillText('유지 시간', lx, T + 4);
     // 지도 한 칸 읽는 예(목표를 달성하는 칸 하나)
     let exCell = null;
-    for (let m = G.m0; m <= G.m1 && !exCell; m += 5) for (let wt = G.w0; wt <= G.w1; wt += 10) { const p = H.predict(App.model, m, wt, g.thr); if (H.nearData(App.modelRows, m, wt) && H.ok(g, p)) { exCell = { m, wt, p }; break; } }
-    $('bc-read').innerHTML = exCell ? `🔎 <b>한 칸 읽기</b>: 가로 ${exCell.m} g, 세로 ${exCell.wt} g 칸은 '산화 칼슘 ${exCell.m} g, 물 ${exCell.wt} g'입니다. AI는 이 양이면 최고 ${f1(exCell.p.tmax)} ℃, ${g.thr} ℃ 이상을 ${f1(exCell.p.hold)}분 유지한다고 예측합니다.` : '🔎 가로축은 산화 칼슘의 질량, 세로축은 물의 질량입니다. 한 칸이 하나의 조합입니다.';
-    cv._inv = (px, py) => ({ m: Math.round(G.m0 + (px - L) / pw * (G.m1 - G.m0)), w: Math.round((G.w1 - (py - T) / ph * (G.w1 - G.w0)) / 2) * 2 });
+    for (let m = G.m0; m <= G.m1 && !exCell; m += G.dm) for (let wt = G.w1; wt >= G.w0; wt -= G.dw) { const p = H.predict(App.model, m, wt, g.thr); if (H.nearData(App.modelRows, m, wt) && H.ok(g, p)) { exCell = { m, wt, p }; break; } }
+    $('bc-read').innerHTML = exCell ? `🔎 <b>한 칸 읽기</b>: 가로 ${exCell.m}개, 세로 ${exCell.wt} g 칸은 '${cond(exCell.m, exCell.wt)}'입니다. AI는 이 조건이면 최고 ${f1(exCell.p.tmax)} ℃, ${g.thr} ℃ 이상을 ${f1(exCell.p.hold)}분 유지한다고 예측합니다.` : '🔎 가로축은 발열팩 수, 세로축은 데울 물의 질량입니다. 한 칸이 하나의 조건입니다.';
+    const clampI = (v, n) => Math.max(0, Math.min(n - 1, v));
+    cv._inv = (px, py) => ({ m: G.m0 + clampI(Math.floor((px - L) / (pw / nx)), nx) * G.dm, w: G.w1 - clampI(Math.floor((py - T) / (ph / ny)), ny) * G.dw });
     drawVerify();
   }
   function setPick(p, why) {
     pick = { m: Math.max(H.GRID.m0, Math.min(H.GRID.m1, p.m)), w: Math.max(H.GRID.w0, Math.min(H.GRID.w1, p.w)) };
     const pr = H.predict(App.model, pick.m, pick.w, goal().thr), near = H.nearData(App.modelRows, pick.m, pick.w);
     pick.pred = pr; pick.why = why;
-    $('bc-pick').innerHTML = `<div class="rounded-xl bg-[#ECE9F6] p-3">고른 양: 🧪 산화 칼슘 <b class="mono">${pick.m} g</b>, 💧 물 <b class="mono">${pick.w} g</b><div class="grid grid-cols-2 gap-2 mt-2"><div class="tile">🤖 AI 예측 최고 온도<br><b class="mono">${f1(pr.tmax)} ℃</b></div><div class="tile">🤖 ${goal().thr} ℃ 유지 시간<br><b class="mono">${f1(pr.hold)}분</b></div></div>${near ? '' : '<div class="text-rose-700 text-xs font-bold mt-1">학습 데이터가 부족한 곳이라 예측을 믿기 어렵습니다.</div>'}</div>`;
+    $('bc-pick').innerHTML = `<div class="rounded-xl bg-[#ECE9F6] p-3">고른 조건: 🔥 발열팩 <b class="mono">${pick.m}개</b>, 💧 데울 물 <b class="mono">${pick.w} g</b><div class="grid grid-cols-2 gap-2 mt-2"><div class="tile">🤖 AI 예측 최고 온도<br><b class="mono">${f1(pr.tmax)} ℃</b></div><div class="tile">🤖 ${goal().thr} ℃ 유지 시간<br><b class="mono">${f1(pr.hold)}분</b></div></div>${near ? '' : '<div class="text-rose-700 text-xs font-bold mt-1">학습 데이터가 부족한 곳이라 예측을 믿기 어렵습니다.</div>'}</div>`;
     $('bc-verify').disabled = false; lastVerify = null; $('bc-vres').innerHTML = ''; $('bc-anim').classList.add('hidden'); $('bc-save').disabled = true;
     drawBC();
   }
@@ -452,7 +458,7 @@
   $('bc-find').onclick = () => {
     if (!ensureModel()) return;
     App.cands = H.inverse(App.model, goal(), App.modelRows);
-    $('bc-cands').innerHTML = App.cands.length ? App.cands.map((c, i) => `<button data-cand="${i}" class="w-full text-left rounded-lg border border-slate-200 hover:border-[#E39B2E] px-3 py-2"><span class="num" style="background:#E39B2E">${i + 1}</span> 산화 칼슘 <b class="mono">${c.m} g</b> · 물 <b class="mono">${c.w} g</b> → 최고 ${f1(c.tmax)} ℃, ${goal().thr} ℃ 이상 ${f1(c.hold)}분 <span class="text-[11px] text-slate-500">(${c.why})</span></button>`).join('')
+    $('bc-cands').innerHTML = App.cands.length ? App.cands.map((c, i) => `<button data-cand="${i}" class="w-full text-left rounded-lg border border-slate-200 hover:border-[#E39B2E] px-3 py-2"><span class="num" style="background:#E39B2E">${i + 1}</span> 발열팩 <b class="mono">${c.m}개</b> · 데울 물 <b class="mono">${c.w} g</b> → 최고 ${f1(c.tmax)} ℃, ${goal().thr} ℃ 이상 ${f1(c.hold)}분 <span class="text-[11px] text-slate-500">(${c.why})</span></button>`).join('')
       : '<p class="text-sm text-rose-700">학습 데이터가 있는 범위 안에서는 목표를 달성하는 양을 찾지 못했습니다. 미션 3에서 데이터를 보태 다시 학습시켜 주세요.</p>';
     $('bc-cands').querySelectorAll('[data-cand]').forEach(b => b.onclick = () => setPick(App.cands[Number(b.dataset.cand)], `AI 추천 ${Number(b.dataset.cand) + 1}번`));
     if (App.cands[0]) setPick(App.cands[0], 'AI 추천 1번'); else drawBC();
@@ -504,7 +510,7 @@
   };
   $('bc-share').onclick = async () => {
     const d = App.lastDesign; if (!d) return;
-    try { await App.share('design', `${goal().label}: 산화 칼슘 ${d.m} g, 물 ${d.w} g`, { m: d.m, w: d.w, pred: `${f1(d.pred.tmax)} ℃/${f1(d.pred.hold)}분`, actual: `${f1(d.actual.tmax)} ℃/${f1(d.actual.hold)}분`, success: d.success }); $('bc-share').disabled = true; }
+    try { await App.share('design', `${goal().label}: ${cond(d.m, d.w)}`, { m: d.m, w: d.w, pred: `${f1(d.pred.tmax)} ℃/${f1(d.pred.hold)}분`, actual: `${f1(d.actual.tmax)} ℃/${f1(d.actual.hold)}분`, success: d.success }); $('bc-share').disabled = true; }
     catch (e) { $('bc-vres').insertAdjacentHTML('beforeend', `<div class="text-rose-700 text-xs">${esc(e.message)}</div>`); }
   };
   function drawVerify() {
@@ -515,10 +521,11 @@
   }
 
   // ================= C 데이터 편향 =================
+  const C_LOW = 250;                                 // 1번 AI는 데울 물이 250 g 이하인 실험만 배운다
   const C_OPTS = [
-    { t: '1번 AI는 물의 양이 많은 조건의 실험 결과를 학습하지 않았기 때문에', ok: true },
+    { t: '1번 AI는 데울 물의 양이 많은 조건의 실험 결과를 학습하지 않았기 때문에', ok: true },
     { t: '1번 AI는 온도를 계산할 수 없기 때문에', ok: false },
-    { t: '물의 양이 많아질수록 반응에서 나오는 열이 무조건 많아지기 때문에', ok: false }
+    { t: '데울 물의 양이 많아질수록 발열팩에서 나오는 열이 무조건 많아지기 때문에', ok: false }
   ];
   $('c-opts').innerHTML = C_OPTS.map((o, i) => `<label class="flex items-start gap-2"><input type="radio" name="c-opt" value="${i}" class="mt-1"><span>${o.t}</span></label>`).join('');
   $('c-m').onchange = () => drawC();
@@ -527,8 +534,8 @@
   $('c-run').onclick = () => {
     const g = goal();
     const pool = H.simRows(60, g, 303).concat(App.classRows());
-    const low = pool.filter(r => r.w / r.m < 2);
-    if (low.length < 8) { $('c-err').textContent = '물이 적은 조건의 데이터가 부족합니다.'; return; }
+    const low = pool.filter(r => r.w <= C_LOW);
+    if (low.length < 8) { $('c-err').textContent = '데울 물이 적은 조건의 데이터가 부족합니다.'; return; }
     $('c-run').textContent = '두 AI 다시 학습시키기';
     cModels = { biased: H.fit(low, 2), full: H.fit(pool, 3), nLow: low.length, nAll: pool.length };
     drawC();
@@ -536,16 +543,16 @@
   function drawC() {
     if (cur !== 'c') return;
     const m = Number($('c-m').value), wSel = Number($('c-w').value), actual = [], b1 = [], b2 = [];
-    for (let w = 16; w <= 200; w += 6) {
+    for (let w = 100; w <= 600; w += 10) {
       actual.push({ x: w, y: H.summarize(H.simulate(m, w), goal().thr).tmax });
       if (cModels) { b1.push({ x: w, y: H.predict(cModels.biased, m, w).tmax }); b2.push({ x: w, y: H.predict(cModels.full, m, w).tmax }); }
     }
     const series = [{ type: 'line', pts: actual, color: '#1e2a3a', width: 2.5 }];
     if (cModels) series.push({ type: 'line', pts: b1, color: '#dc2626', dash: [7, 4], width: 2.5 }, { type: 'line', pts: b2, color: '#4F3D8F', dash: [3, 3], width: 2 });
-    chart($('c-chart'), { xMin: 16, xMax: 200, yMin: 20, yMax: 130, xLabel: `물의 질량(g) — 산화 칼슘 ${m} g`, yLabel: '최고 온도(℃)', series, xbands: [{ x0: 16, x1: Math.min(200, 2 * m), color: 'rgba(220,38,38,.08)', label: '1번 AI가 배운 범위', text: '#b91c1c' }, { x0: wSel - 0.8, x1: wSel + 0.8, color: 'rgba(30,42,58,.45)' }], hlines: [{ y: 100, color: '#64748b', label: '100 ℃' }], legend: [{ color: '#1e2a3a', label: '가상 실험 결과' }, { color: '#dc2626', dash: [5, 3], label: '1번 AI: 일부 실험 데이터 학습' }, { color: '#4F3D8F', dash: [2, 2], label: '2번 AI: 전체 실험 데이터 학습' }] });
+    chart($('c-chart'), { xMin: 100, xMax: 600, yMin: 20, yMax: 110, xLabel: `데울 물의 질량(g) — 발열팩 ${m}개`, yLabel: '데울 물의 최고 온도(℃)', series, xbands: [{ x0: 100, x1: C_LOW, color: 'rgba(220,38,38,.08)', label: '1번 AI가 배운 범위', text: '#b91c1c' }, { x0: wSel - 2, x1: wSel + 2, color: 'rgba(30,42,58,.45)' }], hlines: [{ y: goal().thr, color: '#c2410c', label: `목표 ${goal().thr} ℃` }], legend: [{ color: '#1e2a3a', label: '가상 실험 결과' }, { color: '#dc2626', dash: [5, 3], label: '1번 AI: 일부 실험 데이터 학습' }, { color: '#4F3D8F', dash: [2, 2], label: '2번 AI: 전체 실험 데이터 학습' }] });
     const a = H.summarize(H.simulate(m, wSel), goal().thr).tmax;
     $('c-err').innerHTML = !cModels ? '먼저 [두 AI 학습시키기]를 누릅니다.'
-      : `<div class="grid grid-cols-3 gap-2 max-w-xl"><div class="tile">물 ${wSel} g · 가상 실험<br><b class="mono">${f1(a)} ℃</b></div><div class="tile">🤖 1번 AI<br><b class="mono text-rose-700">${f1(H.predict(cModels.biased, m, wSel).tmax)} ℃</b></div><div class="tile">🤖 2번 AI<br><b class="mono" style="color:#4F3D8F">${f1(H.predict(cModels.full, m, wSel).tmax)} ℃</b></div></div>`;
+      : `<div class="grid grid-cols-3 gap-2 max-w-xl"><div class="tile">데울 물 ${wSel} g · 가상 실험<br><b class="mono">${f1(a)} ℃</b></div><div class="tile">🤖 1번 AI<br><b class="mono text-rose-700">${f1(H.predict(cModels.biased, m, wSel).tmax)} ℃</b></div><div class="tile">🤖 2번 AI<br><b class="mono" style="color:#4F3D8F">${f1(H.predict(cModels.full, m, wSel).tmax)} ℃</b></div></div>`;
   }
   $('c-save').onclick = async () => {
     const r = document.querySelector('input[name=c-opt]:checked'), exp = $('c-exp').value.trim();
@@ -553,8 +560,8 @@
     if (!r) { $('c-msg').textContent = '까닭을 골라 주세요.'; return; }
     if (exp.length < 20) { $('c-msg').textContent = '설명을 20자 이상 써 주세요.'; return; }
     const ok = C_OPTS[Number(r.value)].ok;
-    $('c-msg').innerHTML = ok ? '<b class="text-emerald-700">고른 까닭이 맞습니다.</b> 적은 설명은 저장되어 선생님이 확인합니다.' : '<b class="text-rose-700">다시 생각해 봅시다.</b> 그래프에서 1번 AI가 배운 범위(붉은 영역)와 물이 많은 쪽의 예측을 비교해 봅니다.';
-    if (ok) { $('c-ref').classList.remove('hidden'); $('c-ref').innerHTML = '<b>참고 설명</b> 물이 적은 경우, 반응열에 의해 물의 온도가 빠르게 올라가며, 물이 약 100 ℃에 이르면 반응열의 일부가 물의 기화에 쓰여 온도가 더 크게 오르지 않습니다. 반면 물이 많은 경우에는 같은 반응열이 더 많은 물을 데우는 데 쓰이므로 최고 온도가 낮아집니다. 1번 AI는 물이 적은 조건의 실험 데이터만 학습해 이런 차이를 예측하지 못했습니다. <span class="text-slate-500">내 설명과 비교해 보고, 빠진 부분이 있으면 고쳐서 다시 저장할 수 있습니다.</span>'; }
+    $('c-msg').innerHTML = ok ? '<b class="text-emerald-700">고른 까닭이 맞습니다.</b> 적은 설명은 저장되어 선생님이 확인합니다.' : '<b class="text-rose-700">다시 생각해 봅시다.</b> 그래프에서 1번 AI가 배운 범위(붉은 영역)와 데울 물이 많은 쪽의 예측을 비교해 봅니다.';
+    if (ok) { $('c-ref').classList.remove('hidden'); $('c-ref').innerHTML = '<b>참고 설명</b> 발열팩 속 물질이 물과 반응하면서 나온 열이 바깥 물을 데우고, 이 열이 스테인리스 용기 벽을 지나 온도가 낮은 데울 물로 이동합니다. 발열팩 수가 같으면 나오는 열의 양이 같으므로, 데울 물이 많을수록 같은 열로 데워야 할 물이 많아 최고 온도가 낮아집니다. 바깥 물은 약 100 ℃에서 끓어 수증기가 되므로 데울 물은 100 ℃를 넘지 못합니다. 1번 AI는 데울 물이 적은 조건의 실험 데이터만 학습해 물이 많을 때의 변화를 예측하지 못했습니다. <span class="text-slate-500">내 설명과 비교해 보고, 빠진 부분이 있으면 고쳐서 다시 저장할 수 있습니다.</span>'; }
     try { await App.api('student', { action: 'event', step: 'c', data: { goal: App.goal, m: Number($('c-m').value), choice: C_OPTS[Number(r.value)].t, choice_ok: ok, explanation: exp } }); if (ok) await done('c'); }
     catch (e) { $('c-msg').innerHTML += ` <span class="text-rose-700">${esc(e.message)}</span>`; }
   };
@@ -594,7 +601,7 @@
   $('f-ask').onclick = () => sendF(true);
   $('f-save').onclick = () => sendF(false);
   $('f-share').onclick = async () => {
-    const text = `[조리 목표] ${H.GOALS[$('f-goal').value]?.label}\n[배합] 산화 칼슘 ${$('f-cao').value} g, 물 ${$('f-water').value} g\n[근거] ${$('f-evidence').value}\n[과학적 설명] ${$('f-science').value}`;
+    const text = `[조리 목표] ${H.GOALS[$('f-goal').value]?.label}\n[조건] 발열팩 ${$('f-cao').value}개, 데울 물 ${$('f-water').value} g\n[근거] ${$('f-evidence').value}\n[과학적 설명] ${$('f-science').value}`;
     try { await App.share('report', '보고서 초안', { text: text.slice(0, 3000) }); $('f-msg').textContent = '모둠 자료실에 초안을 올렸습니다.'; }
     catch (e) { $('f-msg').textContent = e.message; }
   };
@@ -613,7 +620,7 @@
     else if (ai) $('f-msg').textContent = `오늘 남은 AI 질문 ${ai.remaining}번${ai.review ? ' · 선생님 검토 후 공개' : ''}`;
     const QS = { pending: '<p class="mt-2 p-2 rounded bg-amber-50 text-amber-800">AI 질문을 선생님이 확인하는 중입니다.</p>', rejected: '<p class="mt-2 p-2 rounded bg-slate-100 text-slate-600">선생님이 이번 AI 질문은 보내지 않았습니다. 수업에서 직접 이야기합니다.</p>' };
     $('f-hist').innerHTML = (reports || []).map((r, i) => `<details class="border border-slate-200 rounded-xl p-3 text-xs" ${i === 0 ? 'open' : ''}><summary class="cursor-pointer font-bold">${reports.length - i}번째 제출 · ${new Date(r.created_at).toLocaleString('ko-KR')}</summary>
-      <p class="mt-1">배합: 산화 칼슘 ${esc(r.body.cao)} g, 물 ${esc(r.body.water)} g</p><p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body.science)}</p>
+      <p class="mt-1">조건: 발열팩 ${esc(r.body.cao)}개, 데울 물 ${esc(r.body.water)} g</p><p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body.science)}</p>
       ${r.ai_question ? `<p class="mt-2 p-2 rounded bg-[#E4E7EE] whitespace-pre-line"><b>AI 질문</b> ${esc(r.ai_question)}</p>` : (QS[r.q_status] || '')}</details>`).join('') || '<p class="text-xs text-slate-400">아직 제출하지 않았습니다.</p>';
     if (reports?.[0] && !$('f-evidence').value) {
       const b = reports[0].body;

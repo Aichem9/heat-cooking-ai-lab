@@ -6,18 +6,18 @@ const RUBRIC = ['data', 'verify', 'science', 'safety'];
 // 어느 단원 앱이든 같은 틀: 이름 없는 응답 → 오개념 유형·비율·대표 응답(바꿔 쓴 것)·지도 제안을 JSON으로
 const MISC_SOURCES = {
   e: {
-    label: 'E 흡열·발열 진단',
-    concept: '발열 반응에서 열은 반응(화학 결합의 재배열)에서 방출되는 에너지이다. 같은 반응열이라도 물이 많으면 열용량이 커져 최고 온도가 낮아진다. 열은 온도가 높은 쪽에서 낮은 쪽으로 이동한다.',
+    label: '미션 1 흡열·발열 내 생각',
+    concept: '발열팩의 열은 발열팩 속 물질과 물의 반응(화학 결합의 재배열)에서 방출되는 에너지이다. 같은 열이라도 데울 물이 많으면 최고 온도가 낮아진다. 열은 온도가 높은 쪽(바깥 물)에서 낮은 쪽(데울 물)으로 이동한다.',
     line: (a) => `열의 출처: ${a?.q1 ?? '-'} / 이유: ${String(a?.q1why ?? '').slice(0, 200)} | 물을 늘리면: ${a?.q2 ?? '-'} / 이유: ${String(a?.q2why ?? '').slice(0, 200)} | 생활 예와 열의 이동: ${String(a?.q3 ?? '').slice(0, 200)}`
   },
   c: {
-    label: 'C 편향 AI 설명',
-    concept: '물이 적으면 반응열이 물을 100 ℃까지 데운 뒤 물을 끓여 날리는 데(기화열) 쓰여 온도가 더 오르지 않는다. 물이 많으면 열용량이 커져 최고 온도가 낮다. 물이 적은 조건만 학습한 AI는 학습 범위 밖(물이 많은 조건)에서 과열을 예측한다.',
+    label: '미션 5 두 AI 비교 설명',
+    concept: '발열팩 수가 같으면 반응열의 양이 같으므로, 데울 물이 많을수록 같은 열로 데울 물이 많아 최고 온도가 낮다. 바깥 물은 100 ℃에서 끓어 수증기가 되므로 데울 물은 100 ℃를 넘지 못한다. 데울 물이 적은 조건만 학습한 AI는 학습 범위 밖(물이 많은 조건)을 잘못 예측한다.',
     line: (a) => `고른 까닭: ${a?.choice ?? '-'} | 설명: ${String(a?.explanation ?? '').slice(0, 400)}`
   },
   f: {
-    label: 'F 보고서 과학적 설명',
-    concept: '배합비 근거는 반응열, 물의 열용량, 물의 기화열로 설명해야 하며, AI 예측은 학습한 조건 범위 안에서만 믿을 수 있다.',
+    label: '미션 6 보고서 과학적 설명',
+    concept: '조건의 근거는 반응열, 열의 이동(바깥 물에서 데울 물로), 데울 물의 양에 따른 온도 변화로 설명해야 하며, AI 예측은 학습한 조건 범위 안에서만 믿을 수 있다.',
     line: (a) => `과학적 설명: ${String(a?.science ?? '').slice(0, 400)} | AI 한계: ${String(a?.limits ?? '').slice(0, 200)}`
   }
 };
@@ -95,7 +95,7 @@ export default handler(async (body) => {
       const c = { t_key: me.anthropic_key_enc, t_model: me.ai_model };
       const ai = classAi(c);
       if (!ai.apiKey) throw new HttpError(400, '저장된 API 키가 없습니다.');
-      const text = await callClaude({ apiKey: ai.apiKey, model: ai.model, system: '너는 고등학교 과학 선생님이다. 한 문장으로 답하라.', user: '산화 칼슘에 물을 부으면 뜨거워지는 까닭을 고등학생에게 한 문장으로 설명하라.', maxTokens: 150 });
+      const text = await callClaude({ apiKey: ai.apiKey, model: ai.model, system: '너는 고등학교 과학 선생님이다. 한 문장으로 답하라.', user: '발열팩에 물을 부으면 뜨거워지는 까닭을 고등학생에게 한 문장으로 설명하라.', maxTokens: 150 });
       return { model: ai.model, sample: text };
     }
     case 'change_pw':

@@ -256,7 +256,7 @@
           <a href="guide.html" target="_blank" class="ml-2 text-xs underline text-[#2f6e57]">학생용 센서 실험 안내(인쇄)</a>
           <button id="csv-runs" class="ml-auto px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">CSV 내려받기(온도 기록 포함)</button></div>
         <div class="overflow-x-auto max-h-80 overflow-y-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-2 px-2 text-left">시각</th><th>학교</th><th>학번</th><th>모둠</th><th>종류</th><th>산화 칼슘(g)</th><th>물(g)</th><th>최고 온도</th><th>목표 온도 유지 시간</th></tr></thead><tbody id="runs" class="divide-y divide-slate-100 text-center"></tbody></table>
+          <table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-2 px-2 text-left">시각</th><th>학교</th><th>학번</th><th>모둠</th><th>종류</th><th>발열팩(개)</th><th>데울 물(g)</th><th>최고 온도</th><th>목표 온도 유지 시간</th></tr></thead><tbody id="runs" class="divide-y divide-slate-100 text-center"></tbody></table>
         </div>
       </section>
 
@@ -310,15 +310,15 @@
   const n1 = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? '-' : Number(v).toFixed(1));
   const STEP = Object.fromEntries(H.STEPS.map(s => [s.id, s]));
   const chips = (mods) => mods.map(m => `<span class="mchip" style="background:${H.MODULES[m].color}">${m}</span>`).join('<span class="text-slate-400">→</span>');
-  const RUB = { data: '산화 칼슘과 물의 양 근거(데이터)', verify: 'AI 결과 검증', science: '과학 개념(반응열·기화)', safety: '안전·AI 한계' };
+  const RUB = { data: '발열팩 수와 물의 양 근거(데이터)', verify: 'AI 결과 검증', science: '과학 개념(반응열·열의 이동)', safety: '안전·AI 한계' };
   // 수준별 판단 기준(노력 필요·보통·잘함)과 예시 답
   const RUBC = {
     data: ['양만 적고 근거가 없거나, 근거가 데이터와 관계없음', '측정값·AI 예측·확인 실험 가운데 한 가지 수치만 근거로 듦', '측정값·AI 예측·확인 실험 가운데 두 가지 이상의 수치를 들어 그 양을 고른 까닭을 설명함',
-      '예(잘함): "AI는 산화 칼슘 22 g, 물 18 g이면 95 ℃ 이상을 4.6분 유지한다고 예측했고, 가상 실험에서도 4.5분 유지해 목표 4분을 넘었다."'],
+      '예(잘함): "AI는 발열팩 2개, 데울 물 200 g이면 80 ℃ 이상을 7분 유지한다고 예측했고, 확인 실험에서도 8.5분 유지해 목표 5분을 넘었다."'],
     verify: ['AI 예측을 그대로 받아들이고 확인하지 않음', 'AI 예측과 실험 결과를 비교했지만 차이의 까닭은 쓰지 않음', 'AI 예측과 실험 결과를 비교하고, 차이가 난 까닭(열 손실, 학습 데이터 범위 등)까지 설명함',
-      '예(잘함): "AI는 최고 108.7 ℃를 예측했지만 실제는 100 ℃였다. 물이 끓어 기화에 열이 쓰이는 것을 AI가 데이터로만 배워서 생긴 차이다."'],
-    science: ['과학 개념이 없거나 오개념이 있음(예: 물이 열을 냄)', '반응열, 물의 양(열용량), 물의 기화 가운데 1~2가지만 바르게 씀', '발열 반응의 반응열, 물의 양에 따른 온도 변화, 100 ℃에서의 기화를 모두 바르게 연결함',
-      '예(잘함): "산화 칼슘과 물이 반응할 때 나오는 열이 물을 데운다. 물이 많으면 같은 열로 데울 물이 많아 최고 온도가 낮고, 물이 적으면 100 ℃에서 물이 기화해 온도가 더 오르지 않는다."'],
+      '예(잘함): "AI는 데울 물 500 g에서 최고 73 ℃를 예측했지만 실제는 66 ℃였다. 뚜껑 틈으로 열이 빠져나갔고, AI가 데울 물이 많은 조건을 적게 배워서 생긴 차이다."'],
+    science: ['과학 개념이 없거나 오개념이 있음(예: 물이 열을 냄)', '반응열, 열의 이동, 데울 물의 양에 따른 온도 변화 가운데 1~2가지만 바르게 씀', '발열팩의 반응열, 바깥 물에서 데울 물로의 열의 이동, 데울 물의 양에 따른 온도 변화를 모두 바르게 연결함',
+      '예(잘함): "발열팩 속 물질과 물이 반응할 때 나온 열이 바깥 물을 데우고, 스테인리스 벽을 지나 온도가 낮은 데울 물로 이동한다. 데울 물이 많으면 같은 열로 데울 물이 많아 최고 온도가 낮고, 바깥 물이 100 ℃에서 끓어 데울 물은 100 ℃를 넘지 못한다."'],
     safety: ['안전 수칙이나 AI 한계를 형식적으로만 적음', '안전 수칙(보호구, 수증기 화상)과 AI 한계 가운데 하나만 구체적으로 씀', '구체적인 안전 수칙과 함께, AI가 배운 데이터 범위 밖에서는 예측을 믿기 어렵다는 한계를 씀',
       '예(잘함): "보안경·장갑·실험복을 착용하고 뚜껑을 열 때 수증기에 데지 않게 한다. AI는 물이 많은 조건을 적게 배웠으므로 그 범위의 예측은 확인 실험이 필요하다."']
   };
@@ -331,12 +331,12 @@
   function describe(e) {
     const d = e.data || {};
     if (d.kind === 'interpret') return `그래프 해석: ${d.text || ''}`;
-    if (d.kind === 'predict') return `AI 예측 시도: 산화 칼슘 ${d.m} g, 물 ${d.w} g → 최고 ${n1(d.tmax)}℃, 유지 ${n1(d.hold)}분`;
-    if (d.kind === 'compare') return `AI 예측과 실험 비교(산화 칼슘 ${d.m} g·물 ${d.w} g, ${d.success ? '목표 달성' : '목표 미달'}): ${d.text || ''}`;
+    if (d.kind === 'predict') return `AI 예측 시도: 발열팩 ${d.m}개, 데울 물 ${d.w} g → 최고 ${n1(d.tmax)}℃, 유지 ${n1(d.hold)}분`;
+    if (d.kind === 'compare') return `AI 예측과 실험 비교(발열팩 ${d.m}개·데울 물 ${d.w} g, ${d.success ? '목표 달성' : '목표 미달'}): ${d.text || ''}`;
     if (e.step === 'e') return `열의 출처: ${d.q1 || '-'} (${d.q1why || ''}) · 물을 늘리면: ${d.q2 || '-'} (${d.q2why || ''}) · 생활 예: ${d.q3 || ''}`;
     if (e.step === 'b') return `${['', '평면', '곡면 2차', '곡면 3차'][d.deg] || ''} · 데이터 ${d.n}개(실측 ${d.n_real}) · 평균 오차 최고 온도 ${n1(d.mae_train?.tmax)}℃/유지 ${n1(d.mae_train?.hold)}분${d.mae_test ? ` · 평가용 ${n1(d.mae_test.tmax)}℃/${n1(d.mae_test.hold)}분` : ''}`;
-    if (e.step === 'bc') return `${d.pick?.why || ''} 산화 칼슘 ${d.pick?.m} g·물 ${d.pick?.w} g · 예측 ${n1(d.pred?.tmax)}℃/${n1(d.pred?.hold)}분 → 재현(${d.how === 'real' ? '실측' : '가상'}) ${n1(d.actual?.tmax)}℃/${n1(d.actual?.hold)}분 · ${d.success ? '목표 달성' : '목표 미달'}`;
-    if (e.step === 'c') return `산화 칼슘 ${d.m} g · 까닭 ${d.choice_ok ? '맞음' : '틀림'} · 설명: ${d.explanation || ''}`;
+    if (e.step === 'bc') return `${d.pick?.why || ''} 발열팩 ${d.pick?.m}개·데울 물 ${d.pick?.w} g · 예측 ${n1(d.pred?.tmax)}℃/${n1(d.pred?.hold)}분 → 재현(${d.how === 'real' ? '실측' : '가상'}) ${n1(d.actual?.tmax)}℃/${n1(d.actual?.hold)}분 · ${d.success ? '목표 달성' : '목표 미달'}`;
+    if (e.step === 'c') return `발열팩 ${d.m}개 · 까닭 ${d.choice_ok ? '맞음' : '틀림'} · 설명: ${d.explanation || ''}`;
     return JSON.stringify(d).slice(0, 200);
   }
 
@@ -530,7 +530,7 @@
     $('q-count').textContent = `대기 ${pending.length}`;
     const keep = {}; document.querySelectorAll('[data-qtext]').forEach(t => { keep[t.dataset.qtext] = t.value; });
     $('queue').innerHTML = pending.slice().reverse().map(r => `<div class="rounded-xl border-2 border-amber-200 bg-amber-50/50 p-3 text-xs grid lg:grid-cols-2 gap-3">
-      <div><div>${who(r)} · ${fmt(r.created_at)} · ${esc(H.GOALS[r.body?.goal]?.label || '')} · 산화 칼슘 ${esc(r.body?.cao)} g, 물 ${esc(r.body?.water)} g</div>
+      <div><div>${who(r)} · ${fmt(r.created_at)} · ${esc(H.GOALS[r.body?.goal]?.label || '')} · 발열팩 ${esc(r.body?.cao)}개, 데울 물 ${esc(r.body?.water)} g</div>
         <p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body?.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body?.science)}</p></div>
       <div class="space-y-1.5"><div class="font-bold">AI가 만든 질문 <span class="font-normal text-slate-500">(고쳐서 승인할 수 있습니다)</span></div>
         <textarea data-qtext="${r.id}" rows="4" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white">${esc(keep[r.id] ?? r.ai_draft ?? '')}</textarea>
@@ -555,7 +555,7 @@
     const V = Object.fromEntries(reviews.map(v => [v.student_id, v]));
     const open = new Set([...document.querySelectorAll('#reps details[open]')].map(d => d.dataset.sid));
     const QS = { pending: '<span class="text-amber-700">검토 대기</span>', approved: '<span class="text-emerald-700">승인됨</span>', rejected: '<span class="text-slate-500">보내지 않음</span>', none: '' };
-    const repCard = (r, no, latest) => `<div class="rounded-lg border ${latest ? 'border-[#1F2D4D] border-2' : 'border-slate-200'} p-2 bg-white"><div class="font-bold">${latest ? '<span class="px-1.5 py-0.5 rounded bg-[#1F2D4D] text-white mr-1">평가 대상(최근 제출)</span>' : ''}${no}번째 제출 · ${fmt(r.created_at)} · 산화 칼슘 ${esc(r.body?.cao)} g, 물 ${esc(r.body?.water)} g ${QS[r.q_status] || ''}</div>
+    const repCard = (r, no, latest) => `<div class="rounded-lg border ${latest ? 'border-[#1F2D4D] border-2' : 'border-slate-200'} p-2 bg-white"><div class="font-bold">${latest ? '<span class="px-1.5 py-0.5 rounded bg-[#1F2D4D] text-white mr-1">평가 대상(최근 제출)</span>' : ''}${no}번째 제출 · ${fmt(r.created_at)} · 발열팩 ${esc(r.body?.cao)}개, 데울 물 ${esc(r.body?.water)} g ${QS[r.q_status] || ''}</div>
           <p class="mt-1 whitespace-pre-line"><b>근거</b> ${esc(r.body?.evidence)}</p><p class="mt-1 whitespace-pre-line"><b>과학적 설명</b> ${esc(r.body?.science)}</p><p class="mt-1 whitespace-pre-line"><b>안전</b> ${esc(r.body?.safety)}</p><p class="mt-1 whitespace-pre-line"><b>AI 한계</b> ${esc(r.body?.limits)}</p>
           ${r.ai_question ? `<p class="mt-1 p-1.5 rounded bg-[#E4E7EE] whitespace-pre-line"><b>학생에게 간 질문</b> ${esc(r.ai_question)}</p>` : ''}</div>`;
     // 항목별로 모아 보기
@@ -614,10 +614,10 @@
     const msgs = (data.messages || []).filter(m => m.student_id === s.id);
     const block = (id, inner) => { const st = STEP[id]; if (!st) return ''; const p = P[id]; return `<div class="rounded-xl border border-slate-200 p-3"><div class="flex items-center gap-2"><b>미션 ${st.no} ${st.emoji} ${st.title}</b><span class="ml-auto ${p?.status === 'done' ? 'text-emerald-700 font-bold' : 'text-slate-400'}">${p?.status === 'done' ? `완료 ${fmt(p.done_at)}` : p?.status === 'started' ? `진행 중(시작 ${fmt(p.started_at)})` : '시작 전'}</span></div><div class="mt-2 space-y-1">${inner || '<span class="text-slate-400">기록 없음</span>'}</div></div>`; };
     const evs = (id) => ev.filter(e => e.step === id).map(e => `<div class="border-l-2 border-slate-200 pl-2"><span class="text-slate-400">${fmt(e.created_at)}</span> ${esc(describe(e))}</div>`).join('');
-    const runCards = (src) => runs.filter(r => src.includes(r.source)).map(r => { const sm = H.summarize(r.series || [], g.thr); return `<div class="rounded-lg border border-slate-200 p-2"><div>${{ real: '직접 측정', sim: '가상 실험', verify: '확인 실험' }[r.source]} · 산화 칼슘 ${r.cao_g} g, 물 ${r.water_g} g → 최고 ${n1(sm.tmax)} ℃, ${g.thr} ℃ 유지 ${n1(sm.hold)}분 <span class="text-slate-400">${fmt(r.created_at)}</span></div><div class="text-[10px] text-slate-500 mono break-all">${(r.series || []).map(p => p.T).join(', ')}</div><canvas data-run="${r.id}" height="140"></canvas></div>`; }).join('');
+    const runCards = (src) => runs.filter(r => src.includes(r.source)).map(r => { const sm = H.summarize(r.series || [], g.thr); return `<div class="rounded-lg border border-slate-200 p-2"><div>${{ real: '직접 측정', sim: '가상 실험', verify: '확인 실험' }[r.source]} · 발열팩 ${r.cao_g}개, 데울 물 ${r.water_g} g → 최고 ${n1(sm.tmax)} ℃, ${g.thr} ℃ 유지 ${n1(sm.hold)}분 <span class="text-slate-400">${fmt(r.created_at)}</span></div><div class="text-[10px] text-slate-500 mono break-all">${(r.series || []).map(p => p.T).join(', ')}</div><canvas data-run="${r.id}" height="140"></canvas></div>`; }).join('');
     $('stu-body').innerHTML = (msgs.length ? `<div class="rounded-xl border-2 border-[#c2410c]/40 p-3"><b>🙋 이 학생의 질문</b>${msgs.map(m => `<div class="mt-1">${fmt(m.created_at)} · ${esc(m.body)} ${m.reply ? `<span class="text-emerald-700">→ ${esc(m.reply)}</span>` : '<span class="text-amber-700">(답 전)</span>'}</div>`).join('')}</div>` : '')
       + block('e', evs('e')) + block('a', runCards(['real', 'sim']) + evs('a')) + block('b', evs('b')) + block('bc', runCards(['verify']) + evs('bc')) + block('c', evs('c'))
-      + block('f', reps.map((r, i) => `<div class="border-l-2 border-slate-200 pl-2"><b>${reps.length - i}번째 제출</b> ${fmt(r.created_at)} · 산화 칼슘 ${esc(r.body?.cao)} g, 물 ${esc(r.body?.water)} g<div class="whitespace-pre-line">근거: ${esc(r.body?.evidence)}\n과학적 설명: ${esc(r.body?.science)}</div>${r.ai_question ? `<div class="text-[#1F2D4D]">AI 질문: ${esc(r.ai_question)}</div>` : ''}</div>`).join(''));
+      + block('f', reps.map((r, i) => `<div class="border-l-2 border-slate-200 pl-2"><b>${reps.length - i}번째 제출</b> ${fmt(r.created_at)} · 발열팩 ${esc(r.body?.cao)}개, 데울 물 ${esc(r.body?.water)} g<div class="whitespace-pre-line">근거: ${esc(r.body?.evidence)}\n과학적 설명: ${esc(r.body?.science)}</div>${r.ai_question ? `<div class="text-[#1F2D4D]">AI 질문: ${esc(r.ai_question)}</div>` : ''}</div>`).join(''));
     requestAnimationFrame(() => document.querySelectorAll('#stu-body [data-run]').forEach(cv => { const r = runs.find(x => String(x.id) === cv.dataset.run); if (r) miniChart(cv, r.series, g.thr); }));
   }
 
@@ -652,9 +652,9 @@
   function postText(p) {
     const b = p.body || {};
     if (p.kind === 'link') return `${b.url}\n${b.text || ''}`;
-    if (p.kind === 'run') return `산화 칼슘 ${b.cao} g · 물 ${b.water} g → 최고 ${b.tmax} ℃, 목표 온도 이상 ${b.hold}분 (${b.source === 'real' ? '실측' : '가상'})`;
+    if (p.kind === 'run') return `발열팩 ${b.cao}개 · 데울 물 ${b.water} g → 최고 ${b.tmax} ℃, 목표 온도 이상 ${b.hold}분 (${b.source === 'real' ? '실측' : '가상'})`;
     if (p.kind === 'model') return `${b.deg} · 데이터 ${b.n}개(실측 ${b.n_real}) · 평균 오차 최고 온도 ${b.mae_tmax} ℃, 유지 ${b.mae_hold}분 · ${b.scope === 'group' ? '모둠 측정만' : '학급 전체'}`;
-    if (p.kind === 'design') return `산화 칼슘 ${b.m} g · 물 ${b.w} g · 예측 ${b.pred} → 재현 ${b.actual} · ${b.success ? '목표 달성' : '목표 미달'}`;
+    if (p.kind === 'design') return `발열팩 ${b.m}개 · 데울 물 ${b.w} g · 예측 ${b.pred} → 재현 ${b.actual} · ${b.success ? '목표 달성' : '목표 미달'}`;
     return b.text || '';
   }
   function csv(rows, name) {
@@ -736,8 +736,8 @@
     if (!confirm(`학생 ${ids.length}명과 그 기록을 모두 삭제합니다. 계속할까요?`)) return;
     try { await call('delete_students', { ids }); load(); } catch (e) { alert(e.message); }
   };
-  $('csv-runs').onclick = () => data && csv([['시각', '학교', '학번', '종류', '산화 칼슘(g)', '물(g)', '최고 온도(℃)', `${goalOf().thr}℃ 이상 유지(분)`, '온도 기록(분:℃)'], ...data.runs.map(r => { const s = H.summarize(r.series || [], goalOf().thr); return [fmt(r.created_at), r.school, r.student_no, r.source, r.cao_g, r.water_g, n1(s.tmax), n1(s.hold), (r.series || []).map(p => `${p.t}:${p.T}`).join(' ')]; })], `heat_runs_${data.cls.code}.csv`);
-  $('csv-rep').onclick = () => data && csv([['시각', '학교', '학번', '목표', '산화 칼슘', '물', '근거', '과학적 설명', '안전', 'AI 한계', 'AI 원문 질문', '학생에게 간 질문', '검토 상태', '모델'], ...data.reports.map(r => [fmt(r.created_at), r.school, r.student_no, r.body?.goal, r.body?.cao, r.body?.water, r.body?.evidence, r.body?.science, r.body?.safety, r.body?.limits, r.ai_draft, r.ai_question, r.q_status, r.model])], `heat_reports_${data.cls.code}.csv`);
+  $('csv-runs').onclick = () => data && csv([['시각', '학교', '학번', '종류', '발열팩(개)', '데울 물(g)', '최고 온도(℃)', `${goalOf().thr}℃ 이상 유지(분)`, '온도 기록(분:℃)'], ...data.runs.map(r => { const s = H.summarize(r.series || [], goalOf().thr); return [fmt(r.created_at), r.school, r.student_no, r.source, r.cao_g, r.water_g, n1(s.tmax), n1(s.hold), (r.series || []).map(p => `${p.t}:${p.T}`).join(' ')]; })], `heat_runs_${data.cls.code}.csv`);
+  $('csv-rep').onclick = () => data && csv([['시각', '학교', '학번', '목표', '발열팩(개)', '데울 물(g)', '근거', '과학적 설명', '안전', 'AI 한계', 'AI 원문 질문', '학생에게 간 질문', '검토 상태', '모델'], ...data.reports.map(r => [fmt(r.created_at), r.school, r.student_no, r.body?.goal, r.body?.cao, r.body?.water, r.body?.evidence, r.body?.science, r.body?.safety, r.body?.limits, r.ai_draft, r.ai_question, r.q_status, r.model])], `heat_reports_${data.cls.code}.csv`);
   $('csv-ev').onclick = () => data && csv([['시각', '학교', '학번', '단계', '내용', '원자료(JSON)'], ...data.events.map(x => [fmt(x.created_at), x.school, x.student_no, x.step, describe(x), JSON.stringify(x.data)])], `heat_events_${data.cls.code}.csv`);
   $('dc-go').onclick = async () => {
     if (!confirm(`수업 ${data.cls.code}와 학생 기록을 모두 지웁니다. 되돌릴 수 없습니다. 계속할까요?`)) return;

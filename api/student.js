@@ -1,17 +1,17 @@
 import { handler, rpc, readToken, HttpError, getClassById, classAi, callClaude, classSteps, classGoal, STEP_IDS, tidy, clean, maskPII, maskDeep } from './_lib.js';
 
-const GOAL_TEXT = { ramen: '라면 끓이기: 95 ℃ 이상 4분', egg: '반숙란 익히기: 70 ℃ 이상 10분, 최고 85 ℃ 이하', warm: '도시락 데우기: 60 ℃ 이상 10분' };
+const GOAL_TEXT = { ramen: '라면 익히기: 80 ℃ 이상 5분', egg: '반숙란 익히기: 70 ℃ 이상 10분, 최고 85 ℃ 이하', warm: '도시락 데우기: 60 ℃ 이상 10분' };
 
 // F 형성평가: 정답 대신 반례 질문(소크라테스식 피드백)
 const SOCRATIC = `너는 고등학교 통합과학 '생활 속 에너지 흡수·방출' 단원에서 학생의 발열 도시락 설계 보고서를 읽는 과학 선생님이다.
-학생은 산화 칼슘과 물의 발열 반응(CaO + H2O → Ca(OH)2, 발열)으로 음식을 데우는 배합비를 실험·가상 실험 데이터와 AI 회귀 모델(입력: 산화 칼슘 질량, 물 질량 / 출력: 최고 온도, 목표 온도 이상 유지 시간)로 정했다.
-수업에서 다룬 핵심: 물이 너무 적으면 100 ℃에서 물이 끓어 반응열이 기화열로 쓰이고 물이 줄어 온도가 오래 유지되지 않는다. 물이 많으면 열용량이 커져 최고 온도가 낮아진다. AI는 학습한 조건 범위 안에서만 믿을 수 있고, 물이 적은 조건만 학습하면 과열을 예측하는 편향이 생긴다. 산화 칼슘은 강염기성이고 물과 격렬히 발열하므로 소량·보안경·장갑이 필요하다.
+학생은 발열 도시락 용기에서 시중 발열팩(1개 80 g, 물 250 g을 부어 반응)으로 안쪽 스테인리스 용기에 담은 '데울 물'을 데우는 조건을 실험·가상 실험 데이터와 AI 회귀 모델(입력: 발열팩 수, 데울 물의 질량 / 출력: 데울 물의 최고 온도, 목표 온도 이상 유지 시간)로 정했다.
+수업에서 다룬 핵심: 발열팩 속 물질과 물의 발열 반응에서 나온 열이 바깥 물을 데우고(100 ℃에서 끓어 수증기가 됨), 스테인리스 용기 벽을 통해 온도가 낮은 데울 물로 이동한다. 데울 물이 많으면 같은 열로 데울 물이 많아 최고 온도가 낮고, 발열팩이 많으면 나오는 열이 많아 더 뜨겁고 오래 간다. 반응이 끝나면 열이 바깥으로 빠져나가 식는다. AI는 학습한 조건 범위 안에서만 믿을 수 있고, 데울 물이 적은 조건만 학습하면 물이 많은 조건을 잘못 예측한다. 뜨거운 수증기 화상, 김 빠짐 구멍을 막지 않기, 환기, 다 쓴 발열팩을 식힌 뒤 버리기가 안전 수칙이다.
 규칙:
 - 정답, 고친 문장, 모범 답안을 절대 주지 않는다.
 - 보고서에서 근거가 약하거나 변인 사이 인과가 비약된 곳 하나를 골라, 학생이 스스로 다시 생각하게 만드는 반례 질문을 1~2개만 한다.
 - 질문 앞에 잘된 점을 한 문장으로 짧게 인정한다.
 - 한국어 존댓말, 고등학생 수준, 4문장 이내, 마크다운 기호를 쓰지 않는다.
-- '배합', '역설계', '열용량' 같은 어려운 말 대신 '산화 칼슘과 물의 양', '물이 데워지는 데 드는 열'처럼 쉬운 말을 쓴다.`;
+- '배합', '역설계', '열용량' 같은 어려운 말 대신 '발열팩 수와 데울 물의 양', '물이 데워지는 데 드는 열'처럼 쉬운 말을 쓴다.`;
 
 export default handler(async (body) => {
   const t = readToken(body.token, 's');
@@ -40,8 +40,9 @@ export default handler(async (body) => {
       const src = body.source;
       if (!['real', 'sim', 'verify'].includes(src)) throw new HttpError(400, '측정 종류가 올바르지 않습니다.');
       const cao = Number(body.cao), water = Number(body.water);
-      if (!(cao > 0 && cao <= 80)) throw new HttpError(400, '산화 칼슘 질량은 0~80 g 사이로 입력해 주세요.');
-      if (!(water > 0 && water <= 400)) throw new HttpError(400, '물 질량은 0~400 g 사이로 입력해 주세요.');
+      // cao = 발열팩 수(개), water = 데울 물의 질량(g). 이전 산화 칼슘 실험 기록과 같은 칸에 저장한다.
+      if (!(Number.isInteger(cao) && cao >= 1 && cao <= 5)) throw new HttpError(400, '발열팩 수는 1~5개 사이의 정수로 입력해 주세요.');
+      if (!(water > 0 && water <= 1000)) throw new HttpError(400, '데울 물의 질량은 0~1000 g 사이로 입력해 주세요.');
       const series = (Array.isArray(body.series) ? body.series : []).slice(0, 121)
         .map(p => ({ t: Math.round(Number(p.t) * 100) / 100, T: Math.round(Number(p.T) * 10) / 10 }))
         .filter(p => Number.isFinite(p.t) && Number.isFinite(p.T) && p.T > -20 && p.T < 400);
@@ -110,7 +111,7 @@ export default handler(async (body) => {
         const prev = (hist?.reports || []).slice(0, 2).map((r, i) => `이전 질문 ${i + 1}: ${r.ai_question || '(없음)'}`).join('\n');
         question = await callClaude({
           apiKey: ai.apiKey, model: ai.model, system: SOCRATIC, maxTokens: 400,
-          user: `[조리 목표] ${GOAL_TEXT[rep.goal] || GOAL_TEXT[classGoal(c)]}\n[제안 배합] 산화 칼슘 ${rep.cao ?? '-'} g, 물 ${rep.water ?? '-'} g\n[데이터·AI 근거]\n${rep.evidence}\n[과학적 설명]\n${rep.science}\n[안전 수칙]\n${rep.safety}\n[AI 결과의 한계]\n${rep.limits}\n${prev ? `\n[같은 학생에게 이미 한 질문 — 반복하지 말 것]\n${prev}` : ''}`
+          user: `[조리 목표] ${GOAL_TEXT[rep.goal] || GOAL_TEXT[classGoal(c)]}\n[제안 조건] 발열팩 ${rep.cao ?? '-'}개, 데울 물 ${rep.water ?? '-'} g\n[데이터·AI 근거]\n${rep.evidence}\n[과학적 설명]\n${rep.science}\n[안전 수칙]\n${rep.safety}\n[AI 결과의 한계]\n${rep.limits}\n${prev ? `\n[같은 학생에게 이미 한 질문 — 반복하지 말 것]\n${prev}` : ''}`
         });
       }
       // 교사 검토 모드면 대기열로(학생에게는 승인 뒤 보임)

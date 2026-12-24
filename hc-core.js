@@ -1,4 +1,4 @@
-// AI 발열 설계자 — 발열 시뮬레이터와 AI 모델(다중 출력 회귀·역설계) (브라우저·Node 공용)
+// AI 발열 설계자 — 발열 도시락(발열팩) 시뮬레이터와 AI 모델(다중 출력 회귀·조건 찾기) (브라우저·Node 공용)
 (function (root) {
   // ---------- 모듈(제안서 색) ----------
   const MODULES = {
@@ -13,57 +13,54 @@
   // 5차시 구성은 그대로 두고, 학생에게는 '미션'으로 보여 준다(라면 미션 하나로 이어지는 이야기)
   const STEPS = [
     { id: 'e',  mods: ['E'],      no: 1, period: '1차시', title: '흡열과 발열, 내 생각은?', emoji: '🤔', concept: '사전 개념 확인',
-      goal: '산화 칼슘에 물을 부으면 왜 뜨거워지는지 지금 내 생각을 적습니다.', next: '내 생각은 미션 5에서 다시 확인합니다.' },
+      goal: '발열팩에 물을 부으면 왜 뜨거워지는지 지금 내 생각을 적습니다.', next: '내 생각은 미션 5에서 다시 확인합니다.' },
     { id: 'a',  mods: ['A'],      no: 2, period: '1차시',      title: '직접 실험하고 온도 측정하기', emoji: '🌡️', concept: '변인과 측정',
-      goal: '산화 칼슘과 물의 양을 바꾸어 온도가 어떻게 변하는지 측정합니다.', next: '측정한 값은 미션 3에서 AI를 가르치는 데이터가 됩니다.' },
+      goal: '발열팩 수와 데울 물의 양을 바꾸어 데울 물의 온도가 어떻게 변하는지 측정합니다.', next: '측정한 값은 미션 3에서 AI를 가르치는 데이터가 됩니다.' },
     { id: 'b',  mods: ['B'],      no: 3, period: '2차시',      title: 'AI에게 최고 온도와 유지 시간 예측시키기', emoji: '🤖', concept: '다중 출력 회귀(두 값을 한꺼번에 예측)',
-      goal: '우리 반 실험 데이터로 AI를 학습시켜 최고 온도와 유지 시간을 예측하게 합니다.', next: '학습한 AI는 미션 4에서 라면을 끓일 양을 찾는 데 씁니다.' },
-    { id: 'bc', mods: ['B', 'C'], no: 4, period: '3차시',      title: 'AI로 목표에 맞는 산화 칼슘과 물의 양 찾기', emoji: '🍜', concept: '목표로 조건 찾기',
-      goal: 'AI가 추천한 양으로 실험해 정말 목표 온도를 유지하는지 확인합니다.', next: '찾은 양은 미션 6의 발열 도시락 설계에 씁니다.' },
+      goal: '우리 반 실험 데이터로 AI를 학습시켜 최고 온도와 유지 시간을 예측하게 합니다.', next: '학습한 AI는 미션 4에서 목표에 맞는 조건을 찾는 데 씁니다.' },
+    { id: 'bc', mods: ['B', 'C'], no: 4, period: '3차시',      title: 'AI로 목표에 맞는 발열팩 수와 물의 양 찾기', emoji: '🍜', concept: '목표로 조건 찾기',
+      goal: 'AI가 추천한 조건으로 실험해 정말 목표 온도를 유지하는지 확인합니다.', next: '찾은 조건은 미션 6의 발열 도시락 설계에 씁니다.' },
     { id: 'c',  mods: ['C'],      no: 5, period: '4차시',      title: '두 AI의 예측과 실제 결과 비교하기', emoji: '⚖️', concept: '데이터 편향, 배우지 않은 조건의 예측',
       goal: '다른 데이터를 배운 두 AI의 예측을 비교하고 AI가 틀리는 까닭을 설명합니다.', next: '알게 된 AI의 한계를 미션 6 보고서에 씁니다.' },
     { id: 'f',  mods: ['F'],      no: 6, period: '5차시',      title: '나만의 발열 도시락 설계하기', emoji: '🍱', concept: 'AI 결과 해석과 한계',
-      goal: '찾은 산화 칼슘과 물의 양, 근거, 안전 수칙을 담아 발열 도시락 설계 보고서를 씁니다.', next: '' }
+      goal: '찾은 발열팩 수와 물의 양, 근거, 안전 수칙을 담아 발열 도시락 설계 보고서를 씁니다.', next: '' }
   ];
   const STEP_IDS = STEPS.map(s => s.id);
 
   // 조리 목표(교사가 수업마다 고름). 수치는 수업용 예시이며 출처 확인 후 바꿔 쓴다.
   const GOALS = {
-    ramen: { id: 'ramen', label: '라면 끓이기', thr: 95, minHold: 4, maxT: null, text: '95 ℃ 이상 4분', emoji: '🍜', ask: '라면을 끓이려면', story: '라면을 끓이려면 물이 95 ℃ 이상인 채로 4분이 지나야 합니다.' },
+    ramen: { id: 'ramen', label: '라면 익히기', thr: 80, minHold: 5, maxT: null, text: '80 ℃ 이상 5분', emoji: '🍜', ask: '라면을 익히려면', story: '불 없이 데운 물로 라면을 익히려면 물이 80 ℃ 이상인 채로 5분이 지나야 합니다(수업용 기준).' },
     egg:   { id: 'egg',   label: '반숙란 익히기', thr: 70, minHold: 10, maxT: 85, text: '70 ℃ 이상 10분, 최고 85 ℃ 이하(완숙 방지)', emoji: '🥚', ask: '반숙란을 익히려면', story: '반숙란을 만들려면 70 ℃ 이상을 10분 동안 유지하되 85 ℃를 넘으면 안 됩니다.' },
     warm:  { id: 'warm',  label: '도시락 데우기', thr: 60, minHold: 10, maxT: null, text: '60 ℃ 이상 10분', emoji: '🍱', ask: '도시락을 데우려면', story: '도시락을 데우려면 60 ℃ 이상을 10분 동안 유지해야 합니다.' }
   };
 
-  // ---------- 발열 시뮬레이터 ----------
-  // CaO + H2O → Ca(OH)2, 반응열 약 65 kJ/mol(산화 칼슘 1 g당 약 1,160 J). 산화 칼슘 1 g이 반응하려면 물 약 0.32 g이 필요.
-  // 열은 용기 속 물·고체·용기를 데우고, 100 ℃에 이르면 물이 끓어 기화열로 쓰이며, 바깥으로 계속 빠져나간다.
-  const P = { H: 1160, L: 2260, cw: 4.18, cs: 0.9, cont: 40, k: 10, T0: 20, Tair: 20, rate: 1.0, needW: 0.32 };
+  // ---------- 발열 시뮬레이터(발열 도시락 용기) ----------
+  // 바깥 용기: 발열팩(1개 80 g)에 물 250 g을 붓는다 → 반응열로 바깥 물이 데워지고 100 ℃에서 끓는다.
+  // 안쪽 스테인리스 용기: 음식 대신 '데울 물'을 담는다 → 용기 벽을 통해 열을 받는다(이 물의 온도를 잰다).
+  // m = 발열팩 수(개), w = 데울 물의 질량(g). 수치는 수업용 근사이며 실측으로 맞춰 쓴다.
+  const P = { Q: 170000, k: 0.35, packG: 80, actW: 250, cs: 0.9, box: 150, cin: 110, UA: 140, lossB: 70, lossI: 12, L: 2260, cw: 4.18, T0: 20, Tair: 20 };
+  const VAR = { m: { name: '발열팩 수', unit: '개', min: 1, max: 3, step: 1 }, w: { name: '데울 물의 질량', unit: 'g', min: 100, max: 600, step: 10 } };
   function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
-  function simulate(cao, water, opt = {}) {
+  function simulate(packs, water, opt = {}) {
     const dt = 0.02, tEnd = opt.tEnd ?? 30, out = [];
     const r = opt.seed != null ? rng(opt.seed) : null;
-    const rate = P.rate * (r ? 0.85 + 0.3 * r() : 1);         // 산화 칼슘 상태에 따른 반응 빠르기 차이(스타이로폼 컵 기준 열 손실)
-    let T = P.T0, w = water, reacted = 0, t = 0, step = 0;
+    const rate = P.k * (r ? 0.85 + 0.3 * r() : 1);           // 발열팩마다 반응 빠르기 차이
+    const n = Math.max(0, packs), sq = Math.sqrt(Math.max(1, n));
+    let Tb = P.T0, Ti = P.T0, wb = P.actW * n, rel = 0, t = 0, step = 0;
     const every = Math.round(0.5 / dt);
     while (t <= tEnd + 1e-9) {
       if (step % every === 0) {
         const noise = r ? (r() + r() + r() - 1.5) * 0.5 : 0;
-        out.push({ t: +t.toFixed(2), T: +(T + noise).toFixed(1) });
+        out.push({ t: +t.toFixed(2), T: +(Ti + noise).toFixed(1) });
       }
-      // 이번 시간 동안 반응할 양(남은 산화 칼슘 비례, 물이 없으면 멈춤)
-      let dr = (cao - reacted) * (1 - Math.exp(-rate * dt));
-      dr = Math.min(dr, Math.max(0, w) / P.needW);
-      reacted += dr; w -= dr * P.needW;
-      let q = dr * P.H - P.k * (T - P.Tair) * dt;               // 반응열 - 바깥으로 잃는 열
-      const C = Math.max(0, w) * P.cw + cao * P.cs + P.cont;
-      let Tn = T + q / C;
-      if (Tn > 100 && w > 0) {                                   // 100 ℃가 넘으면 남는 열로 물을 끓여 날림
-        const extra = (Tn - 100) * C;
-        const evap = Math.min(w, extra / P.L);
-        w -= evap; Tn = 100 + (extra - evap * P.L) / Math.max(1, Math.max(0, w) * P.cw + cao * P.cs + P.cont);
-      }
-      T = Tn; t += dt; step++;
+      const dq = (P.Q * n - rel) * (1 - Math.exp(-rate * dt)); rel += dq;   // 이번 동안 나온 반응열
+      const x = P.UA * sq * (Tb - Ti) * dt;                                 // 바깥 물 → 안쪽 물로 전달되는 열
+      const Cb = wb * P.cw + P.packG * n * P.cs + P.box;
+      let Tbn = Tb + (dq - x - P.lossB * sq * (Tb - P.Tair) * dt) / Cb;
+      if (Tbn > 100) { const ex = (Tbn - 100) * Cb; wb -= Math.min(wb, ex / P.L); Tbn = 100; }   // 100 ℃에서 끓어 수증기로
+      Ti += (x - P.lossI * (Ti - P.Tair) * dt) / (water * P.cw + P.cin);
+      Tb = Tbn; t += dt; step++;
     }
     return out;
   }
@@ -177,7 +174,7 @@
     const rise = Ts.length ? Math.max(...Ts) - Ts[0] : 0;
     if (dur > 120) warn.push(`기록 길이가 ${Math.round(dur)}분으로 계산되었습니다. 시간 단위(초·분)를 잘못 고르지 않았는지 확인합니다.`);
     if (dur < 10) warn.push(`물을 부은 뒤 기록이 ${dur.toFixed(1)}분뿐입니다. 유지 시간을 재려면 15분 이상, 되도록 30분을 기록합니다.`);
-    if (Ts.length && rise < 10) warn.push('온도가 10 ℃도 오르지 않았습니다. 산화 칼슘이 공기 중 수분을 먹어 오래되었는지, 센서 끝이 혼합물에 잠겼는지 확인합니다.');
+    if (Ts.length && rise < 10) warn.push('온도가 10 ℃도 오르지 않았습니다. 발열팩에 물 250 g을 부었는지, 센서 끝이 데울 물에 잠겼는지 확인합니다.');
     if (Ts.some(T => T > 105)) warn.push('105 ℃를 넘는 값이 있습니다. 센서 끝이 반응 중인 덩어리 속이나 컵 바닥에 박혔을 수 있습니다.');
     const gaps = pts.slice(1).map((p, i) => p.t - pts[i].t);
     if (gaps.some(g => g > 3)) warn.push('3분 넘게 기록이 끊긴 구간이 있습니다. 그 구간은 앞뒤 값을 이어서 채웠습니다.');
@@ -185,9 +182,9 @@
   }
 
   // ---------- 다중 출력 회귀 ----------
-  // 입력: 산화 칼슘 질량 m, 물 질량 w → 출력 2개: 최고 온도, 목표 온도 이상 유지 시간
+  // 입력: 발열팩 수 m, 데울 물의 질량 w → 출력 2개: 최고 온도, 목표 온도 이상 유지 시간
   function feats(m, w, deg) {
-    const a = m / 30, b = w / 100;                       // 단위를 비슷하게 맞춤
+    const a = m / 2, b = w / 300;                        // 단위를 비슷하게 맞춤
     if (deg === 1) return [1, a, b];                      // 평면(1차)
     if (deg === 2) return [1, a, b, a * a, a * b, b * b]; // 곡면(2차)
     return [1, a, b, a * a, a * b, b * b, a * a * a, a * a * b, a * b * b, b * b * b]; // 곡면(3차)
@@ -227,11 +224,11 @@
   }
 
   // ---------- 역설계: 목표 조건을 만족하는 배합비 찾기 ----------
-  const GRID = { m0: 5, m1: 40, dm: 1, w0: 16, w1: 200, dw: 2 };
+  const GRID = { m0: 1, m1: 3, dm: 1, w0: 100, w1: 600, dw: 10 };
   // 학습 자료가 주변에 있는 조건에서만 추천한다(학습 범위 밖 예측 금지).
-  function nearData(rows, m, w, rad = 0.12, need = 2) {
+  function nearData(rows, m, w, rad = 0.24, need = 2) {   // 같은 발열팩 수에서 데울 물 약 120 g 안쪽에 실험이 2개 이상
     let c = 0;
-    for (const r of rows) if (Math.hypot((r.m - m) / 35, (r.w - w) / 190) < rad && ++c >= need) return true;
+    for (const r of rows) if (Math.hypot((r.m - m) / 2, (r.w - w) / 500) < rad && ++c >= need) return true;
     return false;
   }
   function inverse(model, goal, rows, count = 3) {
@@ -239,15 +236,15 @@
     for (let m = GRID.m0; m <= GRID.m1; m += GRID.dm) for (let w = GRID.w0; w <= GRID.w1; w += GRID.dw) {
       if (rows && !nearData(rows, m, w)) continue;
       const p = predict(model, m, w, goal.thr);
-      const okHold = p.hold >= goal.minHold + 0.5, okMax = goal.maxT == null || p.tmax <= goal.maxT - 1;
+      const okHold = p.hold >= goal.minHold + 0.5 && p.tmax >= goal.thr + 2, okMax = goal.maxT == null || p.tmax <= goal.maxT - 1;
       if (okHold && okMax) cand.push({ m, w, ...p, margin: Math.min(p.hold - goal.minHold, goal.maxT == null ? 99 : goal.maxT - p.tmax) });
     }
-    // 1순위: 산화 칼슘을 가장 적게 쓰는 배합(안전·비용), 나머지: 여유가 큰 배합
-    cand.sort((x, y) => x.m - y.m || x.w - y.w);
+    // 1순위: 발열팩을 가장 적게 쓰고 물을 가장 많이 데우는 조건, 나머지: 목표까지 여유가 큰 조건
+    cand.sort((x, y) => x.m - y.m || y.w - x.w);
     const out = [];
-    if (cand[0]) out.push({ ...cand[0], why: '산화 칼슘이 가장 적음' });
+    if (cand[0]) out.push({ ...cand[0], why: '발열팩이 가장 적게 듦' });
     cand.slice().sort((x, y) => y.margin - x.margin).forEach(c => {
-      if (out.length < count && !out.some(o => Math.abs(o.m - c.m) < 4 && Math.abs(o.w - c.w) < 20)) out.push({ ...c, why: '목표까지 여유가 큼' });
+      if (out.length < count && !out.some(o => o.m === c.m && Math.abs(o.w - c.w) < 60)) out.push({ ...c, why: '목표까지 여유가 큼' });
     });
     return out;
   }
@@ -259,7 +256,7 @@
     let tries = 0;
     while (rows.length < n && tries < n * 50) {
       tries++;
-      const m = Math.round(5 + r() * 35), w = Math.round(16 + r() * 184);
+      const m = 1 + Math.floor(r() * 3), w = Math.round((100 + r() * 500) / 10) * 10;
       if (filter && !filter(m, w)) continue;
       const s = summarize(simulate(m, w, { seed: Math.floor(r() * 1e9) }), goal.thr);
       rows.push({ m, w, ...s, source: 'sim' });
@@ -267,5 +264,5 @@
     return rows;
   }
 
-  root.HC = { MODULES, STEPS, STEP_IDS, GOALS, P, simulate, summarize, parseSeries, parseTable, guessColumns, tableToSeries, detectStart, TIME_UNITS, fit, predict, mae, inverse, nearData, ok, simRows, GRID };
+  root.HC = { MODULES, STEPS, STEP_IDS, GOALS, P, VAR, simulate, summarize, parseSeries, parseTable, guessColumns, tableToSeries, detectStart, TIME_UNITS, fit, predict, mae, inverse, nearData, ok, simRows, GRID };
 })(typeof window !== 'undefined' ? window : globalThis);
