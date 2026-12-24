@@ -42,7 +42,7 @@
         <div id="goal-emoji" class="text-5xl md:text-6xl">🍜</div>
         <div class="flex-1 min-w-[16rem]">
           <div class="text-xs font-bold text-amber-100">오늘의 미션 · 불 없이 데우는 발열 도시락 만들기</div>
-          <h2 class="text-xl md:text-2xl font-extrabold leading-snug mt-1">불 없이 발열팩으로 <span id="goal-ask">라면을 익히려면</span>, 발열팩 몇 개로 물을 얼마나 데워야 할까요?</h2>
+          <h2 class="text-xl md:text-2xl font-extrabold leading-snug mt-1">불 없이 발열팩 하나로 <span id="goal-ask">라면을 익히려면</span>, 물을 얼마나 담아 데워야 할까요?</h2>
           <p id="goal-story" class="text-sm text-amber-50 mt-1.5"></p>
         </div>
         <div class="rounded-xl bg-white/15 border border-white/30 px-4 py-3 text-center">
@@ -67,7 +67,7 @@
           <textarea id="e-q1why" rows="2" maxlength="400" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="그렇게 생각한 까닭을 적어 주세요."></textarea>
         </div>
         <div class="space-y-2">
-          <div class="font-bold">2. 발열팩 수는 그대로 두고 데울 물을 더 많이 넣으면 그 물의 최고 온도는 어떻게 될까요?</div>
+          <div class="font-bold">2. 발열팩은 그대로 두고 데울 물을 더 많이 넣으면 그 물의 최고 온도는 어떻게 될까요?</div>
           <div class="grid sm:grid-cols-2 gap-1.5" data-q="q2"></div>
           <textarea id="e-q2why" rows="2" maxlength="400" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="그렇게 생각한 까닭을 적어 주세요."></textarea>
         </div>
@@ -88,12 +88,12 @@
           <summary class="cursor-pointer font-bold text-[#2f6e57]">🌡️ 실험 순서 보기 (7단계) <a href="guide.html" target="_blank" class="ml-2 text-xs font-normal underline">인쇄용 보기</a></summary>
           <div id="a-guide-body" class="mt-3"></div>
         </details>
-        <div class="text-xs text-slate-600">발열팩(1개 80 g)에는 1개당 물 250 g을 붓습니다. 조마다 발열팩 수와 안쪽 스테인리스 용기에 담을 <b>데울 물</b>의 양을 다르게 정합니다. 예: <span id="a-suggest" class="font-bold"></span></div>
+        <div class="text-xs text-slate-600">발열팩은 1개만 쓰고, 포장에 적힌 <b>권장 양의 물</b>을 붓습니다. 발열팩 질량은 제품마다 다르므로 포장에 적힌 값(또는 저울로 측정한 값)을 넣습니다. 조마다 안쪽 스테인리스 용기에 담을 <b>데울 물</b>의 양을 다르게 정합니다. 예: <span id="a-suggest" class="font-bold"></span></div>
         <div class="flex gap-2 text-sm"><button class="tab on px-3 py-1.5 rounded-lg border border-slate-300 font-bold" data-atab="real">직접 측정한 값 넣기</button><button class="tab px-3 py-1.5 rounded-lg border border-slate-300 font-bold" data-atab="sim">가상 실험</button></div>
         <div class="grid lg:grid-cols-5 gap-5">
           <div class="lg:col-span-2 space-y-3">
             <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-600">
-              <label>🔥 발열팩 수(개)<input id="a-cao" type="number" min="1" max="3" step="1" value="1" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-base mono"></label>
+              <label>🔥 발열팩 질량(g)<input id="a-cao" type="number" min="20" max="200" step="1" value="80" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-base mono"></label>
               <label>💧 데울 물의 질량(g)<input id="a-water" type="number" min="50" max="600" step="10" value="300" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 text-base mono"></label>
             </div>
             <div data-apane="real" class="space-y-3">
@@ -139,7 +139,7 @@
           <div class="lg:col-span-3 space-y-2">
             <canvas id="a-chart" height="280"></canvas>
             <div class="text-xs font-bold text-slate-600 flex items-center gap-2">우리 반 데이터 <span id="a-count" class="font-normal text-slate-500"></span> <button id="a-reload" class="ml-auto px-2 py-0.5 rounded border border-slate-300 font-normal">새로고침</button></div>
-            <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-1.5">출처</th><th>발열팩(개)</th><th>데울 물(g)</th><th>최고 온도</th><th>목표 온도 유지 시간</th><th></th></tr></thead><tbody id="a-runs" class="divide-y divide-slate-100 text-center"></tbody></table></div>
+            <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-xl"><table class="w-full text-xs"><thead class="bg-slate-50 text-slate-600 sticky top-0"><tr><th class="py-1.5">출처</th><th>발열팩(g)</th><th>데울 물(g)</th><th>최고 온도</th><th>목표 온도 유지 시간</th><th></th></tr></thead><tbody id="a-runs" class="divide-y divide-slate-100 text-center"></tbody></table></div>
           </div>
         </div>
         <div class="rounded-xl border-2 border-[#3D8B6E]/40 bg-[#E6F2EC]/50 p-4 space-y-2 text-sm">
@@ -156,7 +156,7 @@
       <div class="p-5 space-y-4">
         <div class="rounded-2xl bg-[#ECE9F6] p-4">
           <div class="flex flex-wrap items-center justify-center gap-3 text-sm font-bold">
-            <div class="space-y-1.5"><div class="bg-white rounded-xl px-3 py-2 shadow-sm">🔥 발열팩 수</div><div class="bg-white rounded-xl px-3 py-2 shadow-sm">💧 데울 물의 질량</div></div>
+            <div class="space-y-1.5"><div class="bg-white rounded-xl px-3 py-2 shadow-sm">🔥 발열팩 질량</div><div class="bg-white rounded-xl px-3 py-2 shadow-sm">💧 데울 물의 질량</div></div>
             <div class="text-2xl text-[#4F3D8F]">→</div>
             <div class="text-center"><div class="text-5xl">🤖</div><div class="text-xs text-[#4F3D8F]">AI</div></div>
             <div class="text-2xl text-[#4F3D8F]">→</div>
@@ -197,7 +197,7 @@
             <div class="rounded-xl border-2 border-[#4F3D8F]/40 bg-[#ECE9F6]/50 p-3 space-y-2 text-sm">
               <div class="flex items-center gap-2 font-bold"><span class="num" style="background:#4F3D8F">4</span>AI에게 예측시키기</div>
               <div class="flex flex-wrap items-end gap-3">
-                <label class="text-xs font-bold text-slate-600">🔥 발열팩(개)<input id="b-pm" type="number" min="1" max="3" step="1" value="2" class="mt-1 w-24 px-2 py-1.5 rounded-lg border border-slate-300 mono block"></label>
+                <label class="text-xs font-bold text-slate-600">🔥 발열팩(g)<input id="b-pm" type="number" min="20" max="200" step="5" value="80" class="mt-1 w-24 px-2 py-1.5 rounded-lg border border-slate-300 mono block"></label>
                 <label class="text-xs font-bold text-slate-600">💧 데울 물(g)<input id="b-pw" type="number" step="10" value="300" class="mt-1 w-24 px-2 py-1.5 rounded-lg border border-slate-300 mono block"></label>
                 <button id="b-pred" class="px-4 py-2 rounded-lg text-white text-sm font-bold" style="background:#4F3D8F">예측하기</button>
               </div>
@@ -221,14 +221,14 @@
               <li><span style="color:#4F3D8F">■</span> <b>색이 진할수록</b> 목표 온도를 더 오래 유지할 것으로 예측한 조건입니다.</li>
               <li><span class="text-[#E39B2E] font-bold">□ 주황 테두리 칸</span>은 목표를 달성할 것으로 예측한 조건입니다.</li>
               <li><span class="text-slate-400">■</span> <b>회색 칸</b>은 학습 데이터가 부족해 AI가 예측하지 않는 곳입니다.</li>
-              <li>👆 원하는 칸을 누르면 그 칸의 발열팩 수와 데울 물의 양을 고를 수 있습니다.</li>
+              <li>👆 원하는 칸을 누르면 그 칸의 발열팩 질량과 데울 물의 양을 고를 수 있습니다.</li>
             </ul>
             <div id="bc-read" class="text-xs rounded-lg bg-amber-50 text-amber-900 px-3 py-2"></div>
             <canvas id="bc-map" height="360" class="cursor-crosshair"></canvas>
           </div>
           <div class="lg:col-span-2 space-y-3 text-sm">
             <div class="flex items-center gap-2 font-bold"><span class="num" style="background:#4F3D8F">2</span>AI에게 추천받기</div>
-            <button id="bc-find" class="w-full py-2 rounded-xl text-white font-bold" style="background:#4F3D8F">수업 목표에 맞는 발열팩 수와 물의 양 추천받기</button>
+            <button id="bc-find" class="w-full py-2 rounded-xl text-white font-bold" style="background:#4F3D8F">수업 목표에 맞는 발열팩 질량과 물의 양 추천받기</button>
             <div id="bc-cands" class="space-y-1.5"></div>
             <div id="bc-pick" class="text-sm"></div>
             <div class="rounded-xl border-2 p-3 space-y-2" style="border-color:#E39B2E">
@@ -264,10 +264,10 @@
           <div class="flex items-start gap-3"><div class="text-4xl">🤖</div><div class="robot bg-rose-50 border border-rose-200"><b class="text-rose-700">1번 AI</b> "나는 <b>데울 물이 적은 조건</b>의 실험 데이터만 배웠어요." <div class="text-[11px] text-slate-500 mt-0.5">데울 물이 250 g 이하인 경우</div></div></div>
           <div class="flex items-start gap-3"><div class="text-4xl">🤖</div><div class="robot bg-[#ECE9F6] border border-[#c9c1e6]"><b style="color:#4F3D8F">2번 AI</b> "나는 데울 물이 <b>적은 조건부터 많은 조건까지</b> 다양한 실험 데이터를 배웠어요."</div></div>
         </div>
-        <p class="text-sm text-slate-700">발열팩 수는 그대로 두고 <b>데울 물의 양을 조금씩 늘려</b> 보세요. 두 AI가 예측한 최고 온도를 가상 실험 결과와 비교하면 어떤 차이가 나타날까요?</p>
+        <p class="text-sm text-slate-700">발열팩은 그대로 두고 <b>데울 물의 양을 조금씩 늘려</b> 보세요. 두 AI가 예측한 최고 온도를 가상 실험 결과와 비교하면 어떤 차이가 나타날까요?</p>
         <div class="flex flex-wrap items-center gap-4 text-sm">
           <button id="c-run" class="px-4 py-2 rounded-lg text-white text-sm font-bold" style="background:#E39B2E">두 AI 학습시키기</button>
-          <label class="font-bold text-slate-600 text-xs flex items-center gap-2">🔥 발열팩 <select id="c-m" class="px-2 py-1 rounded border border-slate-300 mono"><option>1</option><option selected>2</option><option>3</option></select> 개</label>
+          <label class="font-bold text-slate-600 text-xs flex items-center gap-2">🔥 발열팩 <select id="c-m" class="px-2 py-1 rounded border border-slate-300 mono"><option>50</option><option selected>80</option><option>100</option></select> g</label>
           <label class="font-bold text-slate-600 text-xs flex items-center gap-2">💧 데울 물 <input id="c-w" type="range" min="100" max="600" step="10" value="200" class="w-48"> <span id="c-wv" class="mono">200</span> g</label>
         </div>
         <div id="c-err" class="text-sm"></div>
@@ -275,7 +275,7 @@
         <div class="rounded-xl border-2 border-amber-200 bg-amber-50 p-4 space-y-2 text-sm">
           <div class="font-bold text-amber-900">Q. 데울 물의 양이 많아졌을 때 1번 AI가 2번 AI보다 온도를 정확하게 예측하지 못한 까닭은 무엇일까요?</div>
           <div id="c-opts" class="space-y-1.5"></div>
-          <label class="block text-xs font-bold text-slate-700 pt-1">발열팩 수가 같을 때 데울 물이 많아지면 최고 온도가 낮아지는 까닭을 반응열과 열의 이동으로 설명해 봅시다.
+          <label class="block text-xs font-bold text-slate-700 pt-1">발열팩이 같을 때 데울 물이 많아지면 최고 온도가 낮아지는 까닭을 반응열과 열의 이동으로 설명해 봅시다.
             <textarea id="c-exp" rows="3" maxlength="1500" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>
           <div class="flex items-center gap-3"><button id="c-save" class="px-4 py-2 rounded-xl text-white font-bold" style="background:#E39B2E">답 확인하고 저장</button><span id="c-msg" class="text-xs"></span></div>
           <div id="c-ref" class="hidden rounded-lg bg-white border border-amber-200 p-3 text-xs leading-relaxed"></div>
@@ -300,7 +300,7 @@
           <p class="text-xs text-rose-700 font-bold">※ 보고서 작성 시 이름, 연락처 등 개인정보는 입력하지 않습니다.</p>
           <div class="grid grid-cols-3 gap-2 text-xs font-bold text-slate-600">
             <div>목표<div id="f-goal-view" class="mt-1 px-2 py-2 rounded-lg bg-slate-50 border border-slate-200 font-normal"></div><select id="f-goal" class="hidden"></select></div>
-            <label>🔥 발열팩(개)<input id="f-cao" type="number" min="1" max="3" step="1" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 mono font-normal"></label>
+            <label>🔥 발열팩(g)<input id="f-cao" type="number" min="20" max="200" step="1" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 mono font-normal"></label>
             <label>💧 데울 물(g)<input id="f-water" type="number" class="mt-1 w-full px-2 py-2 rounded-lg border border-slate-300 mono font-normal"></label>
           </div>
           <label class="block text-xs font-bold text-slate-600">이 조건을 고른 근거(측정값, AI 예측, 확인 실험 결과)<textarea id="f-evidence" rows="3" class="mt-1 w-full px-3 py-2 rounded-xl border border-slate-300 font-normal"></textarea></label>

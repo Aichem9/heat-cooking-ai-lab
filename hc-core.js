@@ -15,15 +15,15 @@
     { id: 'e',  mods: ['E'],      no: 1, period: '1차시', title: '흡열과 발열, 내 생각은?', emoji: '🤔', concept: '사전 개념 확인',
       goal: '발열팩에 물을 부으면 왜 뜨거워지는지 지금 내 생각을 적습니다.', next: '내 생각은 미션 5에서 다시 확인합니다.' },
     { id: 'a',  mods: ['A'],      no: 2, period: '1차시',      title: '직접 실험하고 온도 측정하기', emoji: '🌡️', concept: '변인과 측정',
-      goal: '발열팩 수와 데울 물의 양을 바꾸어 데울 물의 온도가 어떻게 변하는지 측정합니다.', next: '측정한 값은 미션 3에서 AI를 가르치는 데이터가 됩니다.' },
+      goal: '발열팩 1개로 데울 물의 양을 바꾸어 그 물의 온도가 어떻게 변하는지 측정합니다.', next: '측정한 값은 미션 3에서 AI를 가르치는 데이터가 됩니다.' },
     { id: 'b',  mods: ['B'],      no: 3, period: '2차시',      title: 'AI에게 최고 온도와 유지 시간 예측시키기', emoji: '🤖', concept: '다중 출력 회귀(두 값을 한꺼번에 예측)',
       goal: '우리 반 실험 데이터로 AI를 학습시켜 최고 온도와 유지 시간을 예측하게 합니다.', next: '학습한 AI는 미션 4에서 목표에 맞는 조건을 찾는 데 씁니다.' },
-    { id: 'bc', mods: ['B', 'C'], no: 4, period: '3차시',      title: 'AI로 목표에 맞는 발열팩 수와 물의 양 찾기', emoji: '🍜', concept: '목표로 조건 찾기',
+    { id: 'bc', mods: ['B', 'C'], no: 4, period: '3차시',      title: 'AI로 목표에 맞는 발열팩과 물의 양 찾기', emoji: '🍜', concept: '목표로 조건 찾기',
       goal: 'AI가 추천한 조건으로 실험해 정말 목표 온도를 유지하는지 확인합니다.', next: '찾은 조건은 미션 6의 발열 도시락 설계에 씁니다.' },
     { id: 'c',  mods: ['C'],      no: 5, period: '4차시',      title: '두 AI의 예측과 실제 결과 비교하기', emoji: '⚖️', concept: '데이터 편향, 배우지 않은 조건의 예측',
       goal: '다른 데이터를 배운 두 AI의 예측을 비교하고 AI가 틀리는 까닭을 설명합니다.', next: '알게 된 AI의 한계를 미션 6 보고서에 씁니다.' },
     { id: 'f',  mods: ['F'],      no: 6, period: '5차시',      title: '나만의 발열 도시락 설계하기', emoji: '🍱', concept: 'AI 결과 해석과 한계',
-      goal: '찾은 발열팩 수와 물의 양, 근거, 안전 수칙을 담아 발열 도시락 설계 보고서를 씁니다.', next: '' }
+      goal: '찾은 발열팩 질량과 물의 양, 근거, 안전 수칙을 담아 발열 도시락 설계 보고서를 씁니다.', next: '' }
   ];
   const STEP_IDS = STEPS.map(s => s.id);
 
@@ -35,28 +35,29 @@
   };
 
   // ---------- 발열 시뮬레이터(발열 도시락 용기) ----------
-  // 바깥 용기: 발열팩(1개 80 g)에 물 250 g을 붓는다 → 반응열로 바깥 물이 데워지고 100 ℃에서 끓는다.
+  // 바깥 용기: 발열팩 1개를 놓고 제품 설명서의 물을 붓는다(80 g 발열팩에 물 250 g, 질량에 비례한다고 봄)
+  //   → 반응열로 바깥 물이 데워지고 100 ℃에서 끓는다.
   // 안쪽 스테인리스 용기: 음식 대신 '데울 물'을 담는다 → 용기 벽을 통해 열을 받는다(이 물의 온도를 잰다).
-  // m = 발열팩 수(개), w = 데울 물의 질량(g). 수치는 수업용 근사이며 실측으로 맞춰 쓴다.
-  const P = { Q: 170000, k: 0.35, packG: 80, actW: 250, cs: 0.9, box: 150, cin: 110, UA: 140, lossB: 70, lossI: 12, L: 2260, cw: 4.18, T0: 20, Tair: 20 };
-  const VAR = { m: { name: '발열팩 수', unit: '개', min: 1, max: 3, step: 1 }, w: { name: '데울 물의 질량', unit: 'g', min: 100, max: 600, step: 10 } };
+  // m = 발열팩 질량(g, 제품마다 다름), w = 데울 물의 질량(g). 수치는 80 g 발열팩 기준 수업용 근사이며 실측으로 맞춰 쓴다.
+  const P = { Q80: 200000, k: 0.35, ref: 80, actPerG: 250 / 80, cs: 0.9, box: 150, cin: 110, UA: 260, lossB: 60, lossI: 12, L: 2260, cw: 4.18, T0: 20, Tair: 20 };
+  const VAR = { m: { name: '발열팩 질량', unit: 'g', min: 30, max: 120, step: 5 }, w: { name: '데울 물의 질량', unit: 'g', min: 100, max: 600, step: 10 } };
   function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
-  function simulate(packs, water, opt = {}) {
+  function simulate(packG, water, opt = {}) {
     const dt = 0.02, tEnd = opt.tEnd ?? 30, out = [];
     const r = opt.seed != null ? rng(opt.seed) : null;
     const rate = P.k * (r ? 0.85 + 0.3 * r() : 1);           // 발열팩마다 반응 빠르기 차이
-    const n = Math.max(0, packs), sq = Math.sqrt(Math.max(1, n));
-    let Tb = P.T0, Ti = P.T0, wb = P.actW * n, rel = 0, t = 0, step = 0;
+    const n = Math.max(0, packG) / P.ref, sq = Math.sqrt(Math.max(0.3, n));   // 80 g 발열팩 몇 개 몫인지
+    let Tb = P.T0, Ti = P.T0, wb = P.actPerG * Math.max(0, packG), rel = 0, t = 0, step = 0;
     const every = Math.round(0.5 / dt);
     while (t <= tEnd + 1e-9) {
       if (step % every === 0) {
         const noise = r ? (r() + r() + r() - 1.5) * 0.5 : 0;
         out.push({ t: +t.toFixed(2), T: +(Ti + noise).toFixed(1) });
       }
-      const dq = (P.Q * n - rel) * (1 - Math.exp(-rate * dt)); rel += dq;   // 이번 동안 나온 반응열
+      const dq = (P.Q80 * n - rel) * (1 - Math.exp(-rate * dt)); rel += dq;   // 이번 동안 나온 반응열
       const x = P.UA * sq * (Tb - Ti) * dt;                                 // 바깥 물 → 안쪽 물로 전달되는 열
-      const Cb = wb * P.cw + P.packG * n * P.cs + P.box;
+      const Cb = wb * P.cw + packG * P.cs + P.box;
       let Tbn = Tb + (dq - x - P.lossB * sq * (Tb - P.Tair) * dt) / Cb;
       if (Tbn > 100) { const ex = (Tbn - 100) * Cb; wb -= Math.min(wb, ex / P.L); Tbn = 100; }   // 100 ℃에서 끓어 수증기로
       Ti += (x - P.lossI * (Ti - P.Tair) * dt) / (water * P.cw + P.cin);
@@ -174,7 +175,7 @@
     const rise = Ts.length ? Math.max(...Ts) - Ts[0] : 0;
     if (dur > 120) warn.push(`기록 길이가 ${Math.round(dur)}분으로 계산되었습니다. 시간 단위(초·분)를 잘못 고르지 않았는지 확인합니다.`);
     if (dur < 10) warn.push(`물을 부은 뒤 기록이 ${dur.toFixed(1)}분뿐입니다. 유지 시간을 재려면 15분 이상, 되도록 30분을 기록합니다.`);
-    if (Ts.length && rise < 10) warn.push('온도가 10 ℃도 오르지 않았습니다. 발열팩에 물 250 g을 부었는지, 센서 끝이 데울 물에 잠겼는지 확인합니다.');
+    if (Ts.length && rise < 10) warn.push('온도가 10 ℃도 오르지 않았습니다. 발열팩에 설명서만큼 물을 부었는지, 센서 끝이 데울 물에 잠겼는지 확인합니다.');
     if (Ts.some(T => T > 105)) warn.push('105 ℃를 넘는 값이 있습니다. 센서 끝이 반응 중인 덩어리 속이나 컵 바닥에 박혔을 수 있습니다.');
     const gaps = pts.slice(1).map((p, i) => p.t - pts[i].t);
     if (gaps.some(g => g > 3)) warn.push('3분 넘게 기록이 끊긴 구간이 있습니다. 그 구간은 앞뒤 값을 이어서 채웠습니다.');
@@ -182,9 +183,9 @@
   }
 
   // ---------- 다중 출력 회귀 ----------
-  // 입력: 발열팩 수 m, 데울 물의 질량 w → 출력 2개: 최고 온도, 목표 온도 이상 유지 시간
+  // 입력: 발열팩 질량 m, 데울 물의 질량 w → 출력 2개: 최고 온도, 목표 온도 이상 유지 시간
   function feats(m, w, deg) {
-    const a = m / 2, b = w / 300;                        // 단위를 비슷하게 맞춤
+    const a = m / 80, b = w / 300;                       // 단위를 비슷하게 맞춤
     if (deg === 1) return [1, a, b];                      // 평면(1차)
     if (deg === 2) return [1, a, b, a * a, a * b, b * b]; // 곡면(2차)
     return [1, a, b, a * a, a * b, b * b, a * a * a, a * a * b, a * b * b, b * b * b]; // 곡면(3차)
@@ -224,11 +225,11 @@
   }
 
   // ---------- 역설계: 목표 조건을 만족하는 배합비 찾기 ----------
-  const GRID = { m0: 1, m1: 3, dm: 1, w0: 100, w1: 600, dw: 10 };
+  const GRID = { m0: 30, m1: 120, dm: 5, w0: 100, w1: 600, dw: 10 };
   // 학습 자료가 주변에 있는 조건에서만 추천한다(학습 범위 밖 예측 금지).
-  function nearData(rows, m, w, rad = 0.24, need = 2) {   // 같은 발열팩 수에서 데울 물 약 120 g 안쪽에 실험이 2개 이상
+  function nearData(rows, m, w, rad = 0.2, need = 2) {   // 발열팩 약 18 g, 데울 물 약 100 g 안쪽에 실험이 2개 이상
     let c = 0;
-    for (const r of rows) if (Math.hypot((r.m - m) / 2, (r.w - w) / 500) < rad && ++c >= need) return true;
+    for (const r of rows) if (Math.hypot((r.m - m) / 90, (r.w - w) / 500) < rad && ++c >= need) return true;
     return false;
   }
   function inverse(model, goal, rows, count = 3) {
@@ -239,12 +240,12 @@
       const okHold = p.hold >= goal.minHold + 0.5 && p.tmax >= goal.thr + 2, okMax = goal.maxT == null || p.tmax <= goal.maxT - 1;
       if (okHold && okMax) cand.push({ m, w, ...p, margin: Math.min(p.hold - goal.minHold, goal.maxT == null ? 99 : goal.maxT - p.tmax) });
     }
-    // 1순위: 발열팩을 가장 적게 쓰고 물을 가장 많이 데우는 조건, 나머지: 목표까지 여유가 큰 조건
+    // 1순위: 가장 가벼운 발열팩으로 물을 가장 많이 데우는 조건, 나머지: 목표까지 여유가 큰 조건
     cand.sort((x, y) => x.m - y.m || y.w - x.w);
     const out = [];
-    if (cand[0]) out.push({ ...cand[0], why: '발열팩이 가장 적게 듦' });
+    if (cand[0]) out.push({ ...cand[0], why: '가장 가벼운 발열팩' });
     cand.slice().sort((x, y) => y.margin - x.margin).forEach(c => {
-      if (out.length < count && !out.some(o => o.m === c.m && Math.abs(o.w - c.w) < 60)) out.push({ ...c, why: '목표까지 여유가 큼' });
+      if (out.length < count && !out.some(o => Math.abs(o.m - c.m) < 15 && Math.abs(o.w - c.w) < 80)) out.push({ ...c, why: '목표까지 여유가 큼' });
     });
     return out;
   }
@@ -256,7 +257,7 @@
     let tries = 0;
     while (rows.length < n && tries < n * 50) {
       tries++;
-      const m = 1 + Math.floor(r() * 3), w = Math.round((100 + r() * 500) / 10) * 10;
+      const m = Math.round((30 + r() * 90) / 5) * 5, w = Math.round((100 + r() * 500) / 10) * 10;
       if (filter && !filter(m, w)) continue;
       const s = summarize(simulate(m, w, { seed: Math.floor(r() * 1e9) }), goal.thr);
       rows.push({ m, w, ...s, source: 'sim' });

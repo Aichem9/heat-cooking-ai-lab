@@ -169,8 +169,8 @@
   }
 
   App.loadRuns = async () => {
-    // 발열팩 실험 기록만 쓴다(예전 산화 칼슘 실험 기록: 산화 칼슘 g이 들어 있어 발열팩 수로 읽을 수 없다)
-    const isPack = (r) => Number.isInteger(Number(r.cao_g)) && r.cao_g >= 1 && r.cao_g <= 5 && r.water_g >= 50;
+    // 발열팩 실험 기록만 쓴다(예전 산화 칼슘 실험 기록: 산화 칼슘 g이 들어 있어 발열팩 질량으로 읽을 수 없다)
+    const isPack = (r) => !r.created_at || new Date(r.created_at) >= new Date('2026-12-24T00:00:00+09:00');
     try { App.runs = ((await App.api('student', { action: 'runs' })).runs || []).filter(isPack); } catch (e) { console.warn(e); }
     App.redrawRuns();
   };
@@ -255,9 +255,9 @@
   function postBody(p) {
     const b = p.body || {};
     if (p.kind === 'link') return `<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer" class="text-blue-700 underline break-all">${esc(b.url)}</a>${b.text ? `<p class="mt-1 whitespace-pre-line">${esc(b.text)}</p>` : ''}`;
-    if (p.kind === 'run') return `발열팩 ${esc(b.cao)}개 · 데울 물 ${esc(b.water)} g → 최고 ${esc(b.tmax)} ℃, 목표 온도 이상 ${esc(b.hold)}분 (${b.source === 'real' ? '실측' : '가상'})`;
+    if (p.kind === 'run') return `발열팩 ${esc(b.cao)} g · 데울 물 ${esc(b.water)} g → 최고 ${esc(b.tmax)} ℃, 목표 온도 이상 ${esc(b.hold)}분 (${b.source === 'real' ? '실측' : '가상'})`;
     if (p.kind === 'model') return `${esc(b.deg)} 모델 · 데이터 ${esc(b.n)}개(실측 ${esc(b.n_real)}) · 평균 오차 최고 온도 ${esc(b.mae_tmax)} ℃, 유지 ${esc(b.mae_hold)}분`;
-    if (p.kind === 'design') return `발열팩 ${esc(b.m)}개 · 데울 물 ${esc(b.w)} g · 예측 ${esc(b.pred)}${b.actual ? ` → 재현 ${esc(b.actual)} · <b>${b.success ? '목표 달성' : '목표 미달'}</b>` : ''}`;
+    if (p.kind === 'design') return `발열팩 ${esc(b.m)} g · 데울 물 ${esc(b.w)} g · 예측 ${esc(b.pred)}${b.actual ? ` → 재현 ${esc(b.actual)} · <b>${b.success ? '목표 달성' : '목표 미달'}</b>` : ''}`;
     if (p.kind === 'report') return `<p class="whitespace-pre-line">${esc(b.text)}</p>`;
     return `<p class="whitespace-pre-line">${esc(b.text)}</p>`;
   }
