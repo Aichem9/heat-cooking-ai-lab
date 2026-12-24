@@ -35,14 +35,17 @@
   };
 
   // ---------- 발열 시뮬레이터(발열 도시락 용기) ----------
-  // 바깥 용기: 발열팩 1개를 놓고 제품 설명서의 물을 붓는다(80 g 발열팩에 물 250 g, 질량에 비례한다고 봄)
+  // 바깥 용기: 발열팩 1개를 놓고 포장에 적힌 권장 양의 물을 붓는다.
+  //   알려진 제품: 20 g 발열팩 → 물 40 g, 80 g 발열팩 → 물 250 g. 그 사이·바깥은 이 두 점을 잇는 직선으로 어림한다.
   //   → 반응열로 바깥 물이 데워지고 100 ℃에서 끓는다.
   // 안쪽 스테인리스 용기: 음식 대신 '데울 물'을 담는다 → 용기 벽을 통해 열을 받는다(이 물의 온도를 잰다).
   // m = 발열팩 질량(g, 제품마다 다름), w = 데울 물의 질량(g).
   // 2026-12-24 실측(80 g 발열팩 + 물 250 g, 데울 물 100 g, 60 → 84.6 ℃를 5분 30초)에 맞춤: 60 ℃ 이후 구간 평균 오차 약 1.9 ℃.
   // 60 ℃까지 오르는 시간과 최고점 이후는 아직 실측이 없어 어림값이다.
-  const P = { Q80: 250000, k: 0.1, ref: 80, actPerG: 250 / 80, cs: 0.9, box: 150, cin: 110, UA: 130, lossB: 60, lossI: 12, L: 2260, cw: 4.18, T0: 20, Tair: 20 };
-  const VAR = { m: { name: '발열팩 질량', unit: 'g', min: 30, max: 120, step: 5 }, w: { name: '데울 물의 질량', unit: 'g', min: 100, max: 600, step: 10 } };
+  const P = { Q80: 250000, k: 0.1, ref: 80, PRODUCTS: [[20, 40], [80, 250]], cs: 0.9, box: 150, cin: 110, UA: 130, lossB: 60, lossI: 12, L: 2260, cw: 4.18, T0: 20, Tair: 20 };
+  // 발열팩 질량(g) → 포장 권장 물(g)
+  const actWater = (g) => { const [[g1, w1], [g2, w2]] = P.PRODUCTS; return Math.max(10, w1 + (w2 - w1) * (g - g1) / (g2 - g1)); };
+  const VAR = { m: { name: '발열팩 질량', unit: 'g', min: 20, max: 120, step: 5 }, w: { name: '데울 물의 질량', unit: 'g', min: 50, max: 600, step: 10 } };
   function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
   function simulate(packG, water, opt = {}) {
@@ -50,7 +53,7 @@
     const r = opt.seed != null ? rng(opt.seed) : null;
     const rate = P.k * (r ? 0.85 + 0.3 * r() : 1);           // 발열팩마다 반응 빠르기 차이
     const n = Math.max(0, packG) / P.ref, sq = Math.sqrt(Math.max(0.3, n));   // 80 g 발열팩 몇 개 몫인지
-    let Tb = P.T0, Ti = P.T0, wb = P.actPerG * Math.max(0, packG), rel = 0, t = 0, step = 0;
+    let Tb = P.T0, Ti = P.T0, wb = actWater(Math.max(0, packG)), rel = 0, t = 0, step = 0;
     const every = Math.round(0.5 / dt);
     while (t <= tEnd + 1e-9) {
       if (step % every === 0) {
@@ -227,11 +230,11 @@
   }
 
   // ---------- 역설계: 목표 조건을 만족하는 배합비 찾기 ----------
-  const GRID = { m0: 30, m1: 120, dm: 5, w0: 100, w1: 600, dw: 10 };
+  const GRID = { m0: 20, m1: 120, dm: 5, w0: 50, w1: 600, dw: 10 };
   // 학습 자료가 주변에 있는 조건에서만 추천한다(학습 범위 밖 예측 금지).
   function nearData(rows, m, w, rad = 0.2, need = 2) {   // 발열팩 약 18 g, 데울 물 약 100 g 안쪽에 실험이 2개 이상
     let c = 0;
-    for (const r of rows) if (Math.hypot((r.m - m) / 90, (r.w - w) / 500) < rad && ++c >= need) return true;
+    for (const r of rows) if (Math.hypot((r.m - m) / 100, (r.w - w) / 500) < rad && ++c >= need) return true;
     return false;
   }
   function inverse(model, goal, rows, count = 3) {
@@ -259,7 +262,7 @@
     let tries = 0;
     while (rows.length < n && tries < n * 50) {
       tries++;
-      const m = Math.round((30 + r() * 90) / 5) * 5, w = Math.round((100 + r() * 500) / 10) * 10;
+      const m = Math.round((20 + r() * 100) / 5) * 5, w = Math.round((50 + r() * 550) / 10) * 10;
       if (filter && !filter(m, w)) continue;
       const s = summarize(simulate(m, w, { seed: Math.floor(r() * 1e9) }), goal.thr);
       rows.push({ m, w, ...s, source: 'sim' });
@@ -267,5 +270,5 @@
     return rows;
   }
 
-  root.HC = { MODULES, STEPS, STEP_IDS, GOALS, P, VAR, simulate, summarize, parseSeries, parseTable, guessColumns, tableToSeries, detectStart, TIME_UNITS, fit, predict, mae, inverse, nearData, ok, simRows, GRID };
+  root.HC = { MODULES, STEPS, STEP_IDS, GOALS, P, VAR, actWater, simulate, summarize, parseSeries, parseTable, guessColumns, tableToSeries, detectStart, TIME_UNITS, fit, predict, mae, inverse, nearData, ok, simRows, GRID };
 })(typeof window !== 'undefined' ? window : globalThis);

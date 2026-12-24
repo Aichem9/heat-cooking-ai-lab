@@ -88,7 +88,7 @@
           <summary class="cursor-pointer font-bold text-[#2f6e57]">🌡️ 실험 순서 보기 (7단계) <a href="guide.html" target="_blank" class="ml-2 text-xs font-normal underline">인쇄용 보기</a></summary>
           <div id="a-guide-body" class="mt-3"></div>
         </details>
-        <div class="text-xs text-slate-600">발열팩은 1개만 쓰고, 포장에 적힌 <b>권장 양의 물</b>을 붓습니다. 발열팩 질량은 제품마다 다르므로 포장에 적힌 값(또는 저울로 측정한 값)을 넣습니다. 조마다 안쪽 스테인리스 용기에 담을 <b>데울 물</b>의 양을 다르게 정합니다. 예: <span id="a-suggest" class="font-bold"></span></div>
+        <div class="text-xs text-slate-600">발열팩은 1개만 쓰고, 포장에 적힌 <b>권장 양의 물</b>을 붓습니다(예: 80 g 발열팩은 물 250 g, 20 g 발열팩은 물 40 g). 발열팩 질량은 제품마다 다르므로 포장에 적힌 값(또는 저울로 측정한 값)을 넣습니다. 조마다 안쪽 스테인리스 용기에 담을 <b>데울 물</b>의 양을 다르게 정합니다. 예: <span id="a-suggest" class="font-bold"></span></div>
         <div class="flex gap-2 text-sm"><button class="tab on px-3 py-1.5 rounded-lg border border-slate-300 font-bold" data-atab="real">직접 측정한 값 넣기</button><button class="tab px-3 py-1.5 rounded-lg border border-slate-300 font-bold" data-atab="sim">가상 실험</button></div>
         <div class="grid lg:grid-cols-5 gap-5">
           <div class="lg:col-span-2 space-y-3">
@@ -128,7 +128,7 @@
               </div>
             </div>
             <div data-apane="sim" class="hidden space-y-2">
-              <p class="text-xs text-slate-500">가상 실험은 발열팩의 반응열이 바깥 물을 데우고, 스테인리스 용기 벽을 지나 데울 물로 이동하며, 용기 밖으로 빠져나가는 열을 계산합니다. 실제 실험처럼 같은 조건이어도 매번 조금씩 다르게 나옵니다.</p>
+              <p class="text-xs text-slate-500">가상 실험은 발열팩 질량에 맞는 권장 물(20 g → 40 g, 80 g → 250 g, 그 사이는 어림)을 붓는다고 보고, 발열팩의 반응열이 바깥 물을 데우고, 스테인리스 용기 벽을 지나 데울 물로 이동하며, 용기 밖으로 빠져나가는 열을 계산합니다. 실제 실험처럼 같은 조건이어도 매번 조금씩 다르게 나옵니다.</p>
               <p class="text-[11px] text-rose-700">⚠ 계산으로 구한 값이라 발열팩 제품, 용기, 뚜껑을 닫은 정도에 따라 실제와 다를 수 있습니다.</p>
               <button id="a-sim" class="w-full py-2 rounded-xl text-white text-sm font-bold" style="background:#3D8B6E">가상 실험 실행</button>
             </div>
@@ -267,7 +267,7 @@
         <p class="text-sm text-slate-700">발열팩은 그대로 두고 <b>데울 물의 양을 조금씩 늘려</b> 보세요. 두 AI가 예측한 최고 온도를 가상 실험 결과와 비교하면 어떤 차이가 나타날까요?</p>
         <div class="flex flex-wrap items-center gap-4 text-sm">
           <button id="c-run" class="px-4 py-2 rounded-lg text-white text-sm font-bold" style="background:#E39B2E">두 AI 학습시키기</button>
-          <label class="font-bold text-slate-600 text-xs flex items-center gap-2">🔥 발열팩 <select id="c-m" class="px-2 py-1 rounded border border-slate-300 mono"><option>50</option><option selected>80</option><option>100</option></select> g</label>
+          <label class="font-bold text-slate-600 text-xs flex items-center gap-2">🔥 발열팩 <select id="c-m" class="px-2 py-1 rounded border border-slate-300 mono"><option>20</option><option>50</option><option selected>80</option><option>100</option></select> g</label>
           <label class="font-bold text-slate-600 text-xs flex items-center gap-2">💧 데울 물 <input id="c-w" type="range" min="100" max="600" step="10" value="200" class="w-48"> <span id="c-wv" class="mono">200</span> g</label>
         </div>
         <div id="c-err" class="text-sm"></div>
